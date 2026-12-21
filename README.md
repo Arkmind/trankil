@@ -7,9 +7,13 @@ A calm theme and a set of answer widgets for [degoog](https://github.com/degoog-
 
 ## Install
 
-In degoog, open **Settings → Store → Repositories**, add this repository's git URL, then install the theme and whichever widgets you want. Each widget is its own plugin, with its own settings and its own on/off switch. Widgets that need an API key or a server address stay hidden until you set one.
+In degoog, open **Settings → Store → Repositories**, add `https://github.com/Arkmind/trankil`, then install the theme and whichever widgets you want. Each widget is its own plugin, with its own settings and its own on/off switch. Widgets that need an API key or a server address stay hidden until you set one.
 
 Widgets also work with other degoog themes: they fall back to the active theme's colours.
+
+### Coming from the earlier Trankil
+
+This repository replaces the first Trankil (a theme and seven plugins), which current degoog versions no longer support. Its theme keeps its place (`themes/trankil`); its plugins have successors under new names: Calculator → **Trankil · Calculator**, Currency → **Trankil · Currency**, Dictionary → **Trankil · Define**, Stopwatch → **Trankil · Timer**, TMDB → **Trankil · Movie**, **Show** and **Filmography**, Wikipedia → **Trankil · Knowledge panel**. Lyrics has no successor yet. Uninstall the old plugins, then install the new ones.
 
 ## What's inside
 
@@ -72,3 +76,9 @@ Rules for widget code, the kit API and how design classes map to it are in [AGEN
 ## Fonts
 
 Bricolage Grotesque, Figtree and JetBrains Mono ship with the theme as latin woff2 files, under the SIL Open Font License 1.1. Copyrights are in `themes/trankil/fonts/README.md`.
+
+## License
+
+Trankil is free software, under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only): you may use, change and share it, and if you run a changed version for others, for example as a public degoog instance, you must offer them its source. Copyright © 2026 Arkmind.
+
+Some bundled files keep their own licence, noted next to them: the fonts (SIL Open Font License 1.1, `themes/trankil/fonts/README.md`), the EFF word list (`plugins/trankil-password/lib/eff-large-wordlist.LICENSE`), the colour names (`plugins/trankil-color/lib/color-name-list.LICENSE`) and the USDA food data (`plugins/trankil-nutrition/lib/FOODS.md`).

@@ -4,6 +4,8 @@ Trankil is a degoog store repository: one theme (`themes/trankil`) and a set of 
 
 The design lives in `design/` (a Claude Design export). Each `*.dc.html` board is plain HTML with inline styles plus a `renderVals()` script holding the sample data and the light/dark tokens. To view one: `cd design && python3 -I -m http.server`, then open the board. The numbers in the boards (ratings, prices, scores, timings) are sample data: wire real sources.
 
+The repository is https://github.com/Arkmind/trankil (branch `master`), under AGPL-3.0-only (`LICENSE`). A dependency between widgets goes in the dependent widget's `store.json` as `"dependencies": ["https://github.com/Arkmind/trankil/plugins/<folder>"]`, the form degoog's store reads. Third-party data or assets keep their licence in a file next to them, listed in the README's License section.
+
 degoog's own rules apply on top of this file: https://github.com/degoog-org/degoog/blob/main/AGENTS.md. Keep a local checkout of degoog at hand to read its source (never edit it).
 
 ## Layout

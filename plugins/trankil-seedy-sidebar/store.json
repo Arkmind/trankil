@@ -3,5 +3,8 @@
   "description": "Search for an actor or a director and the right column shows what you have with them on your Seedy server, with Resume where you left off. Needs Trankil · Seedy, which holds the server settings.",
   "version": "0.1.0",
   "type": "slot",
-  "minDegoogVersion": "1.3.0"
+  "minDegoogVersion": "1.3.0",
+  "dependencies": [
+    "https://github.com/Arkmind/trankil/plugins/trankil-seedy"
+  ]
 }
