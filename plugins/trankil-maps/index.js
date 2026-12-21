@@ -10,9 +10,11 @@ import { initPlace } from "./lib/place/env.js";
 import { placeRoutes } from "./lib/place/routes.js";
 import { categoryOf, initInview, inviewRoutes } from "./lib/inview/routes.js";
 import { instancePlace } from "./lib/instance.js";
+import { areaBounds, areaFocus } from "./lib/area.js";
 
 const FOLDER = "trankil-maps";
 const MAX_AREA_DEG = 0.5;
+const MAX_HAS_QUERY = 1000;
 
 const _env = { fetch: null, cache: null, tiles: null, folder: FOLDER, tileBase: `/api/plugin/${FOLDER}/tile` };
 
@@ -46,9 +48,10 @@ export const tab = {
     if (!parsed || parsed.nearMe || page > 1) return { results: [], totalPages: 1 };
     try {
       const result = await lookup(_places(), parsed);
+      const places = areaFocus(parsed, result.places)?.places ?? result.places;
       const locale = queryLocale(parsed.lang, this.t?.defaultLocale || "en");
       const ctx = { tr: makeT(this, NS), t: this.t, locale, ref: result.ref, now: Date.now(), route: Boolean(parsed.route), mode: parsed.mode };
-      return { results: tabResults(ctx, result.places), totalPages: 1 };
+      return { results: tabResults(ctx, places), totalPages: 1 };
     } catch (err) {
       console.debug(`[${NS}] tab search failed: ${err?.message || err}`);
       return { results: [], totalPages: 1 };
@@ -106,6 +109,14 @@ const _areaLookup = async (env, parsed) => {
 
 export const areaSearch = (parsed, view) => view === "tab" && !parsed.near && !parsed.route && !parsed.nearMe && Boolean(categoryOf(parsed.what));
 
+export const hasMap = async (query, fetch) => {
+  const parsed = parseQuery(query);
+  if (!parsed) return false;
+  if (parsed.nearMe || areaSearch(parsed, "tab")) return true;
+  const result = await lookup(_places(fetch), parsed);
+  return result.places.length > 0 || Boolean(result.ref);
+};
+
 export const renderMap = async (self, query, context, { view }) => {
   const parsed = parseQuery(query);
   if (!parsed || (view === "card" && !mapIntent(parsed))) return "";
@@ -125,13 +136,19 @@ export const renderMap = async (self, query, context, { view }) => {
     // A search for a kind of place ("restaurant", "boulangerie à lyon"): the map shows the others in view, so it has
     // no use for its "Search this area" button.
     if (!parsed.route && categoryOf(parsed.what)) result.category = true;
+    const focus = areaFocus(parsed, result.places);
+    if (focus) {
+      result.places = focus.places;
+      result.focus = focus.place;
+      result.category = true;
+    }
     const html = renderWidget({
       tr,
       t: self.t,
       locale,
       parsed,
       result,
-      bounds: fitBounds(result),
+      bounds: (result.focus && areaBounds(result.focus)) || fitBounds(result),
       provider: _provider(),
       attribution: config.tileAttribution,
       tileBase: _env.tileBase,
@@ -180,6 +197,23 @@ const _tileError = (err) => {
 };
 
 export const routes = [
+  {
+    method: "get",
+    path: "/has",
+    rateLimit: true,
+    handler: async (req) => {
+      const q = String(new URL(req.url).searchParams.get("q") || "");
+      if (!q.trim() || q.length > MAX_HAS_QUERY) return json({ ok: false, error: "bad-request" }, 400);
+      if (!config.hideEmptyTab) return json({ ok: true, has: true, always: true });
+      try {
+        return json({ ok: true, has: await hasMap(q) });
+      } catch (err) {
+        console.debug(`[${NS}] tab check failed: ${err?.message || err}`);
+        const busy = err?.code === "busy";
+        return json({ ok: false, error: busy ? "busy" : "upstream" }, busy ? 503 : 502);
+      }
+    },
+  },
   {
     method: "get",
     path: "/tile",

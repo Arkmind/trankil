@@ -24,6 +24,7 @@ const DEFAULTS = Object.freeze({
   geocoder: "nominatim",
   geocoderUrl: "",
   geocoderIntervalMs: PUBLIC_MIN_INTERVAL_MS,
+  hideEmptyTab: true,
   tileUrl: DEFAULT_TILE_URL,
   tileHosts: "",
   tileKey: "",
@@ -72,6 +73,14 @@ export const SETTINGS_SCHEMA = [
     default: String(DEFAULTS.geocoderIntervalMs),
     advanced: true,
     description: "Minimum delay between two requests to the place search server. Never below 1000 for the public servers.",
+  },
+  {
+    key: "hideEmptyTab",
+    label: "Show the Maps tab only when it finds something",
+    type: "toggle",
+    default: String(DEFAULTS.hideEmptyTab),
+    description:
+      "On the other tabs, the Maps tab only appears when the search finds a place. To know, this server looks every search up with the place search service as it starts (cached for 12 hours, within the same one-request-per-second limit). Turn this off to always show the tab and only ask the place search service from the Maps tab and the map card.",
   },
   {
     key: "tileUrl",
@@ -251,6 +260,7 @@ export function configure(settings = {}) {
     geocoder,
     geocoderUrl: _baseUrl(_str(settings.geocoderUrl, "")),
     geocoderIntervalMs: _int(settings.geocoderIntervalMs, DEFAULTS.geocoderIntervalMs, 0, 10000),
+    hideEmptyTab: _bool(settings.hideEmptyTab, DEFAULTS.hideEmptyTab),
     tileUrl: _str(settings.tileUrl, "") || DEFAULT_TILE_URL,
     tileHosts: _str(settings.tileHosts, ""),
     tileKey: _str(settings.tileKey, ""),

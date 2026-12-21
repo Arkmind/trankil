@@ -332,7 +332,8 @@
         "stars": "Étoiles",
         "rooms": "Chambres",
         "level": "Étage",
-        "ele": "Altitude"
+        "ele": "Altitude",
+        "population": "Population"
       },
       "values": {
         "yes": "Oui",
@@ -445,7 +446,8 @@
         "osm": "données de la carte et détails des lieux, ODbL",
         "photos": "Photos : Wikimedia Commons et Panoramax, chacune sous la licence indiquée avec elle",
         "reviews": "avis, CC BY 4.0",
-        "wikipedia": "Résumé : Wikipédia, CC BY-SA 4.0"
+        "wikipedia": "Résumé : Wikipédia, CC BY-SA 4.0",
+        "sights": "Lieux à découvrir : Wikidata, CC0"
       },
       "rated": "Noté {n} sur 5",
       "reviewsCount": "{n} avis",
@@ -552,7 +554,11 @@
         "follow": "Mettre à jour la liste quand la carte bouge",
         "zoomIn": "Zoomez sur la carte pour lister les lieux alentour.",
         "empty": "Aucun lieu de ce type dans cette partie de la carte. Déplacez-la ou dézoomez un peu."
-      }
+      },
+      "inBrief": "En bref",
+      "topSights": "À découvrir",
+      "explore": "Explorer",
+      "otherPlaces": "Autres lieux nommés {name}"
     },
     "inview": {
       "kinds": {

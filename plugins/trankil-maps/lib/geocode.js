@@ -310,3 +310,40 @@ export const lookupOsm = (osm, { fetch, cache, lang = "" } = {}) => {
 };
 
 export const isOsmId = (osm) => OSM_ID.test(String(osm || ""));
+
+const OUTLINE_DETAIL = 600;
+const OUTLINE_MIN_DEG = 0.00005;
+const OUTLINE_MAX_POINTS = 4000;
+
+const _ring = (coords) =>
+  (Array.isArray(coords) ? coords : [])
+    .map((c) => (Array.isArray(c) ? [Number(Number(c[1]).toFixed(5)), Number(Number(c[0]).toFixed(5))] : null))
+    .filter((p) => p && isLatLon(p[0], p[1]));
+
+const _outerRings = (geo) => {
+  if (geo?.type === "Polygon") return [_ring(geo.coordinates?.[0])];
+  if (geo?.type === "MultiPolygon" && Array.isArray(geo.coordinates)) return geo.coordinates.map((poly) => _ring(poly?.[0]));
+  return [];
+};
+
+const _thin = (rings) => {
+  const kept = rings.filter((r) => r.length > 2);
+  const total = kept.reduce((n, r) => n + r.length, 0);
+  if (total <= OUTLINE_MAX_POINTS) return kept;
+  const step = Math.ceil(total / OUTLINE_MAX_POINTS);
+  return kept.map((r) => r.filter((_, i) => i % step === 0 || i === r.length - 1)).filter((r) => r.length > 2);
+};
+
+export const outlineOsm = (osm, { fetch, cache, bbox = null } = {}) => {
+  const m = OSM_ID.exec(String(osm || ""));
+  if (!m || m[1] === "node") return Promise.resolve([]);
+  const base = config.geocoder === "nominatim" ? geocoderBase() : GEOCODERS.nominatim.url;
+  const diag = bbox ? Math.hypot(bbox.north - bbox.south, bbox.east - bbox.west) : 0.1;
+  const params = new URLSearchParams({
+    osm_ids: `${m[1][0].toUpperCase()}${m[2]}`,
+    format: "jsonv2",
+    polygon_geojson: "1",
+    polygon_threshold: Math.max(OUTLINE_MIN_DEG, diag / OUTLINE_DETAIL).toFixed(5),
+  });
+  return _cachedFetch({ fetch, cache }, `${base}/lookup?${params}`, base, (data) => _thin(_outerRings(Array.isArray(data) ? data[0]?.geojson : null)));
+};

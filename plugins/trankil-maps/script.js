@@ -479,6 +479,85 @@ const _backStale = (back, v) => {
   const bottom = Math.min(size, r.bottom);
   return r.left < back.x0 * TILE || r.right > (back.x1 + 1) * TILE || top < back.y0 * TILE || bottom > (back.y1 + 1) * TILE;
 };
+
+const SIGHTS_MAX = 10;
+const SIGHT_MATCH_M = 1500;
+const SIGHT_ICONS = new Set(["attraction", "museum", "worship", "park", "monument"]);
+const SIGHT_GROUPS = new Set(["culture", "nature"]);
+
+const _cleanSight = (raw, origin = "") => {
+  const at = _point(raw?.at);
+  const name = _cleanName(raw?.name);
+  if (!at || !name) return null;
+  const photo = raw.photo && typeof raw.photo === "object" && _sameOrigin(raw.photo.thumb, origin) ? raw.photo : null;
+  const credit = photo ? [String(photo.author ?? ""), String(photo.license ?? "")].map((s) => s.replace(/\s+/g, " ").trim().slice(0, 120)).filter(Boolean).join(" · ") : "";
+  return {
+    name,
+    desc: String(raw.desc ?? "").replace(/\s+/g, " ").trim().slice(0, 160),
+    at,
+    icon: SIGHT_ICONS.has(raw.icon) ? raw.icon : "attraction",
+    group: SIGHT_GROUPS.has(raw.group) ? raw.group : "culture",
+    thumb: photo ? String(photo.thumb) : "",
+    credit,
+    href: _httpUrl(raw.href),
+    osm: "",
+  };
+};
+
+const _cleanSights = (list, origin = "") => (Array.isArray(list) ? list : []).map((s) => _cleanSight(s, origin)).filter(Boolean).slice(0, SIGHTS_MAX);
+
+const _sightMatch = (places, at, max = SIGHT_MATCH_M) => {
+  const target = _point(at);
+  if (!target) return null;
+  let best = null;
+  for (const p of Array.isArray(places) ? places : []) {
+    const where = _point(p?.at);
+    if (!where || !OSM_ID.test(String(p.osm ?? ""))) continue;
+    const d = _distanceM(target, where);
+    if (d <= max && (!best || d < best.d)) best = { place: p, d };
+  }
+  return best ? best.place : null;
+};
+
+const OUTLINE_RINGS_MAX = 200;
+const OUTLINE_POINTS_MAX = 5000;
+
+const _cleanArea = (raw) => {
+  if (!raw || typeof raw !== "object") return null;
+  const b = raw.bbox && typeof raw.bbox === "object" ? raw.bbox : {};
+  const box = [b.south, b.west, b.north, b.east].every((n) => typeof n === "number" && Number.isFinite(n)) && b.north > b.south && b.east > b.west
+    ? { south: b.south, west: b.west, north: b.north, east: b.east }
+    : null;
+  let budget = OUTLINE_POINTS_MAX;
+  const outline = [];
+  for (const ring of (Array.isArray(raw.outline) ? raw.outline : []).slice(0, OUTLINE_RINGS_MAX)) {
+    const points = (Array.isArray(ring) ? ring : []).slice(0, budget).map(_point).filter(Boolean);
+    if (points.length < 3) continue;
+    budget -= points.length;
+    outline.push(points);
+    if (budget <= 0) break;
+  }
+  return { bbox: box, outline, sights: raw.sights === true };
+};
+
+const TAB_KNOWN_MAX = 100;
+
+const _tabState = (search, tabType, known, always = false) => {
+  if (always || search?.type === tabType) return "found";
+  const q = String(search?.query || "").trim();
+  if (!q) return "none";
+  if (!known.has(q)) return "pending";
+  return known.get(q) ? "found" : "none";
+};
+
+const _tabAnswer = (body) => body?.ok !== true || body.has !== false;
+
+const _remember = (known, q, has) => {
+  known.delete(q);
+  known.set(q, has);
+  while (known.size > TAB_KNOWN_MAX) known.delete(known.keys().next().value);
+  return known;
+};
 // ---- End of pure helpers ----
 
 const states = new WeakMap();
@@ -1694,7 +1773,7 @@ function _setLines(st, lines) {
       return path;
     };
     line.els = [];
-    if (line.kind !== "walk") line.els.push(make("tk-r-case"));
+    if (line.kind !== "walk" && line.kind !== "outline") line.els.push(make("tk-r-case"));
     const main = make(`tk-r-${line.kind}`);
     if (line.color) main.style.stroke = line.color;
     line.els.push(main);
@@ -1958,6 +2037,13 @@ function _appSetup(card) {
     _go(app, pending.view, { replace: true, depth: Number(pending.view.depth) || 0, focus: false });
     return;
   }
+  const home = _isOsm(card.dataset.place) ? card.dataset.place : "";
+  if (home) {
+    const seed = _seedFromItem(app, card.querySelector(`.tk-map-item[data-osm="${home}"]`));
+    if (seed) app.seeds.set(home, seed);
+    _go(app, { v: "place", osm: home, home: 1 }, { replace: true, depth: 0, focus: false });
+    return;
+  }
   const to = _end(card.dataset.routeTo, card.dataset.routeToName, card.dataset.routeToOsm);
   if (to) {
     const from = _end(card.dataset.routeFrom, card.dataset.routeFromName);
@@ -2009,7 +2095,7 @@ function _close(app) {
 function _onPop(app, view) {
   if (app.closing) {
     app.closing = false;
-    if (view.v !== "results") {
+    if (view.v !== "results" && !view.home) {
       _go(app, { v: "results" }, { replace: true, depth: 0 });
       return;
     }
@@ -2051,6 +2137,8 @@ function _show(app, view, { focus = true } = {}) {
   const v = view.v;
   const inApp = v === "place" || v === "dir" || v === "saved";
   app.card.dataset.app = v;
+  const bar = app.shell.querySelector(".tk-map-bar");
+  if (bar) bar.hidden = Boolean(view.home);
   for (const el of app.card.querySelectorAll(".tk-map-head, .tk-map-list")) el.hidden = inApp;
   app.shell.hidden = !inApp && v !== "list";
   app.body.hidden = v === "list";
@@ -2491,15 +2579,113 @@ function _clearPlacePin(app) {
   if (!app.st) return;
   const pins = app.st.canvas.querySelectorAll(".tk-map-xpin");
   for (const el of pins) el.remove();
-  const shown = app.st.canvas.querySelectorAll(".tk-map-inview > .tk-map-iv[hidden]");
-  for (const el of shown) el.hidden = false;
+  const shown = app.st.canvas.querySelectorAll(".tk-map-inview > .tk-map-iv[hidden], .tk-map-pins > .tk-map-sight[hidden], .tk-map-pins > .tk-map-pin[data-area-hidden]");
+  for (const el of shown) {
+    el.hidden = false;
+    delete el.dataset.areaHidden;
+  }
   if (pins.length || shown.length) _pinsChanged(app.card);
+}
+
+const _isAreaPlace = (app) => Boolean(app.place && (app.place.data?.area || (app.place.osm && app.place.osm === app.card.dataset.place)));
+
+function _showArea(app) {
+  const st = app.st;
+  const place = app.place;
+  if (!st || !place) return;
+  _clearPlacePin(app);
+  for (const el of app.card.querySelectorAll(".tk-map-row.tk-on, .tk-map-pin.tk-on")) {
+    el.classList.remove("tk-on");
+    el.setAttribute("aria-pressed", "false");
+  }
+  const own = app.card.querySelector(`.tk-map-pins > .tk-map-pin[data-osm="${place.osm}"]`);
+  if (own) {
+    own.hidden = true;
+    own.dataset.areaHidden = "1";
+  }
+  if (app.sights && app.sights.osm !== place.osm) _setSights(app, null);
+  const area = place.data?.area;
+  _setLines(st, (area?.outline || []).map((points) => ({ points, kind: "outline" })));
+  const home = place.osm === app.card.dataset.place;
+  const box = area?.bbox || (home ? _bounds(st.canvas.dataset.fit) : null);
+  if (box && !place.framed) {
+    place.framed = true;
+    _frame(st, box);
+  } else if (!box && _point(place.seed?.at)) _revealPoint(st, ..._point(place.seed.at));
+  _pinsChanged(app.card);
+}
+
+function _setSights(app, sights) {
+  app.sights = sights;
+  const layer = app.card.querySelector(".tk-map-pins");
+  if (!layer) return;
+  for (const el of layer.querySelectorAll(".tk-map-sight")) el.remove();
+  for (const [n, x] of (sights?.list || []).entries()) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "tk-map-pin tk-map-sight";
+    el.tabIndex = -1;
+    el.dataset.sight = String(n);
+    el.dataset.lat = String(x.at[0]);
+    el.dataset.lon = String(x.at[1]);
+    el.dataset.g = x.group;
+    if (x.osm) el.dataset.found = x.osm;
+    el.setAttribute("aria-label", x.name);
+    el.innerHTML = `${_mkHtml(_iconKey(app.card, x.icon), false)}<span class="tk-map-label">${_esc(x.name)}</span>`;
+    layer.append(el);
+  }
+  _pinsChanged(app.card);
+}
+
+async function _loadSights(app) {
+  const place = app.place;
+  if (!place || (app.sights && app.sights.osm === place.osm)) return;
+  _setSights(app, { osm: place.osm, list: [], loading: true });
+  _refreshSights(app);
+  const out = await _get(app, "sights", "/sights", { osm: place.osm, lang: app.lang || app.api });
+  if (app.sights?.osm !== place.osm) return;
+  if (out.aborted) {
+    app.sights = null;
+    return;
+  }
+  _setSights(app, { osm: place.osm, list: out.ok ? _cleanSights(out.data.sights, location.origin) : [], error: out.ok ? "" : out.error });
+  _refreshSights(app);
+}
+
+function _refreshSights(app) {
+  const box = app.body.querySelector(".tk-map-sightsbox");
+  if (box) box.outerHTML = _sightsHtml(app);
+}
+
+async function _openSight(app, n) {
+  const x = app.sights?.list?.[Number(n)];
+  if (!x) return;
+  const seed = (osm, p = {}) => ({ osm, name: _cleanName(p.name) || x.name, kind: _str(p.kind, 120) || x.desc, at: _point(p.at) || x.at, icon: p.icon || x.icon, group: p.group || x.group });
+  if (x.osm) {
+    _openPlace(app, seed(x.osm, x.found));
+    return;
+  }
+  _announce(app, _s(app, "loading"));
+  const out = await _get(app, "sight", "/geocode", { q: x.name, near: _pair(x.at), lang: app.lang || app.api });
+  if (out.aborted || !app.sights?.list?.includes(x)) return;
+  const hit = out.ok ? _sightMatch(out.data.places, x.at) : null;
+  if (!hit) {
+    _toast(app, _s(app, `errors.${out.ok ? "not-found" : out.error}`));
+    return;
+  }
+  x.osm = hit.osm;
+  x.found = hit;
+  const pin = app.card.querySelector(`.tk-map-pins > .tk-map-sight[data-sight="${Number(n)}"]`);
+  if (pin) pin.dataset.found = hit.osm;
+  _openPlace(app, seed(hit.osm, hit));
 }
 
 function _placePin(app, info) {
   const st = app.st;
   if (!st) return;
   _clearPlacePin(app);
+  const sight = info.osm ? app.card.querySelector(`.tk-map-pins > .tk-map-sight[data-found="${info.osm}"]`) : null;
+  if (sight) sight.hidden = true;
   const pin = info.osm ? app.card.querySelector(`.tk-map-pins > .tk-map-pin[data-osm="${info.osm}"]`) : null;
   if (pin && !pin.hidden) {
     _select(app.card, pin.dataset.i, { reveal: true });
@@ -2605,6 +2791,7 @@ const _cleanPlace = (data) => {
     },
     photos: _arr(data?.photos).map(_cleanPhoto).filter(Boolean).slice(0, 40),
     reviews: _cleanReviews(data?.reviews),
+    area: _cleanArea(data?.area),
   };
 };
 
@@ -2615,9 +2802,11 @@ function _showPlace(app, view, focus) {
   app.place = same ? { ...app.place, tab: view.tab || "overview" } : { osm, seed, data: null, error: null, tab: view.tab || "overview", writing: false, notice: "" };
   app.title.textContent = "";
   _renderPlace(app);
-  _placePin(app, { osm, name: app.place.data?.place?.name || seed.name, at: app.place.data?.place?.at || seed.at, icon: app.place.data?.place?.icon || seed.icon, group: app.place.data?.place?.group || seed.group });
+  if (_isAreaPlace(app)) _showArea(app);
+  else _placePin(app, { osm, name: app.place.data?.place?.name || seed.name, at: app.place.data?.place?.at || seed.at, icon: app.place.data?.place?.icon || seed.icon, group: app.place.data?.place?.group || seed.group });
   if (focus) _focus(app.body.querySelector(".tk-map-pname"));
   if (!same) void _loadPlace(app);
+  if (_isAreaPlace(app) && (!app.place.data || app.place.data.area?.sights)) void _loadSights(app);
 }
 
 async function _loadPlace(app) {
@@ -2644,7 +2833,11 @@ async function _loadPlace(app) {
   _renderPlace(app);
   if (hadFocus) _focus(app.body.querySelector(".tk-map-pname"));
   const at = place.data.place.at;
-  if (at && (!_point(place.seed.at) || (place.data.place.icon && !place.seed.icon))) _placePin(app, { osm: place.osm, name: place.data.place.name, at, icon: place.data.place.icon, group: place.data.place.group });
+  if (_isAreaPlace(app)) {
+    _showArea(app);
+    if (place.data.area?.sights) void _loadSights(app);
+    else if (app.sights?.osm === place.osm) _setSights(app, null);
+  } else if (at && (!_point(place.seed.at) || (place.data.place.icon && !place.seed.icon))) _placePin(app, { osm: place.osm, name: place.data.place.name, at, icon: place.data.place.icon, group: place.data.place.group });
   _announce(app, place.data.place.name || place.seed.name || "");
 }
 
@@ -2655,6 +2848,7 @@ const _starsHtml = (app, rating, cls = "") => {
 };
 
 const _reviewsOn = (app) => {
+  if (_isAreaPlace(app)) return false;
   const data = app.place?.data;
   return data ? Boolean(data.reviews) : app.features.has("reviews");
 };
@@ -2665,7 +2859,8 @@ function _renderPlace(app) {
   const p = data?.place;
   const seed = place.seed;
   const name = p?.name || seed.name || "";
-  const kind = p?.kind || seed.kind || "";
+  const about = _isAreaPlace(app) ? String(p?.description || "") : "";
+  const kind = (about ? about[0].toLocaleUpperCase() + about.slice(1) : "") || p?.kind || seed.kind || "";
   const status = p?.hours?.status || seed.status;
   const photos = data?.photos || [];
   const reviews = data?.reviews;
@@ -2755,7 +2950,53 @@ function _hoursHtml(app, hours, seed) {
   return `<details class="tk-map-week"><summary>${text}<span class="tk-sr"> · ${_h(app, "hoursWeek")}</span></summary><table class="tk-t"><tbody>${rows}</tbody></table></details>`;
 }
 
+function _sightsHtml(app) {
+  const x = app.sights && app.sights.osm === app.place?.osm ? app.sights : null;
+  if (!x || (!x.loading && !x.list.length)) return '<div class="tk-map-sightsbox" hidden></div>';
+  const head = `<h3 class="tk-lab tk-map-sub">${_h(app, "topSights")}</h3>`;
+  if (x.loading) {
+    const skel = '<li><span class="tk-map-scard"><span class="tk-map-sphoto tk-map-skel"></span><span class="tk-map-skel"></span></span></li>'.repeat(3);
+    return `<div class="tk-map-sightsbox" aria-busy="true">${head}<ul class="tk-map-sights" aria-hidden="true">${skel}</ul></div>`;
+  }
+  const cards = x.list
+    .map(
+      (s, n) =>
+        `<li><button type="button" class="tk-map-scard" data-app-act="sight" data-n="${n}"${s.credit ? ` title="${_esc(s.credit)}"` : ""}><span class="tk-map-sphoto" data-g="${_esc(s.group)}">${
+          s.thumb ? `<img src="${_esc(s.thumb)}" alt="" loading="lazy" decoding="async">` : _glyph(_iconKey(app.card, s.icon))
+        }</span><span class="tk-map-sname">${_esc(s.name)}</span>${s.desc ? `<span class="tk-map-sdesc">${_esc(s.desc)}</span>` : ""}</button></li>`,
+    )
+    .join("");
+  return `<div class="tk-map-sightsbox">${head}<ul class="tk-map-sights">${cards}</ul></div>`;
+}
+
+function _othersHtml(app) {
+  const place = app.place;
+  if (!place || place.osm !== app.card.dataset.place) return "";
+  const items = [...app.card.querySelectorAll(".tk-map-list > .tk-map-item[data-osm]")].filter((it) => it.dataset.osm !== place.osm);
+  if (!items.length) return "";
+  const name = place.data?.place?.name || place.seed?.name || "";
+  const rows = items
+    .map((it) => `<li><button type="button" class="tk-map-other" data-app-act="other" data-i="${_esc(it.dataset.i)}">${it.querySelector(".tk-map-row")?.innerHTML || ""}</button></li>`)
+    .join("");
+  return `<h3 class="tk-lab tk-map-sub">${_h(app, "otherPlaces", { name })}</h3><ul class="tk-map-others">${rows}</ul>`;
+}
+
+function _areaOverview(app) {
+  const place = app.place;
+  const p = place.data?.place;
+  if (!p) return `${_skeleton(3)}${_sightsHtml(app)}${_othersHtml(app)}`;
+  const brief = p.wikipedia
+    ? `<section class="tk-map-brief"><h3 class="tk-lab tk-map-sub">${_h(app, "inBrief")}</h3><p class="tk-p">${_esc(p.wikipedia.extract)}</p>${p.wikipedia.href ? `<p class="tk-m">${_external(p.wikipedia.href, _h(app, "readMore"))}</p>` : ""}</section>`
+    : "";
+  const near = NEARBY.map((key) => `<button type="button" class="tk-chip" data-app-act="nearby" data-near="${key}">${_h(app, `nearby.${key}`)}</button>`).join("");
+  const site = p.website ? _infoRow(ICON.globe, _external(p.website, _esc(p.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")))) : "";
+  const facts = p.facts.filter((f) => f.value).slice(0, 6);
+  const chips = facts.length ? `<div class="tk-wrap tk-map-facts">${facts.map((f) => `<span class="tk-chip">${_esc(`${f.label} · ${f.value}`)}</span>`).join("")}</div>` : "";
+  return `${brief}${_sightsHtml(app)}<h3 class="tk-lab tk-map-sub">${_h(app, "explore")}</h3><div class="tk-wrap tk-map-nearby">${near}</div>${site ? `<ul class="tk-map-info">${site}</ul>` : ""}${chips}${_othersHtml(app)}`;
+}
+
 function _overviewTab(app) {
+  if (_isAreaPlace(app)) return _areaOverview(app);
   const place = app.place;
   const p = place.data?.place;
   const seed = place.seed;
@@ -2888,6 +3129,7 @@ function _aboutTab(app) {
     place.data.photos.length ? _h(app, "src.photos") : "",
     place.data.reviews ? `${_external(place.data.reviews.credit || "https://mangrove.reviews/", "Mangrove")} · ${_h(app, "src.reviews")}` : "",
     p.wikipedia ? _h(app, "src.wikipedia") : "",
+    app.sights?.osm === place.osm && app.sights.list.length ? _h(app, "src.sights") : "",
   ]
     .filter(Boolean)
     .map((s) => `<li>${s}</li>`)
@@ -3975,6 +4217,63 @@ async function _share(app) {
   }
 }
 
+// ---- The Maps tab: on the other tabs, shown only once /has finds something for the search ----
+const MAPS_TAB = `tab:${String(__PLUGIN_ID__).toLowerCase()}-tab`;
+const _tabKnown = new Map();
+const _tabAsking = new Set();
+let _tabAlways = false;
+
+const _currentSearch = () => {
+  const now = window.degoog?.results?.current?.();
+  if (now) return { query: String(now.query || ""), type: String(now.type || "") };
+  const st = history.state;
+  return st?.degoog ? { query: String(st.query || ""), type: String(st.type || "") } : { query: "", type: "" };
+};
+
+function _syncMapsTab() {
+  const el = document.querySelector(`#results-tabs .results-tab[data-type="${MAPS_TAB}"]`);
+  if (!el) return;
+  const search = _currentSearch();
+  const state = _tabState(search, MAPS_TAB, _tabKnown, _tabAlways);
+  if (el.dataset.tkMaps !== state) el.dataset.tkMaps = state;
+  if (state === "pending") void _askMapsTab(search.query.trim());
+}
+
+async function _askMapsTab(q) {
+  if (_tabAsking.has(q)) return;
+  _tabAsking.add(q);
+  const body = await fetch(`${API}/has?${new URLSearchParams({ q })}`)
+    .then((res) => (res.ok ? res.json() : null))
+    .catch(() => null);
+  _tabAsking.delete(q);
+  if (body?.always === true) _tabAlways = true;
+  _remember(_tabKnown, q, _tabAnswer(body));
+  _syncMapsTab();
+}
+
+function _watchMapsTab() {
+  const bar = document.querySelector("#results-tabs");
+  if (!bar) {
+    const wait = new MutationObserver(() => {
+      if (!document.querySelector("#results-tabs")) return;
+      wait.disconnect();
+      _watchMapsTab();
+    });
+    wait.observe(document.documentElement, { childList: true, subtree: true });
+    return;
+  }
+  const observer = new MutationObserver(_syncMapsTab);
+  observer.observe(bar, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  const meta = document.querySelector("#results-meta");
+  if (meta) observer.observe(meta, { childList: true, subtree: true, characterData: true });
+  for (const type of ["degoog-results-api-ready", "degoog-results-ready", "degoog-results-settled"]) {
+    window.addEventListener(type, _syncMapsTab);
+  }
+  _syncMapsTab();
+}
+
+_watchMapsTab();
+
 // ---- Events ----
 let _pinFrame = 0;
 window.addEventListener("resize", () => {
@@ -4387,6 +4686,12 @@ document.addEventListener("click", (e) => {
     if (app && app.view.v === "dir") _selectRoute(app, alt.dataset.alt);
     return;
   }
+  const sightPin = e.target.closest(`${TAB} .tk-map-sight[data-sight]`);
+  if (sightPin) {
+    const app = _appOf(sightPin);
+    if (app) void _openSight(app, sightPin.dataset.sight);
+    return;
+  }
   const iv = e.target.closest(`${TAB} :is(.tk-map-iv[data-osm], .tk-map-row[data-iv])`);
   if (iv) {
     const app = _appOf(iv);
@@ -4426,6 +4731,12 @@ function _appAction(app, el, e) {
   switch (el.dataset.appAct) {
     case "back":
       _back(app);
+      break;
+    case "sight":
+      void _openSight(app, el.dataset.n);
+      break;
+    case "other":
+      _openRow(app, el.dataset.i);
       break;
     case "close":
       _close(app);

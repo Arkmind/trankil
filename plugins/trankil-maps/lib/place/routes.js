@@ -1,11 +1,13 @@
 import { json, safeLocale } from "../../_kit/kit.js";
+import { isArea, sightsSpan } from "../area.js";
 import { config } from "../config.js";
 import { buildPlace } from "./details.js";
-import { lookupOsm } from "./env.js";
+import { lookupOsm, outlineOf } from "./env.js";
 import { servePhoto } from "./photo.js";
 import { placePhotos } from "./photos.js";
 import { PAGE, fetchReviews, knownSubject, rememberSubject, reviewPage, reviewSubject, reviewsBlock } from "./reviews.js";
 import { MAX_BODY_BYTES, checkReview, findPlace, forwardReview } from "./submit.js";
+import { sightsFor } from "./sights.js";
 import { wikidata, wikidataId, wikipediaFor } from "./wikipedia.js";
 
 export { initPlace } from "./env.js";
@@ -79,22 +81,38 @@ const _reviews = async (shown, lang) => {
   return reviewsBlock(subject, got.value ?? null, got.error);
 };
 
+const _outline = (place) => (isArea(place) ? _settle(outlineOf(place.osm, place.bbox), "outline") : { value: null });
+
+const _areaBlock = (place, outline) =>
+  isArea(place) ? { bbox: place.bbox, outline: Array.isArray(outline) ? outline : [], sights: sightsSpan(place) } : null;
+
 const _placePage = async (t, osm, { lang, locale }) => {
   const place = await _lookup(osm, lang);
   if (!place) return _error("not-found", 404);
   const tags = place.tags || {};
   const qid = wikidataId(tags);
+  const area = isArea(place);
   const wd = qid ? (await _settle(wikidata(qid), "wikidata")).value : null;
-  const [wiki, photos, reviews] = await Promise.all([
+  const [wiki, photos, reviews, outline] = await Promise.all([
     _settle(wikipediaFor(tags, lang, wd), "wikipedia"),
     _settle(placePhotos(place, tags, wd?.images || []), "photos"),
-    _settle(_reviews(place, lang), "reviews"),
+    area ? { value: null } : _settle(_reviews(place, lang), "reviews"),
+    _outline(place),
   ]);
   const details = buildPlace(place, { t, locale, now: Date.now() });
   details.wikipedia = wiki.value || null;
   if (!details.description && wd?.descriptions) details.description = wd.descriptions[lang] || "";
-  const block = config.reviews ? reviews.value || reviewsBlock(null, null, reviews.error) : null;
-  return json({ ok: true, place: details, photos: photos.value || [], reviews: block });
+  const block = config.reviews && !area ? reviews.value || reviewsBlock(null, null, reviews.error) : null;
+  return json({ ok: true, place: details, photos: photos.value || [], reviews: block, area: _areaBlock(place, outline.value) });
+};
+
+const _sightsPage = async (osm, { lang }) => {
+  const place = await _lookup(osm, lang);
+  if (!place) return _error("not-found", 404);
+  if (!isArea(place) || !sightsSpan(place)) return json({ ok: true, sights: [] });
+  const outline = (await _outline(place)).value;
+  const sights = await sightsFor({ osm: place.osm, bbox: place.bbox, outline, qid: wikidataId(place.tags || {}) }, lang);
+  return json({ ok: true, sights });
 };
 
 const _readBody = async (req) => {
@@ -168,6 +186,23 @@ export const placeRoutes = [
         return await _placePage(typeof this?.t === "function" ? this.t : null, osm, locale);
       } catch (err) {
         console.debug(`[trankil-maps] place ${osm}: ${err?.message || err}`);
+        return _fail(err);
+      }
+    },
+  },
+  {
+    method: "get",
+    path: "/sights",
+    rateLimit: true,
+    async handler(req) {
+      const params = new URL(req.url).searchParams;
+      const osm = _osm(params);
+      const locale = _locale(params);
+      if (!osm || !locale) return _error("bad-request", 400);
+      try {
+        return await _sightsPage(osm, locale);
+      } catch (err) {
+        console.debug(`[trankil-maps] sights ${osm}: ${err?.message || err}`);
         return _fail(err);
       }
     },

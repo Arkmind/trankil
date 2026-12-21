@@ -4,6 +4,7 @@ import { FIT_MAX_ZOOM, distanceM, fitView, offsetOf, scaleBar, tilesFor } from "
 import { hoursStatus, parseHours } from "./hours.js";
 import { GROUPS, ICONS, placeIcon } from "./icons.js";
 import { localClock, timeZoneFor } from "./tz.js";
+import { AREA_CATS, isArea } from "./area.js";
 
 export const NS = "trankil-maps-slot";
 export const KIND = "maps";
@@ -19,7 +20,6 @@ const MAX_TRAVEL_M = 30000;
 const WALK_ROUTE_M = 2500;
 const ENGINES = { car: "fossgis_osrm_car", bike: "fossgis_osrm_bike", foot: "fossgis_osrm_foot" };
 const PIN_PATH = "M15 39C15 39 2 23.5 2 14a13 13 0 0 1 26 0c0 9.5-13 25-13 25z";
-const AREA_CATS = new Set(["boundary", "place"]);
 const AREA_SOURCES = new Set(["instance", "none"]);
 const ICON_SET = new Set(ICONS);
 const GROUP_SET = new Set(GROUPS);
@@ -214,8 +214,10 @@ const _pos = (view, lat, lon) => {
   return ` style="left:calc(50% + ${dx}px);top:calc(50% + ${dy}px)"`;
 };
 
+const _where = (p) => (isArea(p) && !p.distText ? [p.state, p.country].filter((v) => v && v !== p.name).join(", ") : "");
+
 const _rowInner = (p) => {
-  const meta = [esc(p.label), esc(p.distText)].filter(Boolean).join(" · ");
+  const meta = [esc(p.label), esc(_where(p)), esc(p.distText)].filter(Boolean).join(" · ");
   const status = p.status ? `<span class="tk-map-status" data-state="${p.status.open ? "open" : "closed"}">${p.status.text}</span>` : "";
   return `<span class="tk-map-ic" data-g="${esc(p.group)}" aria-hidden="true">${_glyph(p.icon)}</span><span class="tk-map-txt"><span class="tk-map-name">${esc(p.name)}</span>${meta ? `<span class="tk-map-meta">${meta}</span>` : ""}${status}</span>`;
 };
@@ -421,6 +423,7 @@ ${app ? _appShell() : ""}</div>
       geo: parsed.lang || undefined,
       kind: app && !route ? _kindOf(items[0]) : undefined,
       cat: result.category === true && !route ? "1" : undefined,
+      place: app && result.focus ? osmKey(result.focus) : undefined,
       mode: nojs ? "static" : "live",
       view: shape,
       features: app ? _features() : undefined,

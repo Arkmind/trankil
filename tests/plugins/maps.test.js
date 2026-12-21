@@ -345,7 +345,7 @@ describe("trankil-maps slot rendering", () => {
     const { html, fetch } = await render("lyon");
     expect(fetch.calls).toHaveLength(1);
     expect(html).toContain('<h2 class="tk-h">Lyon</h2>');
-    expect(html).toContain('<span class="tk-map-meta">City</span>');
+    expect(html).toContain('<span class="tk-map-meta">City · France</span>');
     expect(html).toContain('data-fit="45.707367,4.771813,45.808263,4.898377"');
     expect(html).not.toContain('data-filter="walk"');
     expect(html).not.toContain("data-ref=");
@@ -497,6 +497,81 @@ describe("trankil-maps /places route", () => {
 
   test("is rate limited by degoog", () => {
     expect(routes.find((r) => r.path === "/places").rateLimit).toBe(true);
+  });
+});
+
+describe("trankil-maps /has route (whether to show the Maps tab)", () => {
+  const has = async (q, fetch = nominatim([[/[?&]q=/, []]])) => {
+    slot.init(fakePluginContext({ fetch }));
+    const { status, body } = await callRoute(routes, "get", "/has", q === undefined ? {} : { q });
+    return { status, body, fetch };
+  };
+
+  test.each([[undefined], [""], ["   "], ["x".repeat(1001)]])("refuses %p", async (q) => {
+    const { status, body, fetch } = await has(q);
+    expect(status).toBe(400);
+    expect(body).toEqual({ ok: false, error: "bad-request" });
+    expect(fetch.calls).toHaveLength(0);
+  });
+
+  test("a search that finds a place shows the tab", async () => {
+    const { status, body, fetch } = await has("lyon");
+    expect(status).toBe(200);
+    expect(body).toEqual({ ok: true, has: true });
+    expect(fetch.calls).toHaveLength(1);
+  });
+
+  test("a search that finds nothing hides it", async () => {
+    const { body, fetch } = await has("test of a place that does not exists");
+    expect(body).toEqual({ ok: true, has: false });
+    expect(fetch.calls).toHaveLength(1);
+  });
+
+  test("a route or a kind of place near somewhere counts", async () => {
+    expect((await has("bakeries near croix-rousse, lyon", nominatim())).body.has).toBe(true);
+    expect((await has("bakeries near nowhere-at-all", nominatim([[/[?&]q=/, []]]))).body.has).toBe(false);
+  });
+
+  test("'near me' and a bare kind of place need no request: the Maps tab always has a map for them", async () => {
+    for (const q of ["pharmacy near me", "boulangerie autour de moi", "restaurant", "boulangeries"]) {
+      const { body, fetch } = await has(q);
+      expect([q, body]).toEqual([q, { ok: true, has: true }]);
+      expect(fetch.calls).toHaveLength(0);
+    }
+  });
+
+  test("what the Maps tab can't search hides it without a request", async () => {
+    for (const q of ["a", "!osm lyon", "x".repeat(300)]) {
+      const { body, fetch } = await has(q);
+      expect([q, body]).toEqual([q, { ok: true, has: false }]);
+      expect(fetch.calls).toHaveLength(0);
+    }
+  });
+
+  test("the answer is cached with the places, so the Maps tab doesn't ask again", async () => {
+    const { fetch } = await has("lyon", nominatim());
+    expect(fetch.calls).toHaveLength(1);
+    const { results } = await tab.executeSearch("lyon", 1);
+    expect(results.map((r) => r.title)).toEqual(["Lyon"]);
+    expect(fetch.calls).toHaveLength(1);
+  });
+
+  test("reports upstream failures, so the browser keeps the tab", async () => {
+    const { status, body } = await has("lyon", fakeFetch([[/nominatim/, new Response("", { status: 500 })]]));
+    expect(status).toBe(502);
+    expect(body).toEqual({ ok: false, error: "upstream" });
+  });
+
+  test("turned off, it always shows the tab and asks nobody", async () => {
+    ownServer({ hideEmptyTab: "false" });
+    const { body, fetch } = await has("test of a place that does not exists");
+    expect(body).toEqual({ ok: true, has: true, always: true });
+    expect(fetch.calls).toHaveLength(0);
+  });
+
+  test("is a setting, on by default, and rate limited by degoog", () => {
+    expect(tab.settingsSchema.find((f) => f.key === "hideEmptyTab")).toMatchObject({ type: "toggle", default: "true" });
+    expect(routes.find((r) => r.path === "/has").rateLimit).toBe(true);
   });
 });
 
@@ -742,7 +817,7 @@ describe("trankil-maps answers French searches in French on an English page", ()
     const out = await slot.execute("carte de lyon", fakeContext({ fetch, locale: "en-US" }));
     const html = _spaces(resolveTemplates(out.html, bank));
     expect(html).toContain('<h2 class="tk-h">Lyon</h2>');
-    expect(html).toContain('<span class="tk-map-meta">Ville</span>');
+    expect(html).toContain('<span class="tk-map-meta">Ville · France</span>');
   });
 
   test("a search with no particular language keeps the page's language", async () => {
@@ -750,7 +825,7 @@ describe("trankil-maps answers French searches in French on an English page", ()
     const out = await slot.execute("lyon", fakeContext({ fetch, locale: "en-US" }));
     expect(new URL(fetch.calls[0].url).searchParams.get("accept-language")).toBe(null);
     const html = resolveTemplates(out.html, bank);
-    expect(html).toContain('<span class="tk-map-meta">City</span>');
+    expect(html).toContain('<span class="tk-map-meta">City · France</span>');
     expect(html).toContain('data-lang="en-US"');
     expect(html).not.toContain("data-geo");
   });

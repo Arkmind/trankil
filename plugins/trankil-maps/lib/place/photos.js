@@ -83,8 +83,8 @@ const _commonsPhoto = (info) => {
   };
 };
 
-const _commons = async (files) => {
-  if (!files.length) return [];
+const _commonsInfo = async (files) => {
+  if (!files.length) return new Map();
   const params = new URLSearchParams({
     action: "query",
     titles: files.map((f) => `File:${f}`).join("|"),
@@ -99,11 +99,27 @@ const _commons = async (files) => {
   const pages = Array.isArray(data?.query?.pages) ? data.query.pages : [];
   const renamed = new Map((Array.isArray(data?.query?.normalized) ? data.query.normalized : []).map((n) => [n?.from, n?.to]));
   const byTitle = new Map(pages.map((p) => [String(p?.title || ""), p]));
-  return files
-    .map((f) => byTitle.get(renamed.get(`File:${f}`) || `File:${f}`)?.imageinfo?.[0])
-    .filter(Boolean)
-    .map(_commonsPhoto)
-    .filter(Boolean);
+  const out = new Map();
+  for (const f of files) {
+    const info = byTitle.get(renamed.get(`File:${f}`) || `File:${f}`)?.imageinfo?.[0];
+    const photo = info ? _commonsPhoto(info) : null;
+    if (photo) out.set(f, photo);
+  }
+  return out;
+};
+
+const _commons = async (files) => [...(await _commonsInfo(files)).values()];
+
+export const commonsPhotos = async (names) => {
+  const files = [...new Set(names.map(_fileName).filter(Boolean))];
+  const found = await _commonsInfo(files);
+  const out = new Map();
+  for (const name of names) {
+    const photo = found.get(_fileName(name));
+    const thumb = photo ? proxied(photo.thumb, "commons") : "";
+    if (thumb) out.set(name, { thumb, author: photo.author, license: photo.license, credit: photo.credit });
+  }
+  return out;
 };
 
 const _license = (raw) => {

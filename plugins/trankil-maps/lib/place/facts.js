@@ -34,6 +34,7 @@ const FACTS = [
   ["rooms", "number"],
   ["level", "number"],
   ["ele", "metres"],
+  ["population", "count"],
 ];
 
 const PAYMENT_ORDER = ["cash", "coins", "notes", "cards", "credit_cards", "debit_cards", "cb", "contactless", "meal_voucher", "cheque"];
@@ -63,6 +64,7 @@ const PAYMENT_BRANDS = {
 const PAYMENT_KEYS = new Set([...PAYMENT_ORDER, "cryptocurrencies"]);
 const FACT_VALUE = /^[a-z_]{1,24}$/;
 const NUMBER = /^-?\d{1,6}([.,]\d{1,2})?$/;
+const COUNT = /^\d{1,10}$/;
 
 export const humanize = (raw) => {
   const text = String(raw || "").replace(/[_:]+/g, " ").replace(/\s+/g, " ").trim();
@@ -85,6 +87,8 @@ const _number = (raw, locale, unit) => {
   return new Intl.NumberFormat(locale, unit ? { style: "unit", unit, maximumFractionDigits: 0 } : { maximumFractionDigits: 2 }).format(n);
 };
 
+const _count = (raw, locale) => (COUNT.test(raw) ? new Intl.NumberFormat(locale).format(Number(raw)) : "");
+
 const _internet = (t, locale, tags, raw) => {
   const base = _value(t, locale, raw);
   const fee = _first(tags["internet_access:fee"]);
@@ -99,7 +103,9 @@ export const placeFacts = (t, locale, tags = {}) =>
     const value =
       kind === "number"
         ? _number(raw, locale)
-        : kind === "metres"
+        : kind === "count"
+          ? _count(raw.replace(/[\s.,\u00a0\u202f]/g, ""), locale)
+          : kind === "metres"
           ? _number(raw, locale, "meter")
           : key === "internet_access"
             ? _internet(t, locale, tags, raw)

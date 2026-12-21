@@ -1,6 +1,6 @@
 import { fetchJson } from "../../_kit/kit.js";
 import { userAgent } from "../config.js";
-import { PLACES_TTL_MS, lookupArea as areaSearch, lookupOsm as osmLookup } from "../geocode.js";
+import { PLACES_TTL_MS, lookupArea as areaSearch, lookupOsm as osmLookup, outlineOsm } from "../geocode.js";
 
 const FOLDER = "trankil-maps";
 const FETCH_TIMEOUT_MS = 6000;
@@ -116,3 +116,6 @@ export const lookupArea = (what, box, ref) => areaSearch({ fetch: env.fetch, cac
 
 // Same-origin URL for a picture: degoog's signed image proxy, only for URLs the caller has allowlisted.
 export const signImage = (url) => (typeof env.sign === "function" && url ? env.sign(url) : "");
+
+export const outlineOf = (osm, bbox) =>
+  typeof env.fetch === "function" ? outlineOsm(osm, { fetch: env.fetch, cache: env.lookup, bbox }) : Promise.reject(failure("No fetch from init", 502));

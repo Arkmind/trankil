@@ -332,7 +332,8 @@
         "stars": "Stars",
         "rooms": "Rooms",
         "level": "Floor",
-        "ele": "Elevation"
+        "ele": "Elevation",
+        "population": "Population"
       },
       "values": {
         "yes": "Yes",
@@ -445,7 +446,8 @@
         "osm": "map data and place details, ODbL",
         "photos": "Photos: Wikimedia Commons and Panoramax, each under the licence shown with it",
         "reviews": "reviews, CC BY 4.0",
-        "wikipedia": "Summary: Wikipedia, CC BY-SA 4.0"
+        "wikipedia": "Summary: Wikipedia, CC BY-SA 4.0",
+        "sights": "Top sights: Wikidata, CC0"
       },
       "rated": "Rated {n} out of 5",
       "reviewsCount": "{n} reviews",
@@ -552,7 +554,11 @@
         "follow": "Update the list when the map moves",
         "zoomIn": "Zoom in on the map to list the places around.",
         "empty": "No place of this kind in this part of the map. Move or zoom out a little."
-      }
+      },
+      "inBrief": "In brief",
+      "topSights": "Top sights",
+      "explore": "Explore",
+      "otherPlaces": "Other places named {name}"
     },
     "inview": {
       "kinds": {

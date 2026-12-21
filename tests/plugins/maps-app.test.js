@@ -45,9 +45,9 @@ describe("trankil-maps script.js as degoog serves it", () => {
     expect(SRC).not.toMatch(/fetch\(\s*["'`]https?:/);
     expect(SRC).not.toMatch(/\bsrc\s*=\s*["'`]https?:/);
     const routes = [...SRC.matchAll(/\$\{API\}([^`?"']*)/g)].map((m) => m[1]);
-    expect(new Set(routes)).toEqual(new Set(["/tile", "/places", "/review", "${path}"]));
+    expect(new Set(routes)).toEqual(new Set(["/tile", "/places", "/review", "/has", "${path}"]));
     const gets = [...SRC.matchAll(/_get\(app, (?:"[\w-]+"|`[^`]+`), "(\/\w+)"/g)].map((m) => m[1]);
-    expect(new Set(gets)).toEqual(new Set(["/places", "/place", "/reviews", "/transit", "/route", "/geocode", "/reverse", "/inview"]));
+    expect(new Set(gets)).toEqual(new Set(["/places", "/place", "/reviews", "/transit", "/route", "/geocode", "/reverse", "/inview", "/sights"]));
   });
 
   test("runs its top level on a bare page without throwing and listens where it should", () => {
@@ -126,6 +126,105 @@ describe("trankil-maps client strings", () => {
     expect(H._reviewError(400, { reason: "signature" })).toBe("failed");
     expect(H._reviewError(500, null)).toBe("failed");
     for (const r of Object.values(H.REASONS)) expect(typeof _flat(en)[`review.reasons.${r}`]).toBe("string");
+  });
+});
+
+describe("trankil-maps client: a city's top sights and outline", () => {
+  const ORIGIN = "http://localhost:4444";
+  const sight = (extra = {}) => ({
+    qid: "Q243",
+    name: "Eiffel Tower",
+    desc: "Tower located on the Champ de Mars in Paris",
+    at: [48.858296, 2.294479],
+    icon: "monument",
+    group: "culture",
+    photo: { thumb: "/api/proxy/image?url=x&sig=y", author: "Benh LIEU SONG", license: "CC BY-SA 3.0" },
+    href: "https://www.wikidata.org/wiki/Q243",
+    ...extra,
+  });
+
+  test("keeps what the panel shows, with a same-origin photo and its credit", () => {
+    expect(H._cleanSight(sight(), ORIGIN)).toEqual({
+      name: "Eiffel Tower",
+      desc: "Tower located on the Champ de Mars in Paris",
+      at: [48.858296, 2.294479],
+      icon: "monument",
+      group: "culture",
+      thumb: "/api/proxy/image?url=x&sig=y",
+      credit: "Benh LIEU SONG · CC BY-SA 3.0",
+      href: "https://www.wikidata.org/wiki/Q243",
+      osm: "",
+    });
+  });
+
+  test("drops photos from other sites, unknown icons and broken entries", () => {
+    expect(H._cleanSight(sight({ photo: { thumb: "https://upload.wikimedia.org/x.jpg" } }), ORIGIN)).toMatchObject({ thumb: "", credit: "" });
+    expect(H._cleanSight(sight({ icon: "<x>", group: "evil", href: "javascript:alert(1)" }), ORIGIN)).toMatchObject({ icon: "attraction", group: "culture", href: "" });
+    expect(H._cleanSight(sight({ at: [200, 0] }), ORIGIN)).toBe(null);
+    expect(H._cleanSight(sight({ name: "  " }), ORIGIN)).toBe(null);
+    expect(H._cleanSights([sight(), null, "x", ...Array.from({ length: 20 }, () => sight())], ORIGIN)).toHaveLength(H.SIGHTS_MAX);
+    expect(H._cleanSights("nope", ORIGIN)).toEqual([]);
+  });
+
+  test("a sight opens the nearest place the search finds around it", () => {
+    const places = [
+      { osm: "node/1", name: "Bir-Hakeim", at: [48.8539, 2.2894] },
+      { osm: "way/5013364", name: "Eiffel Tower", at: [48.8582, 2.2945] },
+      { osm: "bad", name: "Nearest but no id", at: [48.858296, 2.294479] },
+      { osm: "node/2", name: "Eiffel Tower, Las Vegas", at: [36.1124, -115.1726] },
+    ];
+    expect(H._sightMatch(places, [48.858296, 2.294479])?.osm).toBe("way/5013364");
+    expect(H._sightMatch(places.slice(3), [48.858296, 2.294479])).toBe(null);
+    expect(H._sightMatch("nope", [48.85, 2.29])).toBe(null);
+  });
+
+  test("the outline keeps rings of real points only, within a budget", () => {
+    const ring = [[48.81, 2.22], [48.81, 2.47], [48.9, 2.47], [48.81, 2.22]];
+    const area = H._cleanArea({ bbox: { south: 48.81, west: 2.22, north: 48.9, east: 2.47 }, outline: [ring, [[1, 2]], [[999, 0], [1, 1]], "x"], sights: true });
+    expect(area).toEqual({ bbox: { south: 48.81, west: 2.22, north: 48.9, east: 2.47 }, outline: [ring], sights: true });
+    expect(H._cleanArea({ bbox: { south: 2, west: 0, north: 1, east: 1 } })).toEqual({ bbox: null, outline: [], sights: false });
+    expect(H._cleanArea(null)).toBe(null);
+    const huge = H._cleanArea({ outline: Array.from({ length: 10 }, () => Array.from({ length: 1000 }, (_, i) => [45 + i / 1e4, 4])) });
+    expect(huge.outline.flat().length).toBeLessThanOrEqual(H.OUTLINE_POINTS_MAX);
+  });
+});
+
+describe("trankil-maps client: the Maps tab only shows when it has something", () => {
+  const TAB = "tab:trankil-maps-tab";
+  const known = () => new Map([["lyon", true], ["how to center a div", false]]);
+
+  test("on the other tabs, it waits for /has, then shows or hides", () => {
+    expect(H._tabState({ query: "lyon", type: "web" }, TAB, known())).toBe("found");
+    expect(H._tabState({ query: " how to center a div ", type: "web" }, TAB, known())).toBe("none");
+    expect(H._tabState({ query: "paris", type: "tab:engine:images" }, TAB, known())).toBe("pending");
+  });
+
+  test("it stays on the Maps tab itself, and hides with no text to search", () => {
+    expect(H._tabState({ query: "how to center a div", type: TAB }, TAB, known())).toBe("found");
+    expect(H._tabState({ query: "", type: "images" }, TAB, known())).toBe("none");
+    expect(H._tabState(null, TAB, known())).toBe("none");
+  });
+
+  test("turned off on the server, it always shows", () => {
+    expect(H._tabState({ query: "how to center a div", type: "web" }, TAB, known(), true)).toBe("found");
+  });
+
+  test("only a clear 'nothing' from /has hides it: errors and refusals keep the tab", () => {
+    expect(H._tabAnswer({ ok: true, has: false })).toBe(false);
+    expect(H._tabAnswer({ ok: true, has: true })).toBe(true);
+    expect(H._tabAnswer({ ok: false, error: "busy" })).toBe(true);
+    expect(H._tabAnswer(null)).toBe(true);
+  });
+
+  test("remembers the latest answers only", () => {
+    const map = new Map();
+    for (let i = 0; i < H.TAB_KNOWN_MAX + 5; i++) H._remember(map, `q${i}`, i % 2 === 0);
+    expect(map.size).toBe(H.TAB_KNOWN_MAX);
+    expect(map.has("q0")).toBe(false);
+    H._remember(map, "q5", true);
+    H._remember(map, "new", false);
+    expect(map.has("q5")).toBe(true);
+    expect(map.has("q6")).toBe(false);
   });
 });
 
