@@ -43,6 +43,11 @@
       "snowShowers": "Snow showers",
       "storm": "Thunderstorms",
       "stormHail": "Thunderstorms with hail"
+    },
+    "ai": {
+      "summary": "{temp}, {cond} in {place}",
+      "notFound": "No place found for {place}",
+      "noPlace": "No place given"
     }
   }
 }

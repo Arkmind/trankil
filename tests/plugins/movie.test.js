@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-movie");
 const fr = await readLocale("trankil-movie", "fr");
@@ -368,5 +368,155 @@ describe("trankil-movie in French", () => {
     const { html } = await french("stardust partie 2 film", { fetch });
     expect(fetch.calls.map((c) => new URL(c.url).searchParams.get("query")).filter(Boolean)).toEqual(["stardust partie 2", "stardust 2"]);
     expect(html).toContain("Stardust : Deuxième partie");
+  });
+});
+
+describe("trankil-movie: tools for AI mode", () => {
+  const MULTI = {
+    results: [
+      { id: 287, media_type: "person", name: "Dune Fan" },
+      { id: 438631, media_type: "movie", title: "Dune", release_date: "2021-09-15", poster_path: "/d5NXSklXo0qyIYkgV94XAgMIckC.jpg" },
+      { id: 841, media_type: "movie", title: "Dune", release_date: "1984-12-14", poster_path: "/a3nDwAnKAl0jsSmsGaen2fsbYL0.jpg" },
+      { id: 90228, media_type: "tv", name: "Dune: Prophecy", first_air_date: "2024-11-17", poster_path: null },
+    ],
+  };
+  const tools = async (fetch = tmdbFetch()) => aiToolsOf(slot, fakePluginContext({ fetch }));
+  const inFrench = async (run) => {
+    const saved = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      return await run();
+    } finally {
+      slot.t = saved;
+    }
+  };
+
+  test("offers film_info in tmdb, film_watch in watch, and the tmdb.find service", async () => {
+    const { tools: found, services } = await tools();
+    expect(Object.keys(found)).toEqual(["film_info", "film_watch"]);
+    expect(found.film_info.group).toBe("tmdb");
+    expect(found.film_watch.group).toBe("watch");
+    expect(typeof services["tmdb.find"]).toBe("function");
+    expect(found.film_info.call({ title: "Stardust", year: 2007 })).toBe('tmdb.movie("Stardust", 2007)');
+    expect(found.film_watch.call({ title: "Stardust", country: "us" })).toBe('tmdb.watch_providers("Stardust", US)');
+  });
+
+  test("film_info reads the film from TMDB, with its page as the source", async () => {
+    const fetch = tmdbFetch();
+    const { tools: found } = await tools(fetch);
+    const out = await found.film_info.run({ title: "Stardust", year: 2007 }, aiContext());
+    expect(new URL(fetch.calls[0].url).searchParams.get("primary_release_year")).toBe("2007");
+    expect(out.text).toContain("Stardust (2007), film, TMDB id 2270.");
+    expect(out.text).toContain("Runtime: 127 minutes.");
+    expect(out.text).toContain("Genres: Fantasy, Adventure, Romance.");
+    expect(out.text).toContain("Directed by Matthew Vaughn.");
+    expect(out.text).toContain("Charlie Cox (Tristan), Claire Danes (Yvaine)");
+    expect(out.text).toContain("Mark Strong (Septimus)");
+    expect(out.text).toContain("TMDB user score: 71/100 from 4205 votes.");
+    expect(out.text).toContain("Trailer: https://www.youtube.com/watch?v=m3N4Ve0SD-k");
+    expect(out.text).toContain("Overview: A young man crosses the wall");
+    expect(out.summary).toBe("Stardust (2007) · 2 h 7 min · Directed by Matthew Vaughn");
+    expect(out.sources).toEqual([
+      { title: "Stardust (2007) - TMDB", url: "https://www.themoviedb.org/movie/2270", snippet: DETAILS.overview, name: "TMDB" },
+    ]);
+  });
+
+  test("film_info answers in French on a French conversation, matching an English title too", async () => {
+    const fetch = tmdbFetch([
+      [/\/3\/search\/movie\?.*language=fr-FR/, { results: [] }],
+      [/\/3\/movie\/2270\?.*language=fr-FR/, { ...DETAILS, title: "Stardust, le mystère de l'étoile" }],
+    ]);
+    const { tools: found } = await tools(fetch);
+    const out = await inFrench(() => found.film_info.run({ title: "Stardust" }, aiContext({ locale: "fr-FR", lang: "fr" })));
+    expect(fetch.calls.map((c) => new URL(c.url).searchParams.get("language"))).toEqual(["fr-FR", "en-US", "fr-FR"]);
+    expect(out.summary).toBe("Stardust, le mystère de l'étoile (2007) · 2 h 7 min · Réalisé par Matthew Vaughn");
+    expect(out.text).toContain("Stardust, le mystère de l'étoile (2007), film");
+    expect(out.text).toContain("Original title: Stardust.");
+  });
+
+  test("film_info says plainly when TMDB has no such film", async () => {
+    const fetch = tmdbFetch([[/\/3\/search\/movie\?/, { results: [] }]]);
+    const { tools: found } = await tools(fetch);
+    const out = await found.film_info.run({ title: "Nothing Like It", year: 1999 }, aiContext());
+    expect(out.text).toBe('TMDB has no film called "Nothing Like It" from around 1999.');
+    expect(out.summary).toBe("No film called “Nothing Like It” on TMDB");
+    expect(out.sources).toBeUndefined();
+    const french = await inFrench(() => found.film_info.run({ title: "Rien" }, aiContext({ locale: "fr-FR", lang: "fr" })));
+    expect(french.summary).toBe("Aucun film « Rien » sur TMDB");
+  });
+
+  test("the tools throw when TMDB fails, and hide without a key", async () => {
+    const { tools: found } = await tools(fakeFetch([[/themoviedb/, new Response("{}", { status: 401 })]]));
+    await expect(found.film_info.run({ title: "Stardust" }, aiContext())).rejects.toThrow("HTTP 401");
+    await expect(found.film_watch.run({ title: "Stardust" }, aiContext())).rejects.toThrow("HTTP 401");
+    expect(found.film_info.available({ authenticated: false })).toBe(true);
+    slot.configure({});
+    expect(found.film_info.available({ authenticated: true })).toBe(false);
+    expect(found.film_watch.available({ authenticated: true })).toBe(false);
+    await expect(found.film_info.run({ title: "Stardust" }, aiContext())).rejects.toThrow("TMDB API key");
+  });
+
+  test("film_watch lists every offer in the configured country, JustWatch's page as the source", async () => {
+    const { tools: found } = await tools();
+    const out = await found.film_watch.run({ title: "Stardust", year: 2007 }, aiContext());
+    expect(out.text).toBe(
+      [
+        "Where to watch Stardust (2007) in FR (TMDB, data from JustWatch):",
+        "Streaming with a subscription: Paramount Plus",
+        "Rent: Apple TV",
+        "Watch page: https://www.themoviedb.org/movie/2270-stardust/watch?locale=FR",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("Stardust · France: Paramount Plus, Rent · Apple TV");
+    expect(out.sources[0]).toMatchObject({ url: "https://www.themoviedb.org/movie/2270-stardust/watch?locale=FR", name: "JustWatch" });
+    const french = await inFrench(() => found.film_watch.run({ title: "Stardust" }, aiContext({ locale: "fr-FR", lang: "fr" })));
+    expect(french.summary).toBe("Stardust · France : Paramount Plus, Location · Apple TV");
+  });
+
+  test("film_watch asks for another country when given, and says when nothing is offered there", async () => {
+    const fetch = tmdbFetch();
+    const { tools: found } = await tools(fetch);
+    const out = await found.film_watch.run({ title: "Stardust", country: "us" }, aiContext());
+    expect(out.text).toBe("TMDB lists no streaming, rental or purchase offer for Stardust (2007) in US right now.");
+    expect(out.summary).toBe("Stardust · Not available to stream in United States right now");
+    expect(out.sources[0].url).toBe("https://www.themoviedb.org/movie/2270");
+    slot.configure({ apiKey: "test-key" });
+    const derived = await found.film_watch.run({ title: "Stardust" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+    expect(derived.text).toContain("in FR");
+  });
+
+  test("tmdb.find gives AI mode's cards a TMDB id, a proxied poster and the page", async () => {
+    const fetch = fakeFetch([[/\/3\/search\/multi\?/, MULTI]]);
+    const { services } = await tools(fetch);
+    const find = services["tmdb.find"];
+    expect(await find({ title: "Dune" }, { locale: "fr-FR" })).toEqual({
+      kind: "movie",
+      id: 438631,
+      year: 2021,
+      poster: `/api/proxy/image?url=${encodeURIComponent("https://image.tmdb.org/t/p/w92/d5NXSklXo0qyIYkgV94XAgMIckC.jpg")}&sig=test`,
+      href: "https://www.themoviedb.org/movie/438631",
+    });
+    expect(new URL(fetch.calls[0].url).searchParams.get("language")).toBe("fr-FR");
+    expect((await find({ title: "Dune", year: 1984 }, {})).id).toBe(841);
+    expect(await find({ title: "Dune: Prophecy", year: 2024 }, {})).toMatchObject({ kind: "tv", id: 90228, poster: "", href: "https://www.themoviedb.org/tv/90228" });
+    expect(await find({ title: "Dune", year: 1950 }, {})).toBeNull();
+  });
+
+  test("tmdb.find returns null without a key, without a title or when TMDB fails, and never throws", async () => {
+    const { services } = await tools(fakeFetch([[/themoviedb/, new Response("{}", { status: 500 })]]));
+    const find = services["tmdb.find"];
+    expect(await find({ title: "Dune" }, {})).toBeNull();
+    expect(await find(null, null)).toBeNull();
+    expect(await find({}, undefined)).toBeNull();
+    slot.configure({});
+    const calls = fakeFetch([[/\/3\/search\/multi\?/, MULTI]]);
+    const { services: keyless } = await tools(calls);
+    expect(await keyless["tmdb.find"]({ title: "Dune" }, {})).toBeNull();
+    expect(calls.calls).toHaveLength(0);
+  });
+
+  test("tmdb.find leaves the poster out when the instance cannot sign image URLs", async () => {
+    const { services } = await aiToolsOf(slot, { ...fakePluginContext({ fetch: fakeFetch([[/\/3\/search\/multi\?/, MULTI]]) }), signProxyUrl: undefined });
+    expect((await services["tmdb.find"]({ title: "Dune" }, {})).poster).toBe("");
   });
 });

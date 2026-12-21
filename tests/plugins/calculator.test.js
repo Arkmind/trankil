@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PLUGINS_DIR } from "../../scripts/sync-kit.mjs";
-import { fakeContext, fakeFetch, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, routes, bank, mod } = await loadPlugin("trankil-calculator");
 const lib = await import(join(PLUGINS_DIR, "trankil-calculator", "lib", "expr.js"));
@@ -304,5 +304,25 @@ describe("trankil-calculator client module route", () => {
     expect(script).toContain("/api/plugin/${__PLUGIN_ID__}/expr.js");
     expect(script).not.toMatch(/^\s*(import|export)\s/m);
     expect(script).not.toMatch(/https?:\/\//);
+  });
+});
+
+describe("trankil-calculator: the calculate tool for AI mode", () => {
+  test("offers calculate in the calc group and works the expression out exactly", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["calculate"]);
+    const calc = tools.calculate;
+    expect(calc.group).toBe("calc");
+    expect(calc.call({ expression: "(1450 * 1.2) / 7" })).toBe("(1450 * 1.2) / 7");
+    expect(await calc.run({ expression: "(1450 * 1.2) / 7" }, aiContext())).toEqual({ text: "(1450 * 1.2) / 7 = 248.5714286", summary: "(1450×1.2)÷7 = 248.5714286" });
+    expect((await calc.run({ expression: "2,5 * 2" }, aiContext({ locale: "fr-FR" }))).summary).toContain("5");
+  });
+
+  test("a bad expression says so, in the conversation's language", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-calculator", "fr") });
+    const { tools } = await aiToolsOf(slot);
+    const out = await tools.calculate.run({ expression: "2 +* banana" }, aiContext({ locale: "fr-FR" }));
+    expect(out.text).toContain("not an expression");
+    expect(out.summary).toBe("Ce calcul n’a pas pu être fait");
   });
 });

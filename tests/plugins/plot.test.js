@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PLUGINS_DIR } from "../../scripts/sync-kit.mjs";
-import { callRoute, fakeContext, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, callRoute, fakeContext, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, routes, bank, mod } = await loadPlugin("trankil-plot");
 const { parseQuery } = mod;
@@ -257,5 +257,87 @@ describe("trankil-plot library routes", () => {
   test("answer 404 when the files cannot be read", async () => {
     slot.init({ ...fakePluginContext(), readFile: async () => "" });
     expect((await callRoute(routes, "get", "/plot.js")).status).toBe(404);
+  });
+});
+
+describe("trankil-plot: the study_function tool for AI mode", () => {
+  const _tool = async () => (await aiToolsOf(slot)).tools.study_function;
+
+  test("offers study_function in the charts group", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["study_function"]);
+    expect(tools.study_function.group).toBe("charts");
+    expect(tools.study_function.description).toContain("does not draw anything in the chat");
+    expect(tools.study_function.call({ expression: "sin(x)/x", from: -15, to: 15 })).toBe('study_function("sin(x)/x", -15..15)');
+    expect(tools.study_function.call({ expression: "x^2" })).toBe('study_function("x^2", -10..10)');
+  });
+
+  test("reads what the board's sin(x)/x graph shows, and says it draws nothing", async () => {
+    const out = await (await _tool()).run({ expression: "sin(x)/x", from: -15, to: 15 }, aiContext());
+    expect(out.text).toContain("f(x) = sin(x)/x for x from -15 to 15, studied numerically from 420 samples");
+    expect(out.text).toContain("No graph is drawn in the chat");
+    expect(out.text).toContain("Values: f(-15) = 0.0433525; f(-14) = 0.0707577;");
+    expect(out.text).toContain("f(0) = 1; f(2) = 0.454649;");
+    expect(out.text).toContain("Zeros (f(x) = 0): x ≈ -12.5664, x ≈ -9.42478, x ≈ -6.28319, x ≈ -3.14159, x ≈ 3.14159, x ≈ 6.28319, x ≈ 9.42478, x ≈ 12.5664");
+    expect(out.text).toContain("Crosses the y axis at f(0) = 1.");
+    expect(out.text).toContain("local maximum 1 at x ≈ 0, local minimum -0.217234 at x ≈ 4.49341");
+    expect(out.text).toContain("Minimum on the range: -0.217234 at x ≈ -4.49341. Maximum on the range: 1 at x ≈ 0.");
+    expect(out.text).not.toContain("asymptote");
+    expect(out.summary).toBe("sin(x)/x for x from -15 to 15");
+    expect(out.sources).toBeUndefined();
+  });
+
+  test("finds asymptotes, jumps and stretches with no real value", async () => {
+    const tool = await _tool();
+    const tan = await tool.run({ expression: "tan(x)" }, aiContext());
+    expect(tan.text).toContain("Vertical asymptotes: x ≈ -7.85398, x ≈ -4.71239, x ≈ -1.5708, x ≈ 1.5708, x ≈ 4.71239, x ≈ 7.85398");
+    expect(tan.text).toContain("Unbounded near the asymptotes");
+    expect(tan.text).not.toContain("Jumps");
+    const inverse = await tool.run({ expression: "y = 1/(x-1)", from: -3, to: 3 }, aiContext());
+    expect(inverse.text).toContain("f(x) = 1/(x-1) for x from -3 to 3");
+    expect(inverse.text).toContain("Vertical asymptotes: x ≈ 1\n");
+    expect(inverse.text).toContain("f(1) = undefined");
+    expect(inverse.text).toContain("Zeros: none on this range.");
+    const floor = await tool.run({ expression: "floor(x)", from: -5, to: 5 }, aiContext());
+    expect(floor.text).toContain("Jumps: at x ≈ -4 from -5 to -4, at x ≈ -3 from -4 to -3");
+    expect(floor.text).toContain("Zeros (f(x) = 0): every x from 0.0119332 to 0.990453");
+    const ln = await tool.run({ expression: "ln(x)" }, aiContext());
+    expect(ln.text).toContain("No real value: between x ≈ -10 and 0.0238663");
+    expect(ln.text).toContain("Zeros (f(x) = 0): x ≈ 1\n");
+    expect(ln.text).toContain("so it may go further there");
+    const square = await tool.run({ expression: "f(x) = x^2" }, aiContext());
+    expect(square.text).toContain("Zeros (f(x) = 0): x ≈ 0\n");
+    expect(square.text).toContain("Turning points: local minimum 0 at x ≈ 0");
+    expect((await tool.run({ expression: "sin(x)^2+cos(x)^2" }, aiContext())).text).toContain("Constant: f(x) = 1 all along the range.");
+  });
+
+  test("takes ranges as numbers or constants, in either order", async () => {
+    const tool = await _tool();
+    expect((await tool.run({ expression: "sin(x)", from: "2*pi", to: "-pi" }, aiContext())).text).toContain("for x from -3.14159 to 6.28319");
+    expect((await tool.run({ expression: "x", from: 5, to: -5 }, aiContext())).summary).toBe("x for x from -5 to 5");
+  });
+
+  test("sums up in the conversation's language", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-plot", "fr") });
+    const out = await (await _tool()).run({ expression: "x^2 - 1", from: -2.5, to: 1000000 }, aiContext({ locale: "fr-FR", lang: "fr" }));
+    expect(out.summary).toBe("x^2-1 pour x de -2,5 à 1\u202f000\u202f000");
+    expect(out.text).toContain("f(x) = x^2-1 for x from -2.5 to 1000000");
+  });
+
+  test("refuses what the plotter cannot read, and says when nothing is real", async () => {
+    const tool = await _tool();
+    for (const args of [{ expression: "x<2" }, { expression: "2+3" }, { expression: "" }, { expression: `x+${"1+".repeat(80)}1` }]) {
+      const out = await tool.run(args, aiContext());
+      expect(out.text).toContain("is not a function of x the plotter can read");
+      expect(out.summary).toBe("Not something the plotter can study");
+    }
+    for (const args of [{ expression: "x", from: 5, to: 5 }, { expression: "x", from: -2e6, to: 0 }, { expression: "x", from: "banana" }]) {
+      const out = await tool.run(args, aiContext());
+      expect(out.text).toContain("The range must be two numbers within ±1000000");
+      expect(out.summary).toBe("Not something the plotter can study");
+    }
+    const none = await tool.run({ expression: "sqrt(-1-x^2)" }, aiContext());
+    expect(none.text).toBe("f(x) = sqrt(-1-x^2) has no real value anywhere from -10 to 10: nothing to describe.");
+    expect(none.summary).toBe("sqrt(-1-x^2) for x from -10 to 10");
   });
 });

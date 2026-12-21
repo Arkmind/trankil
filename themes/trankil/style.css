@@ -772,6 +772,17 @@ samp {
   }
 }
 
+@media (min-width: 768px) {
+  #results-page:not(.centered-mode):has(.tk-w[data-tk="ai"]:not([hidden])) #results-layout:not(.media-mode) #results-main {
+    flex: 999 1 560px;
+  }
+
+  #results-page:not(.centered-mode):has(.tk-w[data-tk="ai"]:not([hidden])) #results-layout:not(.media-mode) #sidebar-col {
+    flex: 1 1 400px;
+    max-width: 480px;
+  }
+}
+
 #results-main {
   gap: 0;
 }
@@ -1314,6 +1325,21 @@ samp {
   #tk-related .sidebar-accordion > .sidebar-accordion-body {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* engine performance: results.js moves it from the sidebar to the bottom of the results, out of the sticky column */
+
+#tk-engines {
+  margin: 36px 0 0;
+}
+
+#tk-engines[hidden],
+#results-layout.media-mode #tk-engines {
+  display: none;
+}
+
+#tk-engines .sidebar-accordion {
+  margin: 0;
 }
 
 .kp-title {

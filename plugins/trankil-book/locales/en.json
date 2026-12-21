@@ -25,6 +25,9 @@
       "biography": "Biography",
       "children": "Children’s book",
       "drama": "Play"
+    },
+    "ai": {
+      "noBook": "No book called “{title}” on Open Library"
     }
   }
 }

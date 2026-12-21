@@ -1,24 +1,14 @@
-import { SLOT_POSITIONS, fold, json, link, localize, makeT, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, fold, json, link, localize, makeT, offerAiTools, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { LENGTHS, POOL, entropyBits, strengthOf } from "./lib/generate.js";
+
+export { LENGTHS, POOL, entropyBits, strengthOf };
 
 const NS = "trankil-password-slot";
 const KIND = "password";
 const WORDLIST_FILE = "lib/eff-large-wordlist.txt";
 const WORDLIST_URL = "https://www.eff.org/dice";
-const WORD_COUNT = 7772;
 const BAR_FULL_BITS = 104;
-
-export const POOL = {
-  upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  lower: "abcdefghijklmnopqrstuvwxyz",
-  digits: "0123456789",
-  symbols: "!#$%&*+-=?@^_",
-};
-
-export const LENGTHS = {
-  passphrase: { min: 3, max: 10, initial: 5 },
-  random: { min: 8, max: 64, initial: 20 },
-  pin: { min: 4, max: 12, initial: 6 },
-};
 
 const MODES = Object.keys(LENGTHS);
 
@@ -85,13 +75,6 @@ export const parseQuery = (query) => {
   const length = _length(mode, n);
   return length === null ? null : { mode, length, lang: "fr" };
 };
-
-export const entropyBits = (mode, length, words = WORD_COUNT) => {
-  const size = mode === "passphrase" ? words : mode === "pin" ? POOL.digits.length : Object.values(POOL).join("").length;
-  return length * Math.log2(size);
-};
-
-export const strengthOf = (bits) => (bits < 45 ? "weak" : bits < 60 ? "fair" : bits < 80 ? "strong" : "great");
 
 const STRENGTH = {
   weak: (tr, locale) => tr("strength.weak", {}, locale),
@@ -168,6 +151,10 @@ const _render = (tr, { mode, length }, locale) => {
 let _readFile = null;
 let _words = null;
 
+const _wordsText = async () => (_words ??= _readFile ? await _readFile(WORDLIST_FILE) : null);
+
+const _wordList = async () => String((await _wordsText()) || "").split("\n").map((w) => w.trim()).filter(Boolean);
+
 export const slot = {
   name: "Trankil · Password generator",
   description: "Passphrases, random passwords and PINs, made in your browser.",
@@ -176,6 +163,7 @@ export const slot = {
   init(ctx) {
     _readFile = typeof ctx?.readFile === "function" ? ctx.readFile : null;
     _words = null;
+    offerAiTools(slot, { tools: toolsFor(slot, { words: _wordList }) });
   },
 
   trigger(query) {
@@ -201,9 +189,9 @@ export const routes = [
     path: "/words",
     handler: async () => {
       try {
-        _words ??= _readFile ? await _readFile(WORDLIST_FILE) : null;
-        if (!_words) return json({ ok: false, error: "unavailable" }, 404);
-        return new Response(_words, {
+        const words = await _wordsText();
+        if (!words) return json({ ok: false, error: "unavailable" }, 404);
+        return new Response(words, {
           headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" },
         });
       } catch (err) {

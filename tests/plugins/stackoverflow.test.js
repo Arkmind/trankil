@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-stackoverflow");
 const { parseQuery, renderAnswer } = mod;
@@ -349,5 +349,72 @@ describe("trankil-stackoverflow rendering", () => {
     expect((await slot.execute("js remove duplicates array", fakeContext({ fetch: miss }))).html).toBe("");
     const down = fakeFetch([[/api\.stackexchange\.com/, new Response('{"error_id":502}', { status: 502 })]]);
     expect((await slot.execute("python reverse a string", fakeContext({ fetch: down, results: RESULTS }))).html).toBe("");
+  });
+});
+
+describe("trankil-stackoverflow: the stackoverflow_answer tool for AI mode", () => {
+  const _tool = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.stackoverflow_answer;
+  const GIT_SEARCH = { items: [{ question_id: 927358, title: "How do I undo the most recent local commits in Git?", score: 30000 }] };
+
+  test("offers stackoverflow_answer in the code group", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["stackoverflow_answer"]);
+    expect(tools.stackoverflow_answer.group).toBe("code");
+    expect(tools.stackoverflow_answer.available).toBeUndefined();
+    expect(tools.stackoverflow_answer.call({ question: "remove duplicates array", language: "javascript" })).toBe('stackoverflow("remove duplicates array", javascript)');
+  });
+
+  test("searches Stack Exchange and returns the best answer's text and code, with the question to cite", async () => {
+    const fetch = se();
+    const out = await (await _tool(fetch)).run({ question: "remove duplicates array", language: "javascript" }, aiContext());
+    const search = new URL(fetch.calls[0].url);
+    expect(search.pathname).toBe("/2.3/search/advanced");
+    expect(search.searchParams.get("tagged")).toBe("javascript");
+    expect(search.searchParams.get("q")).toBe("remove duplicates array");
+    expect(new URL(fetch.calls[1].url).pathname).toBe("/2.3/questions/9229645/answers");
+    expect(out.text).toContain(`Stack Overflow question: ${TITLE}`);
+    expect(out.text).toContain("Best answer (top-voted, not the accepted one, 6,307 votes, by georg, CC BY-SA 4.0)");
+    expect(out.text).toContain("```\nuniq = [...new Set(array)];\n```");
+    expect(out.text).toContain("`new Set()`");
+    expect(out.text).not.toContain("uniqueArray");
+    expect(out.summary).toBe(`Top answer · 6,307 votes · ${TITLE}`);
+    expect(out.sources).toHaveLength(1);
+    expect(out.sources[0]).toMatchObject({ title: TITLE, url: "https://stackoverflow.com/questions/9229645", name: "Stack Overflow" });
+    expect(out.sources[0].snippet).toStartWith("Using the Set constructor and the spread syntax:");
+  });
+
+  test("an accepted answer, the language read from the question, in French, through the frontend", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-stackoverflow", "fr") });
+    slot.configure({ frontend: "https://overflow.example.org" });
+    const fetch = se([[/search\/advanced\?/, GIT_SEARCH]]);
+    const out = await (await _tool(fetch)).run({ question: "git undo last commit?" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+    expect(new URL(fetch.calls[0].url).searchParams.get("tagged")).toBe("git");
+    expect(out.text).toContain("Best answer (accepted, 30,185 votes, by Esko Luontola, CC BY-SA 4.0)");
+    expect(out.summary).toBe("Réponse acceptée · 30\u202f185 votes · How do I undo the most recent local commits in Git?");
+    expect(out.sources[0].url).toBe("https://overflow.example.org/questions/927358");
+  });
+
+  test("keeps the search within the widget's length, cutting at a word", async () => {
+    const fetch = se();
+    await (await _tool(fetch)).run({ question: `javascript remove duplicates array ${"x".repeat(300)}` }, aiContext());
+    expect(new URL(fetch.calls[0].url).searchParams.get("q")).toBe("remove duplicates array");
+  });
+
+  test("says plainly when nothing matches or the question is too vague", async () => {
+    const miss = fakeFetch([[/search\/advanced/, { items: [{ question_id: 1, title: "Completely different subject" }] }]]);
+    const out = await (await _tool(miss)).run({ question: "remove duplicates array", language: "javascript" }, aiContext());
+    expect(out.text).toBe('No Stack Overflow question with an answer matched "remove duplicates array" in javascript: nothing found.');
+    expect(out.summary).toBe("No matching Stack Overflow answer");
+    expect(out.sources).toBeUndefined();
+    const none = fakeFetch([]);
+    const vague = await (await _tool(none)).run({ question: "hello" }, aiContext());
+    expect(vague.text).toContain('Could not turn "hello" into a Stack Overflow search');
+    expect(none.calls).toHaveLength(0);
+    expect((await (await _tool(none)).run({ question: "  " }, aiContext())).text).toContain("Call stackoverflow_answer");
+  });
+
+  test("throws when the Stack Exchange API fails", async () => {
+    const down = fakeFetch([[/api\.stackexchange\.com/, new Response('{"error_id":502}', { status: 502 })]]);
+    await expect((await _tool(down)).run({ question: "python reverse a string" }, aiContext())).rejects.toThrow("HTTP 502");
   });
 });

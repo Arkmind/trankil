@@ -108,6 +108,24 @@ const _error = (err, what) => {
 
 const _places = () => ({ fetch: _env.fetch, cache: _env.places });
 
+const _spot = (p) => (p ? { name: p.name, addr: [p.addr, p.city, p.country].filter(Boolean).join(", "), lat: p.lat, lon: p.lon, osm: p.osm, cat: p.cat, type: p.type } : null);
+
+export const findPlaces = async (q, { lang = "", limit = 3 } = {}) => {
+  const text = _text(q).slice(0, MAX_QUERY);
+  if (text.length < 2) return [];
+  return (await searchPlaces(_places(), text, { lang: _lang(lang), limit: Math.min(MAX_PLACES, Math.max(1, limit)) })).map(_spot);
+};
+
+export const routeBetween = async ({ from, to, mode = "car", lang = "" } = {}) => {
+  if (!MODES.includes(mode)) return { from: null, to: null, route: null };
+  const [start] = await findPlaces(from, { lang, limit: 1 });
+  const [end] = start ? await searchPlaces(_places(), _text(to).slice(0, MAX_QUERY), { near: start, lang: _lang(lang), limit: 1 }).then((list) => list.map(_spot)) : [];
+  if (!start || !end) return { from: start || null, to: end || null, route: null };
+  const routes = await getRoutes({ fetch: _env.fetch, cache: _env.routes }, { mode, from: roundCoord([start.lat, start.lon]), to: roundCoord([end.lat, end.lon]) });
+  const best = routes[0];
+  return { from: start, to: end, route: best ? { distance: best.distance, duration: best.duration, summary: best.summary } : null };
+};
+
 export const directionRoutes = [
   {
     method: "get",

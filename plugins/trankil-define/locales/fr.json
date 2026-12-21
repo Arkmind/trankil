@@ -7,6 +7,9 @@
     "synonyms": "Synonymes",
     "more": "Plus de sens",
     "source": "Wiktionnaire",
+    "ai": {
+      "none": "Aucune entrée de dictionnaire pour {word}"
+    },
     "pos": {
       "adjective": "Adjectif",
       "adverb": "Adverbe",

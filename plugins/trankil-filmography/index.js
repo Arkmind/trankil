@@ -1,18 +1,14 @@
-import { SLOT_POSITIONS, chip, esc, link, localize, makeT, proxyImage, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, chip, esc, link, localize, makeT, offerAiTools, proxyImage, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { applySettings, config, setRuntime } from "./lib/config.js";
+import { creditRole, filmography, findPerson } from "./lib/credits.js";
 import { norm } from "./lib/match.js";
 import { folded } from "./lib/query.js";
-import { cached, posterStyle, tmdb, tmdbImage, tmdbLocale, tmdbSite, yearOf } from "./lib/tmdb.js";
+import { posterStyle, tmdbLocale, tmdbSite } from "./lib/tmdb.js";
 
 const NS = "trankil-filmography-slot";
 const KIND = "filmography";
-const FOLDER = "trankil-filmography";
-const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
-const POSTER_SIZE = "w342";
-const MAX_CREDITS = 40;
-const MIN_VOTES = 5;
 const MAX_NAME_WORDS = 5;
-const SELF_GENRES = new Set([10763, 10764, 10767]);
-const SELF_ROLE = /^(?:self|himself|herself|themselves|themself|narrator \(voice\)|lui-même|elle-même|host|presenter)\b/i;
 const NAME = /^[\p{L}][\p{L}\p{M}'’.\- ]{1,60}$/u;
 
 const CAST_EN = "with|starring|featuring";
@@ -56,9 +52,6 @@ const DEPARTMENTS = {
   Creator: "creator",
 };
 
-let _apiKey = "";
-let _cache = null;
-
 const _cleanName = (name) => String(name || "").trim().replace(/\s+/g, " ");
 
 const _lang = (kind, m, q) => {
@@ -88,63 +81,6 @@ export const parseQuery = (query) => {
   }
   return null;
 };
-
-const _person = async (context, parsed, loc) => {
-  const data = await tmdb(context, _apiKey, "search/person", { query: parsed.name, language: loc.language, include_adult: "false" });
-  const wanted = norm(parsed.name);
-  return (data?.results || [])
-    .filter((p) => p?.id && norm(p.name) === wanted)
-    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))[0] ?? null;
-};
-
-const _role = (person, parsed) => {
-  if (parsed.role === "cast") return { mode: "cast" };
-  const department = person.known_for_department || "Acting";
-  if (parsed.role === "crew" && department === "Acting") return { mode: "crew", department: "Directing" };
-  return department === "Acting" ? { mode: "cast" } : { mode: "crew", department };
-};
-
-const _dateOf = (c) => c.release_date || c.first_air_date || "";
-
-const _keep = (c, today) =>
-  (c?.media_type === "movie" || c?.media_type === "tv") &&
-  c.id &&
-  (c.title || c.name) &&
-  _dateOf(c) &&
-  !(c.genre_ids || []).some((g) => SELF_GENRES.has(g)) &&
-  !SELF_ROLE.test(String(c.character || "").trim()) &&
-  (c.poster_path || (c.vote_count || 0) >= MIN_VOTES || _dateOf(c) > today);
-
-const _credits = (raw, role) => {
-  const today = new Date().toISOString().slice(0, 10);
-  const list =
-    role.mode === "cast"
-      ? raw?.cast || []
-      : (raw?.crew || []).filter((c) => c?.department === role.department && (role.department !== "Directing" || c.job === "Director"));
-  const seen = new Map();
-  for (const c of list) {
-    if (!_keep(c, today)) continue;
-    const key = `${c.media_type}:${c.id}`;
-    if (seen.has(key)) continue;
-    seen.set(key, {
-      id: c.id,
-      kind: c.media_type,
-      title: c.title || c.name,
-      date: _dateOf(c),
-      year: yearOf(_dateOf(c)),
-      role: role.mode === "cast" ? String(c.character || "").replace(/\s*\((?:voice|uncredited)\)\s*$/i, "").trim() : c.job || "",
-      poster: tmdbImage(c.poster_path, POSTER_SIZE),
-    });
-  }
-  return [...seen.values()].sort((a, b) => b.date.localeCompare(a.date));
-};
-
-const _filmography = (context, person, role, loc) =>
-  cached(_cache, `credits:${person.id}:${role.mode}:${role.department || ""}:${loc.language}`, async () => {
-    const raw = await tmdb(context, _apiKey, `person/${person.id}/combined_credits`, { language: loc.language });
-    const credits = _credits(raw, role);
-    return credits.length ? { total: credits.length, credits: credits.slice(0, MAX_CREDITS) } : null;
-  });
 
 const CLAPPER = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5l2 4M12 5l2 4M17 5l2 4"/></svg>`;
 
@@ -224,11 +160,12 @@ export const slot = {
   ],
 
   configure(settings) {
-    _apiKey = String(settings?.apiKey ?? "").trim();
+    applySettings(settings);
   },
 
   init(ctx) {
-    _cache = ctx?.useCache?.(`ext:${ctx.pluginId || FOLDER}:credits`, CACHE_TTL_MS) ?? null;
+    setRuntime(ctx);
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   trigger(query) {
@@ -237,13 +174,13 @@ export const slot = {
 
   async execute(query, context) {
     const parsed = parseQuery(query);
-    if (!parsed || !_apiKey) return { html: "" };
+    if (!parsed || !config().apiKey) return { html: "" };
     try {
       const loc = tmdbLocale(queryLocale(parsed.lang, context?.locale));
-      const person = await _person(context, parsed, loc);
+      const person = await findPerson(context, parsed, loc);
       if (!person) return { html: "" };
-      const role = _role(person, parsed);
-      const data = await _filmography(context, person, role, loc);
+      const role = creditRole(person, parsed);
+      const data = await filmography(context, person, role, loc);
       if (!data) return { html: "" };
       return { html: localize(this, _render(makeT(this, NS), context, person, role, data, parsed.filter, loc), loc.tag) };
     } catch (err) {

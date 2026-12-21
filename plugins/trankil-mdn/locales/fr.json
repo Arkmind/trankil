@@ -8,6 +8,9 @@
     "limited": "Disponibilité limitée",
     "source": "MDN Web Docs",
     "support": "Compatibilité navigateurs",
-    "read": "Lire sur MDN"
+    "read": "Lire sur MDN",
+    "ai": {
+      "none": "Rien sur MDN pour {name}"
+    }
   }
 }

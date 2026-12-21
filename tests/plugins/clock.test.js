@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test, setSystemTime } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-clock");
 const { parseQuery, offsetMinutes, utcLabel } = mod;
@@ -212,5 +212,72 @@ describe("trankil-clock rendering", () => {
     expect(html).toContain(">Sydney<");
     expect(html).not.toContain(">Berlin<");
     expect(html.match(/tk-clock-ref"/g)).toHaveLength(2);
+  });
+});
+
+describe("trankil-clock: the current_time tool for AI mode", () => {
+  const at = aiContext({ now: NOW.getTime() });
+  const toolWith = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.current_time;
+
+  test("offers current_time in the clock group and tells the time in a built-in city with no request", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["current_time"]);
+    expect(tools.current_time.group).toBe("clock");
+    expect(tools.current_time.available).toBeUndefined();
+    expect(tools.current_time.call({ place: "Tokyo", compare: "Paris" })).toBe('time("Tokyo", vs: "Paris")');
+    expect(tools.current_time.call({ place: "Tokyo" })).toBe('time("Tokyo")');
+
+    const fetch = fakeFetch([]);
+    const out = await (await toolWith(fetch)).run({ place: "Tokyo" }, at);
+    expect(out).toEqual({ text: "Now in Tokyo, Japan (Asia/Tokyo, UTC+9): Sunday, 20 December 2026 at 18:02.", summary: "Tokyo: 6:02 PM, Sunday, December 20" });
+    expect(fetch.calls).toHaveLength(0);
+  });
+
+  test("compares two places, IANA zones included, and works from ctx.now", async () => {
+    const tool = await toolWith(fakeFetch([]));
+    const out = await tool.run({ place: "Tokyo", compare: "America/New_York" }, at);
+    expect(out.text.split("\n")).toEqual([
+      "Now in Tokyo, Japan (Asia/Tokyo, UTC+9): Sunday, 20 December 2026 at 18:02.",
+      "Now in New York (America/New_York, UTC-5): Sunday, 20 December 2026 at 04:02.",
+      "Tokyo is 14 hours ahead of New York.",
+    ]);
+    expect(out.summary).toBe("Tokyo: 6:02 PM, Sunday, December 20 · 14 hours ahead of New York");
+    expect((await tool.run({ place: "Kathmandu", compare: "London" }, at)).text).toContain("Kathmandu is 5 hours 45 minutes ahead of London.");
+    expect((await tool.run({ place: "Lisbon", compare: "London" }, at)).text).toContain("Lisbon and London have the same time.");
+    const summer = await tool.run({ place: "Paris", compare: "Tokyo" }, aiContext({ now: Date.UTC(2026, 6, 1, 12) }));
+    expect(summer.text).toContain("Wednesday, 1 July 2026 at 14:00");
+    expect(summer.text).toContain("Paris is 7 hours behind Tokyo.");
+  });
+
+  test("a French conversation gets the French name, a 24-hour clock and French words", async () => {
+    const saved = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-clock", "fr") });
+    try {
+      const tool = await toolWith(fakeFetch([[/open-meteo/, { results: [] }]]));
+      const fr = aiContext({ locale: "fr-FR", lang: "fr", now: NOW.getTime() });
+      const out = await tool.run({ place: "Pékin", compare: "Londres" }, fr);
+      expect(out.summary).toBe("Pékin : 17:02, dimanche 20 décembre · 8\u00a0heures d’avance sur Londres");
+      expect((await tool.run({ place: "Atlantis" }, fr)).summary).toBe("Aucun fuseau horaire pour « Atlantis »");
+    } finally {
+      slot.t = saved;
+    }
+  });
+
+  test("other places go through the widget's geocoding and cache; unknown ones say so", async () => {
+    const fetch = geocoded("Nagoya", "Asia/Tokyo", "Japan");
+    const tool = await toolWith(fetch);
+    expect((await tool.run({ place: "Nagoya" }, at)).text).toBe("Now in Nagoya, Japan (Asia/Tokyo, UTC+9): Sunday, 20 December 2026 at 18:02.");
+    await tool.run({ place: "Nagoya" }, at);
+    expect(fetch.calls).toHaveLength(1);
+
+    const miss = await (await toolWith(fakeFetch([[/open-meteo/, { results: [] }]]))).run({ place: "Tokyo", compare: "Atlantis" }, at);
+    expect(miss.text).toBe('No time zone found for "Atlantis". Use a city, a country or an IANA time zone such as Europe/Paris.');
+    expect(miss.summary).toBe("No time zone for “Atlantis”");
+    expect((await tool.run({ place: "  " }, at)).text).toContain("Call current_time with a place");
+  });
+
+  test("throws when geocoding fails", async () => {
+    const tool = await toolWith(fakeFetch([[/open-meteo/, new Response("nope", { status: 503 })]]));
+    await expect(tool.run({ place: "Ushuaia" }, at)).rejects.toThrow("HTTP 503");
   });
 });

@@ -1,4 +1,7 @@
+import { safeUrl } from "../_kit/kit.js";
+
 export const API = "https://api.laposte.fr/suivi/v2/idships";
+const PUBLIC_TRACKING = "https://www.laposte.fr/outils/suivre-vos-envois?code=";
 const TIMEOUT_MS = 8000;
 const LANGS = { fr: "fr_FR", de: "de_DE", es: "es_ES", it: "it_IT", nl: "nl_NL" };
 
@@ -26,6 +29,14 @@ export const apiLang = (locale) => LANGS[String(locale || "").slice(0, 2).toLowe
 const _ms = (value) => {
   const ms = Date.parse(String(value || ""));
   return Number.isFinite(ms) ? ms : null;
+};
+
+export const trackingUrl = (info, id) => {
+  const url = safeUrl(info.url);
+  try {
+    if (url && /(^|\.)laposte\.fr$/.test(new URL(url).hostname)) return url;
+  } catch {}
+  return `${PUBLIC_TRACKING}${encodeURIComponent(id)}`;
 };
 
 export const fetchShipment = async (context, apiKey, id, locale) => {
@@ -66,5 +77,6 @@ export const summarize = (shipment) => {
     expected: _ms(shipment?.estimDate),
     delivered: _ms(shipment?.deliveryDate) ?? (latest?.code === "DI1" ? latest.at : null),
     url: String(shipment?.url || ""),
+    events,
   };
 };

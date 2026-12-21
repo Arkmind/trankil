@@ -11,7 +11,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
 </style>
@@ -46,7 +46,12 @@ body{margin:0}
       <a href="#" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">News</a>
       <a href="Maps.dc.html" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">Maps</a>
       <a href="#" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">More</a>
-      <span style="margin-left: auto; font-size: 13px; color: var(--mut)">41 results · 9 engines · 0.42 s</span>
+      <span style="margin-left: auto; display: flex; align-items: center; gap: 16px">
+        <span style="font-size: 13px; color: var(--mut)">41 results · 9 engines · 0.42 s</span>
+        <a href="ResultsAI.dc.html" aria-label="AI mode is off. Turn it on" style="display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: none">
+          <span style="width: 30px; height: 18px; border-radius: 9px; background: var(--raised); border: 1px solid var(--line); box-sizing: border-box; position: relative"><span style="position: absolute; left: 1px; top: 1px; width: 14px; height: 14px; border-radius: 50%; background: var(--mut)"></span></span>AI mode
+        </a>
+      </span>
     </nav>
   </header>
 

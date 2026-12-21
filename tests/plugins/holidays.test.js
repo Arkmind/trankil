@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
-import { callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, routes, bank, mod } = await loadPlugin("trankil-holidays");
 const { parseQuery, bridgeDays, toIcs } = mod;
@@ -235,5 +235,64 @@ describe("trankil-holidays calendar route", () => {
   test("escapes text values", () => {
     const ics = toIcs("FR", 2027, [{ date: "2027-01-01", name: "A, B; C", localName: "A, B; C", global: true, working: true }], "en");
     expect(ics).toContain("SUMMARY:A\\, B\\; C");
+  });
+});
+
+describe("trankil-holidays: the public_holidays tool for AI mode", () => {
+  const toolWith = async (fetch = nager()) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.public_holidays;
+
+  test("offers public_holidays in the holidays group, with the list, bridge days and the next one", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["public_holidays"]);
+    expect(tools.public_holidays.group).toBe("holidays");
+    expect(tools.public_holidays.call({ country: "France", year: 2027 })).toBe('public_holidays("France", 2027)');
+    expect(tools.public_holidays.call({})).toBe('public_holidays("")');
+    const out = await (await toolWith()).run({ country: "France", year: 2027 }, aiContext());
+    expect(out.text).toContain("Public holidays in France (FR) for 2027, from Nager.Date.");
+    expect(out.text).toContain("- 2027-01-01 Fri: New Year's Day (Jour de l'an)");
+    expect(out.text).toContain("- 2027-05-06 Thu: Ascension Day (Ascension)");
+    expect(out.text).toContain("Bridge days worth taking off: 2027-05-07 Fri, 2027-11-12 Fri.");
+    expect(out.text).toContain("Next public holiday from today (2026-12-21, UTC): New Year's Day (Jour de l'an) on 2027-01-01 Fri, in 11 days.");
+    expect(out.summary).toBe("Next holiday (France): New Year's Day, Fri, Jan 1");
+    expect(out.sources).toEqual([expect.objectContaining({ url: "https://date.nager.at/PublicHoliday/Country/FR/2027", name: "Nager.Date" })]);
+  });
+
+  test("defaults to this year and the conversation's country, lists regional days apart, answers in French", async () => {
+    slot.t = makeLocaleTranslate(BANKS);
+    try {
+      const tool = await toolWith();
+      const fr = await tool.run({}, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(fr.text).toContain("for 2026");
+      expect(fr.text).toContain("Christmas Day (Noël) on 2026-12-25 Fri, in 4 days.");
+      expect(fr.summary).toBe("Prochain jour férié (France) : Noël, ven. 25 déc.");
+      const late = await tool.run({ country: "fr" }, aiContext({ now: Date.UTC(2026, 11, 27, 12) }));
+      expect(late.text).toContain("for 2027");
+      const de = await tool.run({ country: "Allemagne", year: 2027 }, aiContext({ now: Date.UTC(2027, 5, 1) }));
+      expect(de.text).toContain("Regional holidays, only in some regions: 2027-01-06 Epiphany (Heilige Drei Könige); 2027-03-08");
+      expect(de.text).not.toContain("Next public holiday");
+      expect(de.summary).toBe("Germany 2027: 2 public holidays");
+    } finally {
+      slot.t = makeTranslate(bank);
+    }
+  });
+
+  test("says when the country or the year is unknown", async () => {
+    const fetch = nager();
+    const tool = await toolWith(fetch);
+    const nowhere = await tool.run({ country: "Atlantis" }, aiContext());
+    expect(nowhere.text).toContain('"Atlantis" is not a country Nager.Date covers.');
+    expect(nowhere.summary).toBe("Unknown country: Atlantis");
+    const none = await tool.run({}, aiContext({ locale: "en" }));
+    expect(none.text).toContain("No country was given");
+    expect(none.summary).toBe("No country given");
+    const old = await tool.run({ country: "FR", year: 1800 }, aiContext());
+    expect(old.text).toContain("covers 1975 to 2075 only");
+    expect(old.summary).toBe("No holidays listed for 1800");
+    expect(fetch.calls).toHaveLength(0);
+  });
+
+  test("throws when Nager.Date fails", async () => {
+    const tool = await toolWith(fakeFetch([[/nager/, new Response("down", { status: 500 })]]));
+    await expect(tool.run({ country: "FR", year: 2027 }, aiContext())).rejects.toThrow();
   });
 });

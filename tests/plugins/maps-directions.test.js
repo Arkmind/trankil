@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { callRoute, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, memoryCache, readLocale } from "../helpers.js";
 import { configure, resetConfig } from "../../plugins/trankil-maps/lib/config.js";
 import { lookup, lookupOsm, parseQuery, resetThrottle } from "../../plugins/trankil-maps/lib/geocode.js";
-import { directionRoutes, initDirections, resetDirections } from "../../plugins/trankil-maps/lib/directions/routes.js";
+import { directionRoutes, findPlaces, initDirections, resetDirections, routeBetween } from "../../plugins/trankil-maps/lib/directions/routes.js";
 import { maneuverOf, stepText } from "../../plugins/trankil-maps/lib/directions/instructions.js";
 import { bboxOf, decodePolyline, lengthM, simplify } from "../../plugins/trankil-maps/lib/directions/polyline.js";
 import { makeThrottle } from "../../plugins/trankil-maps/lib/directions/queue.js";
@@ -683,6 +683,26 @@ describe("GET /transit", () => {
 
     setup(fakeFetch([[/transitous/, new Response("oops", { status: 500 })]]));
     expect(await call("/transit", { from: "45.774,4.827", to: "45.6,4.8" })).toEqual({ status: 502, body: { ok: false, error: "upstream" } });
+  });
+});
+
+describe("places and routes for the AI tools", () => {
+  test("places come back short, with an address and the OSM id", async () => {
+    configure({ geocoderUrl: "https://nominatim.example.org/", geocoderIntervalMs: "0" });
+    setup(fakeFetch([[/nominatim\.example\.org\/search/, [NOMINATIM_PLACE]]]));
+    const places = await findPlaces("maison jacquard lyon", { lang: "fr", limit: 2 });
+    expect(places).toEqual([{ name: "Maison Jacquard", addr: expect.stringContaining("Lyon"), lat: 45.7689349, lon: 4.8322704, osm: "node/4226401593", cat: "shop", type: "bakery" }]);
+    expect(await findPlaces("a")).toEqual([]);
+  });
+
+  test("a route geocodes both ends and returns the best route's distance and time", async () => {
+    configure({ geocoderUrl: "https://nominatim.example.org/", geocoderIntervalMs: "0", routingUrl: OWN_OSRM });
+    const fetch = setup(fakeFetch([[/nominatim\.example\.org\/search/, [NOMINATIM_PLACE]], [/osrm\.example\.org/, OSRM_OK]]));
+    const found = await routeBetween({ from: "maison jacquard", to: "lyon", mode: "bike", lang: "en" });
+    expect(found.route).toEqual({ distance: 6147, duration: 789, summary: "Boulevard des Canuts, Rue Garibaldi" });
+    expect(found.from.name).toBe("Maison Jacquard");
+    expect(fetch.calls.some((c) => c.url.includes("osrm.example.org/bike"))).toBe(true);
+    expect((await routeBetween({ from: "a", to: "b", mode: "plane" })).route).toBe(null);
   });
 });
 

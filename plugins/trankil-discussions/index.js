@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, esc, formatNumber, link, localize, makeT, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, formatNumber, link, localize, makeT, offerAiTools, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { parseQuery } from "./lib/parse.js";
 import { hnStories, instanceUrl, interleave, lemmyPosts, redditThreads } from "./lib/sources.js";
 
@@ -90,6 +91,7 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx?.useCache?.(`ext:${ctx?.pluginId || "trankil-discussions"}:threads`, CACHE_TTL_MS) ?? null;
+    offerAiTools(slot, { tools: toolsFor(slot, { context: { fetch: ctx?.fetch }, cached: _cached, lemmy: () => _lemmy }) });
   },
 
   configure(settings) {

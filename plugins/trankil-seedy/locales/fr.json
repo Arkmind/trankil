@@ -238,6 +238,17 @@
         "label": "Montrer à tout le monde",
         "description": "Désactivé : seules les personnes connectées à degoog voient votre bibliothèque et votre activité. Activé : tous les visiteurs les voient. Les demandes et les favoris demandent toujours une session connectée."
       }
+    },
+    "ai": {
+      "found": { "one": "{count} titre sur Seedy", "other": "{count} titres sur Seedy" },
+      "missing": { "one": "{count} absent de Seedy", "other": "{count} absents de Seedy" },
+      "person": { "one": "{count} titre avec {name} sur Seedy", "other": "{count} titres avec {name} sur Seedy" },
+      "noPerson": "Personne du nom de {name} sur Seedy",
+      "none": "Pas sur Seedy",
+      "requests": { "one": "{count} demande dans Seerr", "other": "{count} demandes dans Seerr" },
+      "pending": "{count} en attente",
+      "noRequests": "Aucune demande dans Seerr",
+      "notRequested": "Pas demandé dans Seerr"
     }
   },
   "trankil-seedy-command": {

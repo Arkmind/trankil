@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, routes, bank, mod } = await loadPlugin("trankil-seedy");
 const { command, routeQuery, refreshLibrary } = mod;
@@ -180,6 +180,7 @@ const _jellyfin = (url, init, opts) => {
       { Type: "Movie", RunTimeTicks: ticks(7200), UserData: { LastPlayedDate: "2025-07-01T21:00:00Z" } },
     ] };
   }
+  if (p === "/Items" && q.get("ids")) return { Items: q.get("ids").split(",").map((i) => ITEMS[i] || INDEX.find((item) => item.Id === i)).filter(Boolean) };
   if (p === "/Items" && q.get("searchTerm")) return { Items: q.get("searchTerm") === "charlie cox" ? [] : [ITEMS[IDS.stardust]] };
   if (p === "/Items" && q.get("personIds")) return { Items: [ITEMS[IDS.stardust], ITEMS[IDS.theory], ITEMS[IDS.daredevil]] };
   if (p === "/Users") return [{ Id: "00000000-0000-0000-0000-000000000abc", Name: "Sam" }, { Id: id(0xdef), Name: "Guest" }];
@@ -1364,6 +1365,44 @@ describe("trankil-seedy library index", () => {
     }
   });
 
+  test("the bridge's lookup tells AI mode what is on the server, how long it is and where the user stopped", async () => {
+    const fetch = await setup();
+    const api = globalThis[BRIDGE];
+    expect(api.requestPath()).toBe("/api/plugin/trankil-seedy/request");
+    const found = await api.lookup({ fetch }, { titles: [{ title: "Stardust", year: 2007 }, { title: "Daredevil" }, "Casanova", { title: "Stardust", year: 1974 }], person: "" });
+    expect(found.items).toEqual([
+      { id: IDS.stardust, name: "Stardust", year: 2007, type: "movie", runtime: 7620, position: 2832, played: false, seasons: 0, href: `https://seedy.home/details/${IDS.stardust}`, img: `/api/plugin/trankil-seedy/img?id=${IDS.stardust}&k=p&w=96&v=${TAG}` },
+      { id: IDS.daredevil, name: "Daredevil", year: 2015, type: "series", runtime: 0, position: 0, played: false, seasons: 3, href: `https://seedy.home/details/${IDS.daredevil}`, img: `/api/plugin/trankil-seedy/img?id=${IDS.daredevil}&k=p&w=96&v=${TAG}` },
+    ]);
+    expect(found.missing).toEqual(["Casanova", "Stardust"]);
+    const short = await api.lookup({ fetch }, { titles: ["Kin", "Home"] });
+    expect(short.missing).toEqual([]);
+    const byPerson = await api.lookup({ fetch }, { person: "Charlie Cox" });
+    expect(byPerson.person).toBe("Charlie Cox");
+    expect(byPerson.items.map((item) => item.name)).toEqual(["Stardust", "The Theory of Everything", "Daredevil"]);
+    expect((await api.lookup({ fetch }, { person: "Nobody Atall" })).personMissing).toBe(true);
+  });
+
+  test("the bridge lists the visitor's Seerr requests with where each stands", async () => {
+    const fetch = await setup();
+    const list = await globalThis[BRIDGE].requests({ fetch }, { take: 5 });
+    expect(list).toEqual([
+      { title: "Paper Lanterns", type: "movie", status: "available", requestedAt: fetch.opts.monday },
+      { title: "Kin", type: "series", status: "processing", requestedAt: fetch.opts.monday },
+      { title: "Boardwalk Empire", type: "series", status: "pending", requestedAt: fetch.opts.monday },
+    ]);
+    expect(fetch.opts.requestQuery).toContain("take=5");
+    expect(typeof globalThis[BRIDGE].canRequest()).toBe("boolean");
+  });
+
+  test("the bridge's lookup fails loudly when the server refuses, instead of saying nothing is there", async () => {
+    const fetch = server({ jellyfinDown: true });
+    slot.init(fakePluginContext({ fetch, pluginId: "trankil-seedy" }));
+    slot.configure({ ...SETTINGS, apiKey: "refused-key" });
+    await expect(globalThis[BRIDGE].lookup({ fetch }, { titles: ["Stardust"] })).rejects.toThrow();
+    slot.configure({ ...SETTINGS });
+  });
+
   test("a slow index never holds up the search", async () => {
     const slow = server();
     const base = slow;
@@ -1379,5 +1418,134 @@ describe("trankil-seedy library index", () => {
     expect(typeof answer).toBe("boolean");
     expect(performance.now() - started).toBeLessThan(50);
     await refreshLibrary({ fetch });
+  });
+});
+
+describe("trankil-seedy tools for AI mode", () => {
+  const tools = async (settings = {}) => {
+    const fetch = await setup(settings);
+    const { tools: offered } = await aiToolsOf(slot, fakePluginContext({ fetch, pluginId: "trankil-seedy" }));
+    return { ...offered, fetch };
+  };
+
+  const french = async (run) => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: frBank });
+    try {
+      return await run();
+    } finally {
+      slot.t = t;
+    }
+  };
+
+  test("offers my_library (seedy) and my_requests (seerr), and keeps the bridge AI mode's title cards use", async () => {
+    const { my_library, my_requests } = await tools();
+    expect([my_library.group, my_requests.group]).toEqual(["seedy", "seerr"]);
+    expect(my_library.use).toContain("my server");
+    expect(my_requests.use).toContain("on its way");
+    expect(my_library.call({ person: "Charlie Cox" })).toBe('seedy.search(person: "Charlie Cox")');
+    expect(my_library.call({ titles: [{ title: "Stardust", year: 2007 }, "Daredevil"] })).toBe('seedy.search(titles: ["Stardust", "Daredevil"])');
+    expect(my_requests.call({})).toBe("seerr.requests()");
+    expect(my_requests.call({ titles: ["Kin"] })).toBe('seerr.requests(titles: ["Kin"])');
+    const bridge = globalThis[Symbol.for("trankil.seedy.bridge")];
+    expect(["lookup", "canRequest", "requestPath"].every((name) => typeof bridge[name] === "function")).toBe(true);
+  });
+
+  test("my_library shows to whoever may see the library; my_requests only to signed-in visitors when requests are possible", async () => {
+    const { my_library, my_requests } = await tools();
+    expect(my_library.available({ authenticated: true })).toBe(true);
+    expect(my_library.available({ authenticated: false })).toBe(false);
+    expect(my_requests.available({ authenticated: true })).toBe(true);
+    expect(my_requests.available({ authenticated: false })).toBe(false);
+    slot.configure({ ...SETTINGS, showEveryone: "true" });
+    expect(my_library.available({ authenticated: false })).toBe(true);
+    expect(my_requests.available({ authenticated: false })).toBe(false);
+    slot.configure({ ...SETTINGS, seerrUrl: "", seerrKey: "" });
+    expect(my_library.available({ authenticated: true })).toBe(true);
+    expect(my_requests.available({ authenticated: true })).toBe(false);
+    slot.configure({});
+    expect(my_library.available({ authenticated: true })).toBe(false);
+    expect(my_requests.available({ authenticated: true })).toBe(false);
+  });
+
+  test("my_library says what the server has, how long it is and where the user stopped, each title's page as a source", async () => {
+    const { my_library } = await tools();
+    const out = await my_library.run({ titles: [{ title: "Stardust", year: 2007 }, { title: "Daredevil" }, "Casanova", { title: "Stardust", year: 1974 }] }, aiContext());
+    expect(out.text).toBe(
+      [
+        "On the user's server:",
+        "- Stardust (2007), film, 2 h 07, stopped at 47:12",
+        "- Daredevil (2015), series, 3 seasons",
+        "Not on the server: Casanova, Stardust.",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("2 titles on Seedy · 2 not on Seedy");
+    expect(out.sources).toEqual([
+      { title: "Stardust (2007) - Seedy", url: `https://seedy.home/details/${IDS.stardust}`, snippet: "Stardust (2007), film, 2 h 07, stopped at 47:12", name: "Seedy" },
+      { title: "Daredevil (2015) - Seedy", url: `https://seedy.home/details/${IDS.daredevil}`, snippet: "Daredevil (2015), series, 3 seasons", name: "Seedy" },
+    ]);
+  });
+
+  test("my_library lists a person's titles, sums up in French, and says plainly what is missing", async () => {
+    const { my_library } = await tools();
+    await french(async () => {
+      const out = await my_library.run({ person: "Charlie Cox" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(out.text.split("\n")).toEqual([
+        "On the user's server with Charlie Cox:",
+        "- Stardust (2007), film, 2 h 07, stopped at 47:12",
+        "- The Theory of Everything (2014), film, 2 h 03, not watched yet",
+        "- Daredevil (2015), series, 3 seasons",
+      ]);
+      expect(out.summary).toBe("3 titres avec Charlie Cox sur Seedy");
+      const nobody = await my_library.run({ person: "Nobody Atall" }, aiContext({ locale: "fr-FR" }));
+      expect(nobody.text).toBe("Nobody called Nobody Atall on the user's server.\n(From the user's own server, Seedy: no page to cite.)");
+      expect(nobody.summary).toBe("Personne du nom de Nobody Atall sur Seedy");
+      const none = await my_library.run({ titles: ["Casanova"] }, aiContext({ locale: "fr-FR" }));
+      expect(none.text).toBe("On the user's server:\n- nothing\nNot on the server: Casanova.\n(From the user's own server, Seedy: no page to cite.)");
+      expect(none.summary).toBe("Pas sur Seedy");
+      expect(none.sources).toBeUndefined();
+    });
+    expect((await my_library.run({}, aiContext())).text).toBe("Call my_library with titles or a person.");
+  });
+
+  test("my_library has nothing to cite without a Seedy address for links", async () => {
+    const { my_library } = await tools({ publicUrl: "" });
+    const out = await my_library.run({ titles: ["Stardust"] }, aiContext());
+    expect(out.sources).toBeUndefined();
+    expect(out.text).toEndWith("(From the user's own server, Seedy: no page to cite.)");
+  });
+
+  test("my_requests lists the requests and where each stands, or only the titles asked about", async () => {
+    const { my_requests, fetch } = await tools();
+    const day = fetch.opts.monday.slice(0, 10);
+    const out = await my_requests.run({}, aiContext());
+    expect(out.text).toBe(
+      [
+        "The user's requests in Seerr:",
+        `- Paper Lanterns (film): available, requested ${day}`,
+        `- Kin (series): processing, requested ${day}`,
+        `- Boardwalk Empire (series): pending, requested ${day}`,
+        "(From the user's own requests: no page to cite.)",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("3 requests in Seerr · 1 pending");
+    expect(out.sources).toBeUndefined();
+    await french(async () => {
+      const some = await my_requests.run({ titles: ["kin", "Dune"] }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(some.text).toBe(["The user's requests in Seerr:", `- Kin (series): processing, requested ${day}`, "Not requested: Dune.", "(From the user's own requests: no page to cite.)"].join("\n"));
+      expect(some.summary).toBe("1 demande dans Seerr");
+      const none = await my_requests.run({ titles: ["Dune"] }, aiContext({ locale: "fr-FR" }));
+      expect(none.text).toBe("None of Dune is requested in Seerr.");
+      expect(none.summary).toBe("Pas demandé dans Seerr");
+    });
+  });
+
+  test("the tools throw when the server refuses, instead of saying nothing is there", async () => {
+    const fetch = server({ jellyfinDown: true });
+    slot.init(fakePluginContext({ fetch, pluginId: "trankil-seedy" }));
+    slot.configure({ ...SETTINGS, apiKey: "refused-key" });
+    const { tools: offered } = await aiToolsOf(slot, fakePluginContext({ fetch, pluginId: "trankil-seedy" }));
+    await expect(offered.my_library.run({ titles: ["Stardust"] }, aiContext())).rejects.toThrow();
+    slot.configure({ ...SETTINGS });
   });
 });

@@ -287,3 +287,14 @@ export const compile = (source) => {
   const tree = parse(source);
   return { tree, fn: toFunction(tree), usesX: usesX(tree), text: format(tree) };
 };
+
+export const constantOf = (source) => {
+  try {
+    const c = compile(source);
+    if (c.usesX) return NaN;
+    const v = c.fn(0);
+    return Number.isFinite(v) ? v : NaN;
+  } catch {
+    return NaN;
+  }
+};

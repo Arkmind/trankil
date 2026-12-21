@@ -17,6 +17,13 @@
       "group": "Groupe",
       "orchestra": "Orchestre",
       "choir": "Chœur"
+    },
+    "ai": {
+      "noArtist": "Aucun artiste « {name} » sur MusicBrainz",
+      "albums": {
+        "one": "{count} album",
+        "other": "{count} albums"
+      }
     }
   }
 }

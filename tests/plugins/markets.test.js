@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, routes, bank, mod } = await loadPlugin("trankil-markets");
 const { parseIndexQuery, INDICES } = await import("../../plugins/trankil-markets/lib/indices.js");
@@ -258,7 +258,6 @@ describe("trankil-markets queries", () => {
 
   test("needs no setting", () => {
     expect(slot.settingsSchema).toBeUndefined();
-    expect(slot.configure).toBeUndefined();
   });
 
   test("every index has a Yahoo symbol and trading hours", () => {
@@ -444,5 +443,59 @@ describe("trankil-markets rendering", () => {
     expect(status).toBe(200);
     expect(body.ok).toBe(true);
     expect(fetch.calls.map((c) => c.url)).toContain("https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=5d&interval=15m");
+  });
+});
+
+describe("trankil-markets: the market_index tool for AI mode", () => {
+  const toolWith = async (fetch = yahoo()) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.market_index;
+  const now = () => aiContext({ now: Date.now() });
+
+  test("offers market_index in the markets group, with the quote, the session and the 1 M trend", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["market_index"]);
+    expect(tools.market_index.group).toBe("markets");
+    expect(tools.market_index.call({ index: "CAC 40" })).toBe('market_index("CAC 40")');
+    expect(tools.market_index.call({ index: "dax", range: "1y" })).toBe('market_index("dax", range: 1y)');
+    const fetch = yahoo();
+    const out = await (await toolWith(fetch)).run({ index: "CAC 40" }, now());
+    expect(out.text).toContain("CAC 40 (^FCHI, Euronext Paris): 8154.31, +79.86 (+0.99%) against the previous close.");
+    expect(out.text).toContain(`Market closed; last session ${LAST_DATE}, dates in the exchange's time zone Europe/Paris`);
+    expect(out.text).toContain("Trend over 1 month: from 8146.83");
+    expect(out.text).toContain("to 8154.31");
+    expect(out.text).toContain("+0.09%; low 7927.75");
+    expect(out.text).toContain("high 8375.78");
+    expect(out.text).toContain("Not financial advice.");
+    expect(out.summary).toBe("CAC 40: 8,154.31 (+0.99%), closed");
+    expect(out.sources).toEqual([expect.objectContaining({ url: "https://finance.yahoo.com/quote/%5EFCHI/", name: "Yahoo Finance" })]);
+    expect(fetch.calls.map((c) => new URL(c.url).searchParams.get("range"))).toEqual(["1d", "1mo"]);
+  });
+
+  test("finds indices by name, alias or symbol, samples long trends and answers in French", async () => {
+    const original = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const tool = await toolWith();
+      const year = await tool.run({ index: "^GSPC", range: "1y" }, now());
+      expect(year.text).toContain("S&P 500 (^GSPC, NYSE)");
+      expect(year.text).toContain("Trend over 1 year:");
+      expect(year.text.split("Points: ")[1].split("; ")).toHaveLength(24);
+      const fr = await tool.run({ index: "cac" }, aiContext({ locale: "fr-FR", lang: "fr", now: Date.now() }));
+      expect(fr.summary).toBe("CAC 40 : 8\u202f154,31 (+0,99\u00a0%), fermé");
+    } finally {
+      slot.t = original;
+    }
+  });
+
+  test("says which indices it covers when it does not know the one asked", async () => {
+    const fetch = yahoo();
+    const out = await (await toolWith(fetch)).run({ index: "Bitcoin" }, now());
+    expect(out.text).toContain('"Bitcoin" is not an index this tool covers. Covered indices: CAC 40, DAX,');
+    expect(out.summary).toBe("Bitcoin is not a covered index");
+    expect(fetch.calls).toHaveLength(0);
+  });
+
+  test("throws when Yahoo fails", async () => {
+    const tool = await toolWith(fakeFetch([[/yahoo/, new Response("down", { status: 503 })]]));
+    await expect(tool.run({ index: "DAX" }, now())).rejects.toThrow();
   });
 });

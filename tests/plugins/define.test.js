@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-define");
 const { parseQuery } = mod;
@@ -424,5 +424,100 @@ describe("trankil-define rendering", () => {
   test("every part-of-speech label exists in both locales", async () => {
     const fr = await readLocale("trankil-define", "fr");
     expect(Object.keys(fr["trankil-define-slot"].pos).sort()).toEqual(Object.keys(bank["trankil-define-slot"].pos).sort());
+  });
+});
+
+describe("trankil-define: the define_word tool for AI mode", () => {
+  const _tool = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.define_word;
+
+  test("offers define_word in the dict group", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["define_word"]);
+    expect(tools.define_word.group).toBe("dict");
+    expect(tools.define_word.call({ word: "serene" })).toBe('define("serene")');
+    expect(tools.define_word.call({ word: "rapide", dictionary: "fr" })).toBe('define("rapide", fr)');
+    expect(tools.define_word.call({ word: "x", dictionary: "de" })).toBe('define("x")');
+  });
+
+  test("reads the English Wiktionary: meanings, pronunciation, synonyms, etymology and the page to cite", async () => {
+    const fetch = fakeFetch([
+      [REST, SERENE_DEF],
+      [RAW, SERENE_WIKI],
+    ]);
+    const out = await (await _tool(fetch)).run({ word: "serene" }, aiContext());
+    expect(fetch.calls.every((c) => c.url.startsWith("https://en.wiktionary.org/"))).toBe(true);
+    expect(out.text.split("\n")[0]).toBe("serene (English)");
+    expect(out.text).toContain("Pronunciation: /səˈɹiːn/");
+    expect(out.text).toContain('Adjective\n  1. Calm, peaceful, unruffled. Example: "She looked at her students with joviality and a serene mentality."');
+    expect(out.text).toContain("  3. Fair and unclouded (as of the sky); clear.");
+    expect(out.text).toContain("Verb\n  1. To make serene.");
+    expect(out.text).toContain("Synonyms: cool-headed, placid, easygoing, unconcerned, tranquil, composed");
+    expect(out.text).toContain("Etymology: From Middle English, borrowed from Latin serēnus");
+    expect(out.text).toContain("From the English Wiktionary");
+    expect(out.summary).toBe("Definition of serene · Adjective, Verb");
+    expect(out.sources).toEqual([{ title: "serene - Wiktionary", url: "https://en.wiktionary.org/wiki/serene", snippet: "Calm, peaceful, unruffled.", name: "Wiktionary" }]);
+  });
+
+  test("a French conversation reads the French Wiktionary first and sums up in French", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-define", "fr") });
+    const fetch = fakeFetch([[FR_RAW, RAPIDE_FR]]);
+    const out = await (await _tool(fetch)).run({ word: "rapide" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+    expect(fetch.calls.map((c) => c.url)).toEqual(["https://fr.wiktionary.org/w/index.php?title=rapide&action=raw"]);
+    expect(out.summary).toBe("Définition de rapide · Adjectif, Nom");
+    expect(out.text).toContain("Adjective\n  1. Qui se meut avec vitesse.");
+    expect(out.text).toContain("Synonyms: bref, prompt, véloce");
+    expect(out.text).toContain("French Wiktionary (written in French)");
+    expect(out.sources[0]).toMatchObject({ url: "https://fr.wiktionary.org/wiki/rapide", name: "Wiktionnaire" });
+  });
+
+  test("an explicit dictionary reads only that one", async () => {
+    const fetch = fakeFetch([
+      [REST, TRANQUILLE_DEF],
+      [RAW, ""],
+    ]);
+    const out = await (await _tool(fetch)).run({ word: "tranquille", dictionary: "en" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+    expect(fetch.calls.every((c) => c.url.startsWith("https://en.wiktionary.org/"))).toBe(true);
+    expect(out.text).toContain("tranquille (French)");
+    expect(out.text).toContain("1. calm, quiet, tranquil, still, peaceful, serene");
+  });
+
+  test("says plainly when neither Wiktionary has the word", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-define", "fr") });
+    const fetch = fakeFetch([
+      [REST, new Response('{"type":"not_found"}', { status: 404 })],
+      [RAW, new Response("", { status: 404 })],
+      [FR_RAW, new Response("", { status: 404 })],
+    ]);
+    const tool = await _tool(fetch);
+    const out = await tool.run({ word: "zzzqqq" }, aiContext());
+    expect(out.text).toBe('No entry for "zzzqqq" in the English or the French Wiktionary: nothing found.');
+    expect(out.summary).toBe("No dictionary entry for zzzqqq");
+    expect(out.sources).toBeUndefined();
+    expect((await tool.run({ word: "zzzqqq" }, aiContext({ locale: "fr-FR", lang: "fr" }))).summary).toBe("Aucune entrée de dictionnaire pour zzzqqq");
+    expect((await tool.run({ word: "  12 " }, aiContext())).text).toContain("Call define_word with a word");
+  });
+
+  test("throws when Wiktionary fails, so AI mode reports the tool failed", async () => {
+    const offline = fakeFetch([
+      [
+        /wiktionary/,
+        () => {
+          throw new Error("offline");
+        },
+      ],
+    ]);
+    await expect((await _tool(offline)).run({ word: "serene" }, aiContext())).rejects.toThrow();
+    const down = fakeFetch([[/wiktionary/, new Response("busy", { status: 503 })]]);
+    await expect((await _tool(down)).run({ word: "serene" }, aiContext())).rejects.toThrow("Wiktionary did not answer");
+  });
+
+  test("caps the word it sends", async () => {
+    const fetch = fakeFetch([
+      [REST, new Response("{}", { status: 404 })],
+      [RAW, new Response("", { status: 404 })],
+      [FR_RAW, new Response("", { status: 404 })],
+    ]);
+    await (await _tool(fetch)).run({ word: "a".repeat(500) }, aiContext());
+    expect(fetch.calls.every((c) => !c.url.includes("a".repeat(61)))).toBe(true);
   });
 });

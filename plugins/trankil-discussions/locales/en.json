@@ -19,6 +19,13 @@
         "description": "Lemmy instance searched for posts and opened for links. An https address with no path; an invalid one turns Lemmy off.",
         "placeholder": "https://lemmy.world"
       }
+    },
+    "ai": {
+      "found": {
+        "one": "{count} thread about {topic}",
+        "other": "{count} threads about {topic}"
+      },
+      "none": "No threads about {topic}"
     }
   }
 }

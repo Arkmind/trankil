@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-discussions");
 const { parseQuery, instanceUrl } = mod;
@@ -280,5 +280,90 @@ describe("trankil-discussions settings", () => {
     expect(instanceUrl("https://localhost")).toBe(null);
     expect(instanceUrl("https://10.0.0.2")).toBe(null);
     expect(instanceUrl("javascript:alert(1)")).toBe(null);
+  });
+});
+
+describe("trankil-discussions tools for AI mode", () => {
+  const tools = async (fetch, settings = {}) => {
+    const { tools: offered } = await aiToolsOf(slot, fakePluginContext({ fetch }));
+    slot.configure(settings);
+    return offered;
+  };
+
+  test("offers forum_threads in the forums group", async () => {
+    const offered = await tools(upstream());
+    expect(Object.keys(offered)).toEqual(["forum_threads"]);
+    expect(offered.forum_threads.group).toBe("forums");
+    expect(offered.forum_threads.available).toBeUndefined();
+    expect(offered.forum_threads.call({ topic: "self hosted search engine" })).toBe('forums.search("self hosted search engine")');
+  });
+
+  test("finds Lemmy and Hacker News threads, as sources, and points at Reddit threads already in the results", async () => {
+    const fetch = upstream();
+    const { forum_threads } = await tools(fetch);
+    const results = RESULTS.map((r, i) => ({ n: i + 1, title: r.title, url: r.url }));
+    const out = await forum_threads.run({ topic: "self hosted search engine" }, aiContext({ results }));
+    expect(fetch.calls.map((c) => new URL(c.url).host).sort()).toEqual(["hn.algolia.com", "lemmy.world"]);
+    expect(out.text).toBe(
+      [
+        'Forum threads about "self hosted search engine":',
+        "- Introducing Bitmagnet: A self-hosted BitTorrent indexer, DHT crawler and torrent search engine (Lemmy !selfhosted, 65 comments)",
+        "- Show HN: Magnetissimo – Self-hosted torrent search engine written in Elixir (Hacker News, 107 comments)",
+        "- Smokey's Simple Guide To Search Engine Alternatives (Lemmy !technology, 28 comments)",
+        "- Show HN: Magnetico – self-hosted BitTorrent DHT search engine suite (Hacker News, 37 comments)",
+        "Reddit threads already among the numbered results: [1], [4].",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("4 threads about self hosted search engine");
+    expect(out.sources[0]).toEqual({
+      title: "Introducing Bitmagnet: A self-hosted BitTorrent indexer, DHT crawler and torrent search engine",
+      url: "https://lemmy.world/post/6301281",
+      snippet: "Lemmy !selfhosted · 65 comments",
+      name: "Lemmy",
+    });
+    expect(out.sources[1]).toMatchObject({ url: "https://news.ycombinator.com/item?id=13505226", name: "Hacker News" });
+    expect(out.sources).toHaveLength(4);
+  });
+
+  test("sums up in French on a French page, and says plainly when nothing matches", async () => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const { forum_threads } = await tools(upstream());
+      expect((await forum_threads.run({ topic: "self hosted search engine" }, aiContext({ locale: "fr-FR", lang: "fr" }))).summary).toBe("4 fils sur self hosted search engine");
+      const none = await forum_threads.run({ topic: "zzz qqq" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(none.text).toBe('No forum threads about "zzz qqq" on Lemmy or Hacker News.');
+      expect(none.summary).toBe("Aucun fil sur zzz qqq");
+      expect(none.sources).toBeUndefined();
+      expect((await forum_threads.run({}, aiContext())).text).toBe("Call forum_threads with a topic.");
+    } finally {
+      slot.t = t;
+    }
+  });
+
+  test("uses the configured Lemmy instance, and Hacker News alone when Lemmy is off", async () => {
+    const fetch = fakeFetch([
+      [/^https:\/\/sh\.itjust\.works\/api\/v3\/search\?/, LEMMY],
+      [/^https:\/\/hn\.algolia\.com\/api\/v1\/search\?/, HN],
+    ]);
+    const { forum_threads } = await tools(fetch, { lemmyUrl: "https://sh.itjust.works" });
+    expect((await forum_threads.run({ topic: "self hosted search engine" }, aiContext())).sources[0].url).toBe("https://sh.itjust.works/post/6301281");
+    slot.configure({ lemmyUrl: "javascript:alert(1)" });
+    const only = await forum_threads.run({ topic: "torrent search engine" }, aiContext());
+    expect(only.sources.every((s) => s.name === "Hacker News")).toBe(true);
+    slot.configure({});
+  });
+
+  test("says which site failed when one does, and throws when all of them fail", async () => {
+    const half = fakeFetch([
+      [/lemmy\.world/, new Response("nope", { status: 503 })],
+      [/^https:\/\/hn\.algolia\.com\/api\/v1\/search\?/, HN],
+    ]);
+    const { forum_threads } = await tools(half);
+    const out = await forum_threads.run({ topic: "self hosted search engine" }, aiContext());
+    expect(out.text).toContain("Lemmy could not be reached.");
+    expect(out.sources).toHaveLength(2);
+    const down = await tools(fakeFetch([[/./, new Response("nope", { status: 500 })]]));
+    await expect(down.forum_threads.run({ topic: "self hosted search engine" }, aiContext())).rejects.toThrow();
   });
 });

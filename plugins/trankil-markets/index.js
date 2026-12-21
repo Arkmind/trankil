@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, chip, esc, json, link, localize, makeT, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, chip, esc, json, link, localize, makeT, offerAiTools, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { INDICES, parseIndexQuery } from "./lib/indices.js";
 import { fetchChart, quotePage } from "./lib/yahoo.js";
 
@@ -127,6 +128,20 @@ export const dailyQuote = (idx, chart) => {
   return _quote(idx, value, points[points.length - 2][1], time * 1000, chart?.period ?? null);
 };
 
+const _latest = async (doFetch, idx) => {
+  const day = await _chart(doFetch, idx, "1d").catch((err) => {
+    console.debug(`[${NS}] 1d: ${err?.message || err}`);
+    return null;
+  });
+  const series = seriesOf(day, "1d");
+  const quote = series ? sessionQuote(idx, day) : null;
+  if (series && quote) return { quote, series, range: "1d" };
+  const month = await _chart(doFetch, idx, "1m");
+  const monthly = { quote: dailyQuote(idx, month), series: seriesOf(month, "1m"), range: "1m" };
+  if (!monthly.series || !monthly.quote) throw new Error("Not enough data");
+  return monthly;
+};
+
 const _num = (n, locale, opts = {}) =>
   new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, ...opts }).format(n);
 
@@ -182,6 +197,13 @@ export const slot = {
     _routeFetch = ctx.fetch;
     _coolUntil = 0;
     _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-markets"}:yahoo`, TTL_MS["1d"]) ?? null;
+    offerAiTools(slot, {
+      tools: toolsFor(slot, {
+        latest: (idx) => _latest(_routeFetch, idx),
+        chart: (idx, range) => _chart(_routeFetch, idx, range),
+        open: (idx, quote, now) => isOpen(idx, quote.date, now, quote.period),
+      }),
+    });
   },
 
   trigger(query) {
@@ -194,20 +216,7 @@ export const slot = {
     const idx = INDICES[parsed.id];
     const locale = queryLocale(parsed.lang, context?.locale);
     try {
-      const day = await _chart(context?.fetch, idx, "1d").catch((err) => {
-        console.debug(`[${NS}] 1d: ${err?.message || err}`);
-        return null;
-      });
-      let range = "1d";
-      let series = seriesOf(day, range);
-      let quote = series ? sessionQuote(idx, day) : null;
-      if (!series || !quote) {
-        const month = await _chart(context?.fetch, idx, "1m");
-        range = "1m";
-        series = seriesOf(month, range);
-        quote = dailyQuote(idx, month);
-      }
-      if (!series || !quote) throw new Error("Not enough data");
+      const { quote, series, range } = await _latest(context?.fetch, idx);
       return { html: localize(this, _render(this, parsed.id, idx, quote, series, range, locale), locale) };
     } catch (err) {
       console.debug(`[${NS}] ${err?.message || err}`);

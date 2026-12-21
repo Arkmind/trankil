@@ -33,6 +33,11 @@
       "delivered": "Livré",
       "returned": "Retourné à l’expéditeur",
       "unknown": "Suivi trouvé"
+    },
+    "ai": {
+      "summary": "{status}, {eta}",
+      "notFound": "Aucun suivi trouvé",
+      "badNumber": "Numéro de suivi La Poste non reconnu"
     }
   }
 }

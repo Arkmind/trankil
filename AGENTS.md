@@ -1,6 +1,6 @@
 # Trankil
 
-Trankil is a degoog store repository: one theme (`themes/trankil`) and a set of answer widgets (`plugins/trankil-*`). A widget is a degoog **slot plugin**: it matches a query ("12 € in yen", "weather tomorrow") and renders a card above the results, or in the right column for panels about a person, place or thing. One card per answer, always with its source in the footer and a link out.
+Trankil is a degoog store repository: one theme (`themes/trankil`), a set of answer widgets (`plugins/trankil-*`) and a transport (`transports/trankil-warm-tab`). A widget is a degoog **slot plugin**: it matches a query ("12 € in yen", "weather tomorrow") and renders a card above the results, or in the right column for panels about a person, place or thing. One card per answer, always with its source in the footer and a link out.
 
 The design lives in `design/` (a Claude Design export). Each `*.dc.html` board is plain HTML with inline styles plus a `renderVals()` script holding the sample data and the light/dark tokens. To view one: `cd design && python3 -I -m http.server`, then open the board. The numbers in the boards (ratings, prices, scores, timings) are sample data: wire real sources.
 
@@ -14,7 +14,8 @@ degoog's own rules apply on top of this file: https://github.com/degoog-org/dego
 package.json            store manifest: themes are hand-written, plugins are generated (bun run manifest)
 themes/trankil/         theme.json, style.css, results.js, templates/, fonts/
 shortcuts/              degoog shortcut extensions (trankil-focus-search backs the theme's "/" hint)
-plugins/trankil-<name>/ one widget per folder (Seedy is one plugin for all its widgets)
+transports/             degoog transports, listed by hand in package.json (trankil-warm-tab: searches from inside a warm Chrome tab over CDP)
+plugins/trankil-<name>/ one widget per folder (Seedy and Esports are one plugin each for all their cards)
   index.js              entry: exports `slot` (and `routes` if the client needs data)
   script.js             optional client code, loaded on every page as a module
   style.css             starts with the generated kit block, then the widget's own rules
@@ -24,7 +25,7 @@ plugins/trankil-<name>/ one widget per folder (Seedy is one plugin for all its w
   _kit/kit.js           generated copy of shared/kit/kit.js
 shared/kit/             the widget kit: kit.js (server helpers) and kit.css (card styles)
 scripts/                sync-kit.mjs, manifest.mjs, new-widget.mjs
-tests/                  contract.test.js covers every plugin; tests/plugins/<name>.test.js per widget
+tests/                  contract.test.js covers every plugin; tests/plugins/<name>.test.js per widget; tests/transports/ with a fake CDP server (tests/fake-cdp.js)
 ```
 
 ## Commands
@@ -135,6 +136,21 @@ degoog wraps `script.js` in a function, so it cannot use `import` or `export`; t
 - Panels degoog builds in the browser (engine stats, image filters, media preview) take their strings from degoog's own namespace, so theme locales can't rename them. Style them, don't try to translate them.
 - Fonts are bundled latin woff2 files in `themes/trankil/fonts/` (OFL, see its README). When a font file changes, rename it: degoog serves theme files with long cache lifetimes, and a same-name file stays stale in browsers.
 - The "/" hint in the home search bar is backed by `shortcuts/trankil-focus-search`, a degoog shortcut extension listed under `shortcuts` in package.json.
+
+## Tools for AI mode
+
+A widget can offer tools to AI mode (`plugins/trankil-ai`), so the model can use its data source while it answers. AI mode lists only the tools of widgets that are installed and switched on, in the groups of its Tools menu (`design/ResultsAI.dc.html`, `SECTIONS` in `plugins/trankil-ai/lib/groups.js`). `trankil-calculator` is the reference.
+
+- Put the tools in `lib/ai.js`, which exports `toolsFor(slot)` returning the list, and register them in `init(ctx)` with the kit's `offerAiTools(slot, { tools: toolsFor(slot), services })`. degoog calls `init` only for enabled widgets, and the kit follows the widget's on/off switch through `configure`. Tools get no `context`: keep `ctx.fetch` (and `ctx.signProxyUrl`, caches) from `init`.
+- A tool is `{ name, group, use, description, parameters, call, run, available, label }`:
+  - `name`: snake_case, unique across Trankil. `group`: a Tools-menu group from the catalogue. A widget outside it picks its own group and sets `label: { name, desc }`.
+  - `use`: one short line for the system prompt, when to use it. `description` and `parameters`: the function description and JSON schema the model reads, in English.
+  - `call(args)`: a short code-like line shown in the step, like `weather("Lyon", days: 2)`.
+  - `run(args, ctx)` is async; `ctx` is `{ locale, lang, authenticated, now, results, signal }`, `results` being the page's numbered results `{ n, title, url }`. It returns `{ text, summary, sources }`. `text` is what the model reads: plain English, data first, a few thousand characters at most, and it says plainly when nothing was found. `summary` is one line for the step, in `ctx.locale` (numbers and dates formatted with it, words from the widget's own locales), like "12 °C, light rain in Lyon". `sources` (optional) are pages the model may cite, `[{ title, url, snippet, name }]`: they become numbered results, `name` is the source on the chip. Throw when the source fails: AI mode tells the model the tool failed.
+  - `available({ authenticated })` (optional) returns false to hide the tool: no API key set, a signed-out visitor.
+- `services` are functions AI mode calls itself, not offered to the model: `tmdb.find` gives the title cards their poster and TMDB id.
+- The privacy rules apply as for `execute`: the guarded fetch for any URL that came from results or the model, timeouts, no logging of arguments.
+- Test the tools in the widget's test file with `aiToolsOf(slot)` and `aiContext()` from tests/helpers.js. `tests/contract.test.js` checks every `lib/ai.js`.
 
 ## Code style
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-mdn");
 const { parseQuery, mdnLocale, renderDoc } = mod;
@@ -284,5 +284,71 @@ describe("trankil-mdn rendering", () => {
     expect(pickCode(plain)).toBe("");
     const long = [{ type: "prose", value: { content: `<pre class="brush: css"><code>${Array.from({ length: 20 }, (_, i) => `p${i} {}`).join("\n")}</code></pre>` } }];
     expect(pickCode(long).split("\n")).toHaveLength(11);
+  });
+});
+
+describe("trankil-mdn: the mdn_reference tool for AI mode", () => {
+  const _tool = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.mdn_reference;
+  const RETURNS = { type: "prose", value: { id: "return_value", title: "Return value", content: "<p>The element in the array matching the given index. Always returns <code>undefined</code> if <code>index &lt; -array.length</code>.</p>" } };
+  const OBSERVER = [
+    [/api\/v1\/search\?q=IntersectionObserver&locale=en-US/, { documents: [_doc("/en-US/docs/Web/API/IntersectionObserver", "IntersectionObserver", "web/api/intersectionobserver")] }],
+    [/\/en-US\/docs\/Web\/API\/IntersectionObserver\/index\.json$/, { doc: { title: "IntersectionObserver", mdn_url: "/en-US/docs/Web/API/IntersectionObserver", summary: "The IntersectionObserver interface observes changes in the intersection of a target element.", baseline: { baseline: "low" }, browserCompat: ["api.IntersectionObserver"], body: [] } }],
+  ];
+
+  test("offers mdn_reference in the code group", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["mdn_reference"]);
+    expect(tools.mdn_reference.group).toBe("code");
+    expect(tools.mdn_reference.call({ name: "Array.prototype.at" })).toBe('mdn("Array.prototype.at")');
+  });
+
+  test("reads the English MDN page: summary, syntax, return value, support and example, with the page to cite", async () => {
+    const fetch = mdn([[/\/en-US\/docs\/Web\/JavaScript\/Reference\/Global_Objects\/Array\/at\/index\.json$/, { doc: { ...AT.doc, body: [...AT.doc.body, RETURNS] } }]]);
+    const out = await (await _tool(fetch)).run({ name: "Array.prototype.at" }, aiContext());
+    expect(new URL(fetch.calls[0].url).searchParams.get("locale")).toBe("en-US");
+    expect(out.text.split("\n")[0]).toBe("Array.prototype.at() (MDN Web Docs)");
+    expect(out.text).toContain("Negative integers count back from the last item in the array.");
+    expect(out.text).toContain("Syntax:\nat(index)\n");
+    expect(out.text).toContain("Return value: The element in the array matching the given index. Always returns undefined if index < -array.length.");
+    expect(out.text).toContain("Browser support: Baseline widely available");
+    expect(out.text).toContain("Details: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/at#browser_compatibility");
+    expect(out.text).toContain("Example:\nconst array = [5, 12, 8, 130, 44];");
+    expect(out.summary).toBe("Array.prototype.at() · Baseline · widely available");
+    expect(out.sources).toEqual([{ title: "Array.prototype.at() - MDN", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/at", snippet: AT.doc.summary, name: "MDN" }]);
+  });
+
+  test("reads English MDN in a French conversation, and sums up in French", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-mdn", "fr") });
+    const fetch = mdn(OBSERVER);
+    const out = await (await _tool(fetch)).run({ name: "IntersectionObserver" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+    expect(fetch.calls.every((c) => !c.url.includes("/fr/") && !c.url.includes("locale=fr"))).toBe(true);
+    expect(out.text).toContain("Browser support: Baseline newly available");
+    expect(out.summary).toBe("IntersectionObserver · Baseline · nouvellement disponible");
+  });
+
+  test("an API overview without support data or code says only what MDN has", async () => {
+    const out = await (await _tool(mdn())).run({ name: "fetch API" }, aiContext());
+    expect(out.text).toBe("Fetch API (MDN Web Docs)\nThe Fetch API provides an interface for fetching resources (including across the network). It is a more powerful and flexible replacement for XMLHttpRequest.");
+    expect(out.summary).toBe("Fetch API");
+  });
+
+  test("says plainly when MDN has no page", async () => {
+    const wrong = fakeFetch([[/api\/v1\/search/, { documents: [_doc("/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map", "Map", "web/javascript/reference/global_objects/map")] }]]);
+    const out = await (await _tool(wrong)).run({ name: "Map.prototype.nothing" }, aiContext());
+    expect(out.text).toBe('MDN has no page for "Map.prototype.nothing": nothing found.');
+    expect(out.summary).toBe("Nothing on MDN for Map.prototype.nothing");
+    expect(out.sources).toBeUndefined();
+    const none = fakeFetch([]);
+    expect((await (await _tool(none)).run({ name: "1234" }, aiContext())).text).toContain("is not something to look up on MDN");
+    expect((await (await _tool(none)).run({}, aiContext())).text).toBe("Call mdn_reference with a name.");
+    expect(none.calls).toHaveLength(0);
+  });
+
+  test("throws when MDN fails, and caps the name it sends", async () => {
+    const down = fakeFetch([[/developer\.mozilla\.org/, new Response("nope", { status: 503 })]]);
+    await expect((await _tool(down)).run({ name: "JSON.parse" }, aiContext())).rejects.toThrow("HTTP 503");
+    const empty = fakeFetch([[/api\/v1\/search/, { documents: [] }]]);
+    await (await _tool(empty)).run({ name: "a".repeat(200) }, aiContext());
+    expect(new URL(empty.calls[0].url).searchParams.get("q")).toHaveLength(60);
   });
 });

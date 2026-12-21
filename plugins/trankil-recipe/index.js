@@ -1,17 +1,16 @@
-import { SLOT_POSITIONS, chip, esc, fold, formatNumber, link, localize, makeT, proxyImage, queryLocale, safeUrl, source, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, chip, esc, fold, formatNumber, link, localize, makeT, offerAiTools, proxyImage, queryLocale, safeUrl, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { isCulinary } from "./lib/cuisine.js";
-import { cleanText, collect, imageUrl, isType, normTokens, numberOf, siteHost } from "./lib/jsonld.js";
+import { normTokens } from "./lib/jsonld.js";
+import { FILLER_WORDS, PLACEHOLDER, durationMinutes, initRecipes, readRecipes, relevant } from "./lib/recipes.js";
+
+export { durationMinutes };
 
 const NS = "trankil-recipe-slot";
 const KIND = "recipe";
-const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
-const MAX_PAGES = 6;
-const PER_HOST = 2;
 const SHOWN = 3;
 const MIN_RECIPES = 2;
-const MAX_MINUTES = 7 * 24 * 60;
 const QUICK_MINUTES = 30;
-const MIN_STEPS_CHARS = 40;
 
 const ADJ =
   "(?:\\s+(?:faciles?|rapides?|simples?|maison|traditionnelles?|originales?|legeres?|express|inratables?|healthy|gourmandes?|economiques?|classiques?|authentiques?|familiales?|vegetariennes?|veganes?|du\\s+chef|de\\s+grand[\\s-]mere|au\\s+thermomix|au\\s+cookeo|thermomix|cookeo|sans\\s+(?:gluten|lactose|oeufs?|beurre|sucre|four|cuisson|lait)))*";
@@ -40,36 +39,13 @@ const STOP_WORDS = new Set([
   "recipes", "commerciale", "commerciales", "totale", "totales", "nette", "nettes", "brute", "brutes", "publique",
   "publiques", "annuelle", "annuelles", "mensuelle", "mensuelles",
 ]);
-const FILLER_WORDS = new Set([
-  "easy", "quick", "simple", "best", "good", "great", "new", "healthy", "free", "top", "my", "our", "your", "popular",
-  "facile", "faciles", "rapide", "rapides", "simples", "meilleure", "meilleures", "bonne", "bonnes", "nouvelle",
-  "saine", "saines", "gratuite", "gratuites", "ma", "mes", "nos", "vos", "some", "all", "toutes", "les",
-]);
 const TRAILING_LINKS = new Set(["de", "du", "des", "d", "la", "le", "les", "l", "a", "au", "aux", "en", "of", "for", "the", "an", "and", "et"]);
-
-const VEG = /\b(?:vegetarian|vegan|veggie|v[ée]g[ée]tarien(?:ne)?s?|v[ée]g[ée]talien(?:ne)?s?|v[ée]ganes?)\b/iu;
-const OVEN = /\boven\b|\bpre-?heat|\bbake[sd]?\b|\bbaking\b|\b(?:au|le|du|un|ce|votre)\s+four\b|\bfour\s+(?:à|a|chaud)\b|pr[ée]chauff|enfourn|thermostat/iu;
-const NO_BAKE = /\bno[-\s]?bake\b|\bsans\s+cuisson\b/giu;
-const DURATION = /^P(?:(\d+(?:[.,]\d+)?)D)?(?:T(?:(\d+(?:[.,]\d+)?)H)?(?:(\d+(?:[.,]\d+)?)M)?(?:(\d+(?:[.,]\d+)?)S)?)?$/i;
-const NAME_TAILS = [
-  /\s*[:|–—-]\s*(?:la\s+)?(?:meilleure\s+)?recette(?:\s+(?:facile|rapide|traditionnelle|express))*\s*$/iu,
-  /\s*[:|–—-]\s*(?:the\s+)?(?:best\s+|easy\s+)?recipe\s*$/iu,
-  /\s+recipe$/iu,
-];
-const PLACEHOLDER = /\{[\w-]+\}/;
-const MAX_SERVINGS = 100;
-const FR_HOSTS =
-  /(?:^|\.)(?:marmiton\.org|cuisineaz\.com|750g\.com|journaldesfemmes\.fr|ricardocuisine\.com|chefsimon\.com|cuisineactuelle\.fr|femmeactuelle\.fr|ptitchef\.com|hervecuisine\.com|regal\.fr|papillesetpupilles\.fr|lesfoodies\.com|recettes\.de|cuisine-libre\.org|meilleurduchef\.com|atelierdeschefs\.fr|jow\.fr|chefclub\.tv|aufeminin\.com|cuisinez\.ca|[a-z0-9-]+\.fr)$/;
-const FR_WORDS = /\b(?:le|la|les|des|du|et|dans|avec|une|pour|puis|ajouter|ajoutez|faire|faites|cuire|laisser|verser|versez|minutes|jusqu)\b/g;
-const EN_WORDS = /\b(?:the|and|with|into|add|until|for|then|bake|stir|pour|minutes|place|heat)\b/g;
 
 const FILTERS = [
   { key: "quick", label: tKey(NS, "filters.quick"), test: (r) => r.minutes > 0 && r.minutes <= QUICK_MINUTES },
   { key: "veg", label: tKey(NS, "filters.veg"), test: (r) => r.veg },
   { key: "nooven", label: tKey(NS, "filters.nooven"), test: (r) => r.oven === 0 },
 ];
-
-let _cache = null;
 
 const _foldChars = (raw) => {
   let folded = "";
@@ -120,108 +96,6 @@ export const parseQuery = (query) => {
     return { dish, lang };
   }
   return null;
-};
-
-export const durationMinutes = (value) => {
-  const match = DURATION.exec(String(value ?? "").trim());
-  if (!match || !match.slice(1).some(Boolean)) return 0;
-  const [d, h, m, s] = match.slice(1).map((v) => (v ? Number(v.replace(",", ".")) : 0));
-  const total = d * 1440 + h * 60 + m + s / 60;
-  return Number.isFinite(total) ? total : 0;
-};
-
-const _rating = (raw) => {
-  if (!raw || typeof raw !== "object") return 0;
-  const best = numberOf(raw.bestRating);
-  let value = numberOf(raw.ratingValue);
-  if (Number.isFinite(best) && best > 0 && best !== 5) value = (value / best) * 5;
-  const countRaw = raw.ratingCount ?? raw.reviewCount;
-  const count = countRaw === undefined ? null : numberOf(countRaw);
-  if (!Number.isFinite(value) || value <= 0 || value > 5 || count === 0) return 0;
-  return Math.round(value * 10) / 10;
-};
-
-const _steps = (value, resolve, depth = 0, acc = []) => {
-  if (depth > 4 || value == null || acc.length > 80) return acc;
-  const node = resolve(value);
-  if (typeof node === "string") acc.push(cleanText(node, 2000));
-  else if (Array.isArray(node)) for (const item of node) _steps(item, resolve, depth + 1, acc);
-  else if (node && typeof node === "object") {
-    if (node.text) acc.push(cleanText(node.text, 2000));
-    else if (node.name) acc.push(cleanText(node.name, 300));
-    if (node.itemListElement) _steps(node.itemListElement, resolve, depth + 1, acc);
-  }
-  return acc;
-};
-
-const _cleanName = (name) =>
-  NAME_TAILS.reduce((out, tail) => {
-    const next = out.replace(tail, "").trim();
-    return next || out;
-  }, name);
-
-const _siteSearch = (nodes, host) => {
-  for (const node of nodes) {
-    if (!isType(node, ["WebSite"])) continue;
-    for (const action of [].concat(node.potentialAction ?? [])) {
-      if (!isType(action, ["SearchAction"])) continue;
-      const target = typeof action.target === "string" ? action.target : action.target?.urlTemplate;
-      if (typeof target !== "string" || !PLACEHOLDER.test(target)) continue;
-      const probe = safeUrl(target.replace(PLACEHOLDER, "x"));
-      if (probe && siteHost(new URL(probe).hostname) === host) return target;
-    }
-  }
-  return "";
-};
-
-const _servings = (value) => {
-  const first = [].concat(value ?? []).find((v) => typeof v === "number" || typeof v === "string");
-  const count = Math.round(Number(String(first ?? "").match(/\d+(?:[.,]\d+)?/)?.[0].replace(",", ".")));
-  return Number.isFinite(count) && count > 0 && count <= MAX_SERVINGS ? count : 0;
-};
-
-const _language = (node, page, text) => {
-  const declared = String([].concat(node.inLanguage ?? [])[0] ?? "").toLowerCase();
-  if (/^[a-z]{2}\b/.test(declared)) return declared.slice(0, 2);
-  if (FR_HOSTS.test(page.host)) return "fr";
-  const sample = fold(text).slice(0, 2000);
-  const fr = sample.match(FR_WORDS)?.length ?? 0;
-  const en = sample.match(EN_WORDS)?.length ?? 0;
-  return fr >= 3 && fr > en ? "fr" : en >= 3 && en > fr ? "en" : "";
-};
-
-const _pick = (nodes, page) => {
-  const node = nodes.find((n) => isType(n, ["Recipe"]));
-  if (!node) return null;
-  const name = _cleanName(cleanText(node.name || node.headline, 120));
-  if (!name) return null;
-  const total = durationMinutes(node.totalTime) || durationMinutes(node.prepTime) + durationMinutes(node.cookTime);
-  const steps = _steps(node.recipeInstructions, page.resolve).join(" ").replace(NO_BAKE, " ").trim();
-  const tags = cleanText([node.keywords, node.recipeCategory, node.recipeCuisine].flat().filter((v) => typeof v === "string").join(", "), 300);
-  const diet = [].concat(node.suitableForDiet ?? []).map((d) => (typeof d === "string" ? d : d?.["@id"] || "")).join(" ");
-  return {
-    name,
-    url: page.url,
-    host: page.host,
-    image: imageUrl(node.image || node.thumbnailUrl, page.url, page.resolve),
-    minutes: total > 0 && total <= MAX_MINUTES ? Math.round(total) : 0,
-    rating: _rating(page.resolve(node.aggregateRating)),
-    veg: /Vegetarian|Vegan/i.test(diet) || VEG.test(`${tags} ${name}`),
-    oven: steps.length >= MIN_STEPS_CHARS ? (OVEN.test(steps) ? 1 : 0) : -1,
-    tags,
-    servings: _servings(node.recipeYield),
-    lang: _language(node, page, `${name} ${steps}`),
-    search: _siteSearch(nodes, page.host),
-  };
-};
-
-const _stem = (word) => word.replace(/s$/, "");
-
-const _relevant = (recipe, dish) => {
-  const wanted = normTokens(dish).filter((w) => w.length >= 3 && !FILLER_WORDS.has(w)).map(_stem);
-  if (!wanted.length) return true;
-  const have = new Set(normTokens(`${recipe.name} ${recipe.tags}`).map(_stem));
-  return wanted.some((w) => have.has(w));
 };
 
 const _unique = (recipes) => {
@@ -296,7 +170,8 @@ export const slot = {
   waitForResults: true,
 
   init(ctx) {
-    _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-recipe"}:pages`, CACHE_TTL_MS) ?? null;
+    initRecipes(ctx);
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   trigger(query) {
@@ -309,9 +184,9 @@ export const slot = {
     if (!parsed || !Array.isArray(results) || !results.length) return { html: "" };
     const locale = queryLocale(parsed.lang, context?.locale);
     try {
-      const found = await collect(context, results, { cache: _cache, pick: _pick, max: MAX_PAGES, perHost: PER_HOST, ns: NS });
+      const found = await readRecipes(results, { context });
       const recipes = _unique(found)
-        .map((r) => ({ ...r, match: _relevant(r, parsed.dish), own: parsed.lang !== "" && r.lang === parsed.lang }))
+        .map((r) => ({ ...r, match: relevant(r, parsed.dish), own: parsed.lang !== "" && r.lang === parsed.lang }))
         .sort((a, b) => Number(b.match) - Number(a.match) || Number(b.own) - Number(a.own) || a.rank - b.rank);
       if (recipes.length < MIN_RECIPES) return { html: "" };
       return { html: localize(this, _render(makeT(this, NS), recipes, parsed.dish, context, locale), locale) };

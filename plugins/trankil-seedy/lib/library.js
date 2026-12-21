@@ -247,3 +247,5 @@ export const findAlbum = (text) => _albums.get(normalize(text))?.[0] || null;
 
 export const findPerson = (text) => _people.get(normalize(text)) || null;
 
+export const libraryReady = () => _jobs.titles.at > 0;
+

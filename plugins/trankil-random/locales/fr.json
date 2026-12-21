@@ -20,6 +20,11 @@
       "dice": { "one": "Lancés une fois pendant cette session", "other": "Lancés {n} fois pendant cette session" },
       "number": { "one": "Tiré une fois pendant cette session", "other": "Tiré {n} fois pendant cette session" }
     },
-    "between": "Entre {min} et {max}"
+    "between": "Entre {min} et {max}",
+    "ai": {
+      "coins": "{count} pièces : {heads} pile, {tails} face",
+      "number": "{value}, entre {min} et {max}",
+      "refused": "Tirage impossible avec ces valeurs"
+    }
   }
 }

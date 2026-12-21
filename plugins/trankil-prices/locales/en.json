@@ -11,6 +11,13 @@
     },
     "summary": "Prices read from {count} shop pages in your results. No sponsored rows, ever.",
     "source": "Shop pages, read from schema.org",
-    "check": "Prices change, check the shop"
+    "check": "Prices change, check the shop",
+    "ai": {
+      "summary": {
+        "one": "{price} at {shop}",
+        "other": "From {price} at {shop}, {count} shops"
+      },
+      "none": "No price found for “{product}”"
+    }
   }
 }

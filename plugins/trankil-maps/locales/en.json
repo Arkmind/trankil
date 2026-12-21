@@ -603,6 +603,16 @@
         "archaeological_site": "Archaeological site",
         "wayside_cross": "Wayside cross"
       }
+    },
+    "ai": {
+      "route": "{from} → {to}: {distance} {mode}, {time}",
+      "modes": {
+        "car": "by car",
+        "bike": "by bike",
+        "foot": "on foot"
+      },
+      "noPlace": "No place found for “{place}”",
+      "noRoute": "No route found"
     }
   },
   "trankil-maps-tab": {

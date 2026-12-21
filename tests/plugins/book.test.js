@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-book");
 const { parseQuery } = mod;
@@ -298,4 +298,70 @@ describe("trankil-book in French", () => {
       const html = (await slot.execute("le hobbit livre", fakeContext({ fetch, results, locale: "en-US" }))).html;
       expect(html).toContain('<h2 class="tk-h">Bilbo le Hobbit</h2>');
     }));
+});
+
+describe("trankil-book: the book_info tool for AI mode", () => {
+  const tool = async (fetch = fakeFetch(routes())) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.book_info;
+
+  test("offers book_info in the books group, with no key to set", async () => {
+    const { tools } = await aiToolsOf(slot, fakePluginContext());
+    expect(Object.keys(tools)).toEqual(["book_info"]);
+    expect(tools.book_info.group).toBe("books");
+    expect(tools.book_info.available).toBeUndefined();
+    expect(tools.book_info.call({ title: "Dune", author: "Frank Herbert" })).toBe('openlibrary.search("Dune", author: "Frank Herbert")');
+  });
+
+  test("reads the book's author, first publication, editions and summary from Open Library", async () => {
+    const fetch = fakeFetch(routes());
+    const out = await (await tool(fetch)).run({ title: "The Hobbit" }, aiContext());
+    expect(fetch.calls[0].url).not.toContain("lang=");
+    expect(out.text).toBe(
+      [
+        "The Hobbit by J.R.R. Tolkien, first published in 1937. Open Library work OL27482W.",
+        "Editions: 483, listed at https://openlibrary.org/works/OL27482W/editions",
+        "Can be borrowed on Open Library: https://openlibrary.org/books/OL18291983M",
+        "Subjects: Fantasy, Arkenstone, Battle of Five Armies, Fantasy fiction, Juvenile fiction, Fiction.",
+        "Set in: Middle-earth.",
+        "Summary: The Hobbit is a tale of high adventure, undertaken by a company of dwarves in search of dragon-guarded gold. A reluctant partner in this perilous quest is Bilbo Baggins, a comfort-loving unambitious hobbit, who surprises even himself by his resourcefulness and skill as a burglar.",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("The Hobbit · J.R.R. Tolkien · 1937 · 483 editions");
+    expect(out.sources).toEqual([{ title: "The Hobbit - Open Library", url: "https://openlibrary.org/works/OL27482W", snippet: expect.stringContaining("tale of high adventure"), name: "Open Library" }]);
+  });
+
+  test("the author picks the right book among same-titled ones", async () => {
+    const out = await (await tool()).run({ title: "The Hobbit", author: "Charles Dixon" }, aiContext());
+    expect(out.text).toContain("The Hobbit by Charles Dixon, Sean Deming, J.R.R. Tolkien, first published in 1990. Open Library work OL219602W.");
+    expect(out.text).not.toContain("Summary:");
+  });
+
+  test("answers in French with the French edition on a French conversation", async () => {
+    const saved = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-book", "fr") });
+    try {
+      const french = { ...HOBBIT, editions: { numFound: 483, docs: [{ key: "/books/OL31900393M", title: "Bilbo le Hobbit", language: ["fre"] }] } };
+      const fetch = fakeFetch([
+        [/search\.json\?q=le%20hobbit&limit=6&lang=fr&fields=.*editions\.title/, { numFound: 1, docs: [french] }],
+        ["openlibrary.org/works/OL27482W.json", WORK],
+      ]);
+      const out = await (await tool(fetch)).run({ title: "le hobbit" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(out.text).toContain("French edition title: Bilbo le Hobbit.");
+      expect(out.summary).toBe("Bilbo le Hobbit · J.R.R. Tolkien · 1937 · 483 éditions");
+      const none = await (await tool(fakeFetch([[/search\.json/, { numFound: 0, docs: [] }]]))).run({ title: "Rien" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(none.summary).toBe("Aucun livre « Rien » sur Open Library");
+    } finally {
+      slot.t = saved;
+    }
+  });
+
+  test("says plainly when Open Library has no such book", async () => {
+    const out = await (await tool(fakeFetch([[/search\.json/, { numFound: 0, docs: [] }]]))).run({ title: "Nothing Like It", author: "Nobody" }, aiContext());
+    expect(out.text).toBe('Open Library has no book called "Nothing Like It" by Nobody.');
+    expect(out.summary).toBe("No book called “Nothing Like It” on Open Library");
+  });
+
+  test("throws when Open Library fails", async () => {
+    const run = await tool(fakeFetch([[/openlibrary\.org/, new Response("{}", { status: 503 })]]));
+    await expect(run.run({ title: "The Hobbit" }, aiContext())).rejects.toThrow("HTTP 503");
+  });
 });

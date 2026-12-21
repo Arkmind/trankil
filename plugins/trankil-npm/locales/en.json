@@ -16,6 +16,10 @@
     "noProvenance": "no provenance statement",
     "source": "npm registry",
     "changelog": "Changelog",
+    "ai": {
+      "downloads": "{count} downloads a week",
+      "none": "No npm package {name}"
+    },
     "settings": {
       "manager": {
         "label": "Default package manager",

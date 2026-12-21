@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, esc, fetchJson, link, localize, makeT, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, fetchJson, link, localize, makeT, offerAiTools, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { POS as FR_POS, isRedirect, parseEntry } from "./lib/frwiktionary.js";
 import { parseQuery } from "./lib/query.js";
 import { htmlToText } from "./lib/text.js";
@@ -213,6 +214,7 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-define"}:entries`, CACHE_TTL_MS) ?? null;
+    offerAiTools(slot, { tools: toolsFor(slot, { fetch: ctx.fetch, find: _find }) });
   },
 
   trigger(query) {

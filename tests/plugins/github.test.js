@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-github");
 const { parseQuery } = mod;
@@ -239,5 +239,81 @@ describe("trankil-github rendering", () => {
     expect(field.secret).toBe(true);
     expect(field.required).toBeFalsy();
     expect(bank["trankil-github-slot"].settings.token.label).toBeTruthy();
+  });
+});
+
+describe("trankil-github: the github_repo tool for AI mode", () => {
+  const _tool = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.github_repo;
+
+  test("offers github_repo in the gh group, with no token required", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["github_repo"]);
+    expect(tools.github_repo.group).toBe("gh");
+    expect(tools.github_repo.available).toBeUndefined();
+    expect(tools.github_repo.call({ repo: "degoog-org/degoog" })).toBe('github("degoog-org/degoog")');
+  });
+
+  test("reads owner/name straight from the API, with the latest release and the repository to cite", async () => {
+    const fetch = github();
+    const out = await (await _tool(fetch)).run({ repo: "degoog-org/degoog" }, aiContext());
+    expect(fetch.calls.map((c) => new URL(c.url).pathname)).toEqual(["/repos/degoog-org/degoog", "/repos/degoog-org/degoog/releases/latest"]);
+    expect(fetch.calls[0].init.headers["User-Agent"]).toBe("trankil-degoog");
+    expect(out.text).toBe(
+      [
+        "degoog-org/degoog (GitHub repository): Search engine aggregator with a comprehensive plugin/extension system",
+        "Stars: 2,699. Forks: 128. Main language: TypeScript. Licence: AGPL-3.0.",
+        'Latest release: 1.3.0 "Stable Mosquito", published 2026-12-12.',
+        "Repository: https://github.com/degoog-org/degoog",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("degoog-org/degoog · 2,699 stars · TypeScript · 1.3.0");
+    expect(out.sources).toEqual([{ title: "degoog-org/degoog", url: "https://github.com/degoog-org/degoog", snippet: DEGOOG.description, name: "GitHub" }]);
+  });
+
+  test("a bare name or a github.com link works too; a name search says so", async () => {
+    const byName = await (await _tool(github())).run({ repo: "degoog" }, aiContext());
+    expect(byName.text).toContain('Found by name: the most-starred repository named exactly "degoog".');
+    expect(byName.summary).toStartWith("degoog-org/degoog ·");
+    const byLink = github();
+    await (await _tool(byLink)).run({ repo: "https://github.com/degoog-org/degoog" }, aiContext());
+    expect(new URL(byLink.calls[0].url).pathname).toBe("/repos/degoog-org/degoog");
+  });
+
+  test("sums up in French, without a release when there is none, flagging an archive", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-github", "fr") });
+    const fetch = github([
+      [/repos\/degoog-org\/degoog$/, { ...DEGOOG, archived: true, license: null }],
+      [/releases\/latest$/, new Response('{"message":"Not Found"}', { status: 404 })],
+    ]);
+    const out = await (await _tool(fetch)).run({ repo: "degoog-org/degoog" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+    expect(out.summary).toBe("degoog-org/degoog · 2\u202f699 étoiles · TypeScript");
+    expect(out.text).toContain("Licence: none stated.");
+    expect(out.text).toContain("Archived: read-only, no longer maintained.");
+    expect(out.text).toContain("No published release.");
+  });
+
+  test("says plainly when the repository does not exist, and remembers it", async () => {
+    const missing = fakeFetch([[/api\.github\.com/, new Response('{"message":"Not Found"}', { status: 404 })]]);
+    const tool = await _tool(missing);
+    const out = await tool.run({ repo: "nobody/nothing" }, aiContext());
+    expect(out.text).toBe("GitHub has no repository nobody/nothing: nothing found.");
+    expect(out.summary).toBe("No GitHub repository nobody/nothing");
+    expect(out.sources).toBeUndefined();
+    await tool.run({ repo: "nobody/nothing" }, aiContext());
+    expect(missing.calls).toHaveLength(1);
+    const noMatch = fakeFetch([[/search\/repositories/, { total_count: 1, items: [SEARCH.items[0]] }]]);
+    expect((await (await _tool(noMatch)).run({ repo: "degoog" }, aiContext())).text).toBe('GitHub has no repository named exactly "degoog": nothing found.');
+    const none = fakeFetch([]);
+    expect((await (await _tool(none)).run({ repo: "what is git" }, aiContext())).text).toContain("is not a repository to look up");
+    expect(none.calls).toHaveLength(0);
+  });
+
+  test("throws when GitHub refuses, and sends the token when one is set", async () => {
+    const limited = fakeFetch([[/api\.github\.com/, new Response('{"message":"API rate limit exceeded"}', { status: 403 })]]);
+    await expect((await _tool(limited)).run({ repo: "degoog-org/degoog" }, aiContext())).rejects.toThrow("HTTP 403");
+    slot.configure({ token: "ghp_test" });
+    const fetch = github();
+    await (await _tool(fetch)).run({ repo: "degoog-org/degoog" }, aiContext());
+    expect(fetch.calls[0].init.headers.Authorization).toBe("Bearer ghp_test");
   });
 });

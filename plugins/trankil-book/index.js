@@ -1,13 +1,13 @@
-import { SLOT_POSITIONS, chip, esc, fold, formatNumber, link, localize, makeT, proxyImage, queryLocale, source, tKey, widget } from "./_kit/kit.js";
-import { findEvidence, isBareTitle, norm, titleMatches } from "./lib/match.js";
+import { SLOT_POSITIONS, chip, esc, fold, formatNumber, link, localize, makeT, offerAiTools, proxyImage, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { config, setRuntime } from "./lib/config.js";
+import { findEvidence, isBareTitle, norm } from "./lib/match.js";
 import { searchBooks, workDescription, workDoc, workFromEdition } from "./lib/openlibrary.js";
+import { bestBook, bookMatches } from "./lib/pick.js";
 
 const NS = "trankil-book-slot";
 const KIND = "book";
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_TERM = 60;
-const MIN_EDITIONS = 3;
-const MIN_READERS = 25;
 const OL_SITE = "https://openlibrary.org";
 const COVERS = "https://covers.openlibrary.org/b/id";
 const WORLDCAT = "https://search.worldcat.org/search";
@@ -30,8 +30,6 @@ const ARTICLE_OF = [
   [/^de la $/, "la "],
   [/^de l'$/, "l'"],
 ];
-
-const LEADING_ARTICLE = /^(?:the|a|an|le|la|les|l|un|une) /;
 
 const EVIDENCE = [
   ["work", /openlibrary\.org\/works\/(OL\d+W)/],
@@ -57,8 +55,6 @@ const GENRES = [
   ["genres.children", /^(?:children's fiction|children's stories|juvenile fiction)\b/i],
   ["genres.drama", /^(?:drama|plays)\b/i],
 ];
-
-let _cache = null;
 
 const _cut = (raw, folded, [from, to]) => (raw.length === folded.length ? raw.slice(from, to) : folded.slice(from, to)).trim();
 
@@ -115,37 +111,14 @@ export const parseQuery = (query) => {
     : { term: q, author: "", query: q, search: q, hint: false, lang: "" };
 };
 
-const _authorMatches = (doc, author) => !author || doc.authors.some((name) => norm(name).includes(norm(author)) || norm(author).includes(norm(name)));
-
-const _titles = (doc) => [doc.title, doc.edition?.title].filter(Boolean);
-
-const _plain = (title) => norm(title).replace(LEADING_ARTICLE, "");
-
-const _exact = (title, term) => Boolean(title) && _plain(title) === _plain(term);
-
-const _matches = (doc, parsed) =>
-  titleMatches(parsed.query, _titles(doc)) || (titleMatches(parsed.term, _titles(doc)) && _authorMatches(doc, parsed.author));
-
-const _notable = (doc) => doc.editions >= MIN_EDITIONS || doc.readers >= MIN_READERS;
-
-const _rank = (doc, parsed) =>
-  [titleMatches(parsed.query, _titles(doc)), _exact(doc.title, parsed.term), _exact(doc.edition?.title, parsed.term)].map(Number);
-
-const _byRank = (parsed) => (a, b) => {
-  const ra = _rank(a, parsed);
-  const rb = _rank(b, parsed);
-  return rb[0] - ra[0] || rb[1] - ra[1] || rb[2] - ra[2] || b.editions - a.editions;
-};
-
-const _best = (docs, parsed, strong) => docs.filter((d) => _matches(d, parsed) && (strong || _notable(d))).sort(_byRank(parsed))[0] || null;
-
 const _resolve = async (context, parsed, ev, lang) => {
+  const { cache } = config();
   if (ev?.type === "work" || ev?.type === "edition") {
-    const id = ev.type === "work" ? ev.id : await workFromEdition(context, _cache, ev.id);
-    const doc = id ? await workDoc(context, _cache, id, lang) : null;
-    return doc && _matches(doc, parsed) ? doc : null;
+    const id = ev.type === "work" ? ev.id : await workFromEdition(context, cache, ev.id);
+    const doc = id ? await workDoc(context, cache, id, lang) : null;
+    return doc && bookMatches(doc, parsed) ? doc : null;
   }
-  return _best(await searchBooks(context, _cache, parsed.search, lang), parsed, Boolean(ev));
+  return bestBook(await searchBooks(context, cache, parsed.search, lang), parsed, Boolean(ev));
 };
 
 const _genre = (tr, subjects, locale) => {
@@ -214,7 +187,8 @@ export const slot = {
   waitForResults: true,
 
   init(ctx) {
-    _cache = ctx?.useCache?.(`ext:${ctx.pluginId || "trankil-book"}:ol`, CACHE_TTL_MS) ?? null;
+    setRuntime(ctx);
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   trigger(query) {
@@ -230,7 +204,7 @@ export const slot = {
     try {
       const doc = await _resolve(context, parsed, ev, locale.split("-")[0]);
       if (!doc) return { html: "" };
-      const description = await workDescription(context, _cache, doc.id).catch(() => "");
+      const description = await workDescription(context, config().cache, doc.id).catch(() => "");
       return { html: localize(this, _render(makeT(this, NS), context, doc, description, locale), locale) };
     } catch (err) {
       console.debug(`[${NS}] ${err?.message || err}`);

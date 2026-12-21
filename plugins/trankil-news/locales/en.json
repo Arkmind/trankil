@@ -9,6 +9,18 @@
     "ago": {
       "min": "{n} min",
       "h": "{n} h"
+    },
+    "ai": {
+      "about": {
+        "one": "{count} headline about {topic}",
+        "other": "{count} headlines about {topic}"
+      },
+      "latest": {
+        "one": "{count} headline from your feeds",
+        "other": "{count} headlines from your feeds"
+      },
+      "none": "Nothing about {topic} in your feeds",
+      "empty": "No headlines in your feeds"
     }
   }
 }

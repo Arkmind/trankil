@@ -115,3 +115,23 @@ export const callRoute = async (routes, method, path, query = {}) => {
   const res = await route.handler(new Request(url), { authenticated: false });
   return { status: res.status, body: await res.json() };
 };
+
+const AI_REGISTRY = Symbol.for("trankil.ai.tools");
+
+export const aiToolsOf = async (slot, pluginContext = fakePluginContext()) => {
+  const saved = globalThis[AI_REGISTRY];
+  delete globalThis[AI_REGISTRY];
+  try {
+    await slot.init?.(pluginContext);
+    const registry = globalThis[AI_REGISTRY];
+    return {
+      tools: Object.fromEntries(registry?.tools ?? []),
+      services: Object.fromEntries([...(registry?.services ?? [])].map(([name, entry]) => [name, entry.fn])),
+    };
+  } finally {
+    if (saved) globalThis[AI_REGISTRY] = saved;
+    else delete globalThis[AI_REGISTRY];
+  }
+};
+
+export const aiContext = (over = {}) => ({ locale: "en-US", lang: "en", authenticated: true, now: Date.UTC(2026, 11, 21, 12), results: [], signal: undefined, ...over });

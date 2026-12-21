@@ -1,0 +1,438 @@
+{
+ "data": {
+  "seriesState": {
+   "id": "2950001",
+   "started": true,
+   "finished": false,
+   "teams": [
+    {
+     "id": "91002",
+     "name": "Okapi",
+     "score": 1
+    },
+    {
+     "id": "91001",
+     "name": "Mistral",
+     "score": 1
+    }
+   ],
+   "games": [
+    {
+     "sequenceNumber": 3,
+     "started": true,
+     "finished": false,
+     "map": {
+      "name": "Haven"
+     },
+     "clock": {
+      "currentSeconds": 41
+     },
+     "teams": [
+      {
+       "id": "91001",
+       "name": "Mistral",
+       "score": 10,
+       "side": "defender",
+       "players": [
+        {
+         "name": "hush",
+         "alive": true
+        },
+        {
+         "name": "Rook",
+         "alive": true
+        },
+        {
+         "name": "Ember",
+         "alive": true
+        },
+        {
+         "name": "Vale",
+         "alive": true
+        },
+        {
+         "name": "Juno",
+         "alive": false
+        }
+       ]
+      },
+      {
+       "id": "91002",
+       "name": "Okapi",
+       "score": 8,
+       "side": "attacker",
+       "players": [
+        {
+         "name": "Quill",
+         "alive": true
+        },
+        {
+         "name": "Ivy",
+         "alive": false
+        },
+        {
+         "name": "Moss",
+         "alive": false
+        },
+        {
+         "name": "Pell",
+         "alive": true
+        },
+        {
+         "name": "Sage",
+         "alive": true
+        }
+       ]
+      }
+     ],
+     "segments": [
+      {
+       "sequenceNumber": 15,
+       "type": "round",
+       "finished": true,
+       "teams": [
+        {
+         "id": "91001",
+         "side": "defender",
+         "won": false,
+         "winType": "",
+         "players": [
+          {
+           "name": "hush",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Rook",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Ember",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Vale",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Juno",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        },
+        {
+         "id": "91002",
+         "side": "attacker",
+         "won": true,
+         "winType": "bombExploded",
+         "players": [
+          {
+           "name": "Quill",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Ivy",
+           "kills": 1,
+           "firstKill": true
+          },
+          {
+           "name": "Moss",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Pell",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Sage",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "sequenceNumber": 16,
+       "type": "round",
+       "finished": true,
+       "teams": [
+        {
+         "id": "91001",
+         "side": "defender",
+         "won": true,
+         "winType": "opponentEliminated",
+         "players": [
+          {
+           "name": "hush",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Rook",
+           "kills": 2,
+           "firstKill": true
+          },
+          {
+           "name": "Ember",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Vale",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Juno",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        },
+        {
+         "id": "91002",
+         "side": "attacker",
+         "won": false,
+         "winType": "",
+         "players": [
+          {
+           "name": "Quill",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Ivy",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Moss",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Pell",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Sage",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "sequenceNumber": 17,
+       "type": "round",
+       "finished": true,
+       "teams": [
+        {
+         "id": "91001",
+         "side": "defender",
+         "won": false,
+         "winType": "",
+         "players": [
+          {
+           "name": "hush",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Rook",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Ember",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Vale",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Juno",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        },
+        {
+         "id": "91002",
+         "side": "attacker",
+         "won": true,
+         "winType": "opponentEliminated",
+         "players": [
+          {
+           "name": "Quill",
+           "kills": 2,
+           "firstKill": true
+          },
+          {
+           "name": "Ivy",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Moss",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Pell",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Sage",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "sequenceNumber": 18,
+       "type": "round",
+       "finished": true,
+       "teams": [
+        {
+         "id": "91001",
+         "side": "defender",
+         "won": true,
+         "winType": "bombDefused",
+         "players": [
+          {
+           "name": "hush",
+           "kills": 3,
+           "firstKill": true
+          },
+          {
+           "name": "Rook",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Ember",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Vale",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Juno",
+           "kills": 1,
+           "firstKill": false
+          }
+         ]
+        },
+        {
+         "id": "91002",
+         "side": "attacker",
+         "won": false,
+         "winType": "",
+         "players": [
+          {
+           "name": "Quill",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Ivy",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Moss",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Pell",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Sage",
+           "kills": 1,
+           "firstKill": false
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "sequenceNumber": 1,
+     "started": true,
+     "finished": true,
+     "map": {
+      "name": "Ascent"
+     },
+     "clock": null,
+     "teams": [
+      {
+       "id": "91001",
+       "name": "Mistral",
+       "score": 13,
+       "side": "attacker",
+       "players": []
+      },
+      {
+       "id": "91002",
+       "name": "Okapi",
+       "score": 10,
+       "side": "defender",
+       "players": []
+      }
+     ],
+     "segments": []
+    },
+    {
+     "sequenceNumber": 2,
+     "started": true,
+     "finished": true,
+     "map": {
+      "name": "Lotus"
+     },
+     "clock": null,
+     "teams": [
+      {
+       "id": "91001",
+       "name": "Mistral",
+       "score": 9,
+       "side": "attacker",
+       "players": []
+      },
+      {
+       "id": "91002",
+       "name": "Okapi",
+       "score": 13,
+       "side": "defender",
+       "players": []
+      }
+     ],
+     "segments": []
+    }
+   ]
+  }
+ }
+}

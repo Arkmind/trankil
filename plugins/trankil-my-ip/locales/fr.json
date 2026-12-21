@@ -28,6 +28,10 @@
     "instance": "Cette instance",
     "librespeed": "Votre LibreSpeed",
     "openLibrespeed": "Ouvrir LibreSpeed",
-    "useLibrespeed": "Lancez un test complet sur votre LibreSpeed."
+    "useLibrespeed": "Lancez un test complet sur votre LibreSpeed.",
+    "ai": {
+      "egress": "Les recherches partent de {ip}",
+      "egressWhere": "Les recherches partent de {ip} · {where}"
+    }
   }
 }

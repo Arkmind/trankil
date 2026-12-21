@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { SLOT_POSITIONS, esc, fold, localize, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, fold, localize, offerAiTools, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { MAX_LENGTH, evaluate, format, isCalculation, pretty } from "./lib/expr.js";
 import { fromWords } from "./lib/words.js";
 
@@ -102,6 +103,10 @@ export const slot = {
   name: "Trankil · Calculator",
   description: "Answers arithmetic and scientific expressions, with a keypad that keeps calculating in your browser.",
   position: SLOT_POSITIONS.ABOVE_RESULTS,
+
+  init() {
+    offerAiTools(slot, { tools: toolsFor(slot) });
+  },
 
   trigger(query) {
     return parseQuery(query) !== null;

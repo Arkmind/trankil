@@ -17,6 +17,13 @@
       "group": "Band",
       "orchestra": "Orchestra",
       "choir": "Choir"
+    },
+    "ai": {
+      "noArtist": "No artist called “{name}” on MusicBrainz",
+      "albums": {
+        "one": "{count} album",
+        "other": "{count} albums"
+      }
     }
   }
 }

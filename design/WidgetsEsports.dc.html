@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trankil · Widgets · Esports</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.it{break-inside:avoid;margin:0 0 32px;display:flex;flex-direction:column;gap:10px}
+.q{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+.w{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.h{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.big{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1}
+.m{margin:0;color:var(--mut);font-size:13px;line-height:1.45}
+.src{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accSoft);border-color:var(--accLine);color:var(--accInk);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--acc);color:var(--onAcc);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--warmSoft);color:var(--warmInk);white-space:nowrap}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--warm)}
+.gb{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.tm{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.row{display:flex;align-items:center;gap:12px}
+.wrap{display:flex;flex-wrap:wrap;gap:6px}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.cell{padding:10px 12px;border-radius:14px;background:var(--raised)}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="{{vars}}; background: var(--bg); color: var(--ink); font-family: Figtree, system-ui, sans-serif; width: 1440px; min-height: 2800px; box-sizing: border-box; padding: 56px 56px 32px">
+  <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+    <div>
+      <p class="lab">Widgets · esports</p>
+      <h1 style="margin: 8px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 52px; font-weight: 600; letter-spacing: -0.03em; line-height: 1">Esports matches</h1>
+      <p style="margin: 12px 0 0; font-size: 17px; color: var(--mut); max-width: 820px">CS2, Valorant, Rocket League, League of Legends and Dota 2. Live scores, killfeeds where a feed exists, brackets and where to watch, with a spoiler-free mode for when you’re saving the VOD for tonight.</p>
+    </div>
+    <button class="ib" aria-label="{{toggleLabel}}" onClick="{{toggle}}">
+      <sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+      <sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+    </button>
+  </header>
+
+  <div style="column-count: 3; column-gap: 24px; margin-top: 44px">
+
+    <div class="it">
+      <div class="q">When you type <b>team nova score</b> <span>· CS2, live</span></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><span class="row" style="gap: 8px"><span class="gb" style="background: #F3DDB0; color: #6B4310">CS2</span><span class="m">Horizon Masters · Semifinal · Bo3</span></span><span class="live">Live</span></div>
+        <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center">
+          <div><div class="tm" style="margin: 0 auto; background: #2B3A67; color: #F2C9C3">NOV</div><div style="font-size: 14px; font-weight: 600; margin-top: 6px">Team Nova</div></div>
+          <div><div class="big" style="font-size: 44px">1 – 0</div><div class="m" style="margin-top: 4px">maps</div></div>
+          <div><div class="tm" style="margin: 0 auto; background: #2F5D47; color: #F4E3A1">BOR</div><div style="font-size: 14px; font-weight: 600; margin-top: 6px">Borealis</div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+          <div class="row cell" style="justify-content: space-between"><span>Inferno <span class="m">· Nova pick</span></span><b>13 – 9</b></div>
+          <div class="row cell" style="justify-content: space-between; background: var(--warmSoft)"><span>Mirage <span class="m" style="color: var(--warmInk)">· round 20, Nova on CT</span></span><b>8 – 11</b></div>
+          <div class="row cell" style="justify-content: space-between"><span>Ancient <span class="m">· decider</span></span><span class="m">if needed</span></div>
+        </div>
+        <div class="row" style="justify-content: space-between; font-size: 13px"><span><b>zephyr</b> <span class="m">24 / 15 · 98 ADR</span></span><span><b>Kestrel</b> <span class="m">22 / 16 · 91 ADR</span></span></div>
+        <div class="row" style="gap: 8px"><a href="#" class="btn" style="flex: 1">Watch live</a><a href="#" class="chip" style="min-height: 44px">Scoreboard</a></div>
+        <div class="src"><span>HLTV · PandaScore · fictional teams</span><span>Updated 20 s ago</span></div>
+      </section>
+    </div>
+    <div class="it">
+      <div class="q">When you type <b>team nova killfeed</b> <span>· or open Killfeed on a live CS2 match</span></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><span class="row" style="gap: 8px"><span class="gb" style="background: #F3DDB0; color: #6B4310">CS2</span><span class="m">Mirage · round 20</span></span><span class="live">Synced to stream</span></div>
+        <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px">
+          <div><div style="font-size: 14px; font-weight: 600">Team Nova <span class="m">CT</span></div><div class="row" style="gap: 3px; margin-top: 6px"><span style="width: 14px; height: 6px; border-radius: 3px; background: #4F6BB8"></span><span style="width: 14px; height: 6px; border-radius: 3px; background: #4F6BB8"></span><span style="width: 14px; height: 6px; border-radius: 3px; background: #4F6BB8"></span><span style="width: 14px; height: 6px; border-radius: 3px; background: var(--raised)"></span><span style="width: 14px; height: 6px; border-radius: 3px; background: var(--raised)"></span></div><div class="m" style="margin-top: 4px">3 alive</div></div>
+          <div class="big" style="font-size: 30px">8 – 11</div>
+          <div style="text-align: right"><div style="font-size: 14px; font-weight: 600"><span class="m">T</span> Borealis</div><div class="row" style="gap: 3px; margin-top: 6px; justify-content: flex-end"><span style="width: 14px; height: 6px; border-radius: 3px; background: var(--raised)"></span><span style="width: 14px; height: 6px; border-radius: 3px; background: var(--raised)"></span><span style="width: 14px; height: 6px; border-radius: 3px; background: var(--raised)"></span><span style="width: 14px; height: 6px; border-radius: 3px; background: #4E9A6B"></span><span style="width: 14px; height: 6px; border-radius: 3px; background: #4E9A6B"></span></div><div class="m" style="margin-top: 4px">2 alive</div></div>
+        </div>
+        <div class="wrap" role="group" aria-label="Filter the killfeed">
+          <sc-for list="{{kfFilters}}" as="f" hint-placeholder-count="3">
+            <button onClick="{{f.pick}}" aria-pressed="{{f.on}}" class="chip" style="background: {{f.bg}}; color: {{f.fg}}; border-color: {{f.bd}}">{{f.label}}</button>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <sc-for list="{{kf}}" as="k" hint-placeholder-count="6">
+            <div class="row" style="gap: 8px; padding: 8px 10px; border-radius: 12px; background: {{k.bg}}; font-size: 13px">
+              <span class="mono" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 32px">{{k.t}}</span>
+              <sc-if value="{{k.kill}}" hint-placeholder-val="{{ true }}">
+                <span class="row" style="gap: 6px; flex: 1; min-width: 0">
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: {{k.kc}}; flex: none"></span><b>{{k.k}}</b>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 6px; border-radius: 6px; background: var(--raised); color: var(--ink2)">{{k.w}}</span>
+                  <sc-if value="{{k.hs}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="headshot" style="color: var(--warmInk)"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v5M12 17v5M2 12h5M17 12h5"></path></svg></sc-if>
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: {{k.vc}}; flex: none"></span><span style="color: var(--mut)">{{k.v}}</span>
+                </span>
+              </sc-if>
+              <sc-if value="{{k.ev}}" hint-placeholder-val="{{ false }}"><span style="flex: 1; color: var(--warmInk); font-weight: 600">{{k.text}}</span></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div class="src"><span>PandaScore Pro Live · GRID for ESL and BLAST</span><span>Rounds</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>esports today</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><h2 class="h">Today’s matches</h2><span class="m">Sunday 20 Dec</span></div>
+        <div class="wrap" role="group" aria-label="Filter by game">
+          <sc-for list="{{games}}" as="g" hint-placeholder-count="6">
+            <button onClick="{{g.pick}}" aria-pressed="{{g.on}}" class="chip" style="background: {{g.bg}}; color: {{g.fg}}; border-color: {{g.bd}}">{{g.label}}</button>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column">
+          <sc-for list="{{matches}}" as="x" hint-placeholder-count="6">
+            <a href="#" class="row" style="padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); gap: 10px">
+              <span class="gb" style="width: 34px; text-align: center; background: {{x.gbg}}; color: {{x.gfg}}">{{x.game}}</span>
+              <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 600">{{x.teams}}</span><span class="m">{{x.event}}</span></span>
+              <span class="tag" style="background: {{x.sbg}}; color: {{x.sfg}}">{{x.status}}</span>
+            </a>
+          </sc-for>
+        </div>
+        <div class="src"><span>PandaScore · Liquipedia · times in your zone</span><span>Full calendar</span></div>
+      </section>
+    </div>
+    <div class="it">
+      <div class="q">When you type <b>aurora five killfeed</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><span class="row" style="gap: 8px"><span class="gb" style="background: #F0D2CC; color: #7A2A1E">D2</span><span class="m">Aurora Five vs Saltmarsh · 31:20</span></span><span class="live">Live</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px">
+          <div class="row" style="gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--warmSoft)"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 38px">31:08</span><span style="flex: 1"><b>Storm Spirit</b> <span class="m">killed</span> Crystal Maiden</span></div>
+          <div class="row" style="gap: 8px; padding: 8px 10px; border-radius: 12px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 38px">30:52</span><span style="flex: 1"><b>Puck</b> <span class="m">killed</span> Juggernaut</span></div>
+          <div class="row" style="gap: 8px; padding: 8px 10px; border-radius: 12px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 38px">29:41</span><span style="flex: 1"><b>Mars</b> <span class="m">killed</span> Storm Spirit</span></div>
+        </div>
+        <div class="row cell" style="gap: 10px"><span class="tag" style="background: var(--raised); color: var(--mut); border: 1px solid var(--line)">Close, not exact</span><span style="font-size: 12px; color: var(--ink2)">Worked out from the live scoreboard: each death is paired with the kill that went up at the same time.</span></div>
+        <div class="src"><span>Steam Web API, free key</span><span>Scoreboard</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>mistral okapi</b> <span>· Valorant, finished</span></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><span class="row" style="gap: 8px"><span class="gb" style="background: #F6D0D3; color: #8A1F2C">VAL</span><span class="m">Solstice Invitational · Grand final · Bo5</span></span><span class="tag" style="background: var(--raised); color: var(--ink)">Final</span></div>
+        <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center">
+          <div><div class="tm" style="margin: 0 auto; background: #6E1F24; color: #F3D9C9">MIS</div><div style="font-size: 14px; font-weight: 600; margin-top: 6px">Mistral</div></div>
+          <div class="big" style="font-size: 44px">3 – 2</div>
+          <div><div class="tm" style="margin: 0 auto; background: #6B5A2A; color: #F5ECD0">OKP</div><div style="font-size: 14px; font-weight: 600; margin-top: 6px">Okapi</div></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 12px">
+          <div class="cell" style="padding: 8px 4px; background: var(--accSoft); color: var(--accInk)"><div>Ascent</div><b style="font-size: 14px">13–10</b></div>
+          <div class="cell" style="padding: 8px 4px"><div class="m" style="font-size: 12px">Lotus</div><b style="font-size: 14px">9–13</b></div>
+          <div class="cell" style="padding: 8px 4px; background: var(--accSoft); color: var(--accInk)"><div>Haven</div><b style="font-size: 14px">13–11</b></div>
+          <div class="cell" style="padding: 8px 4px"><div class="m" style="font-size: 12px">Split</div><b style="font-size: 14px">11–13</b></div>
+          <div class="cell" style="padding: 8px 4px; background: var(--accSoft); color: var(--accInk)"><div>Bind</div><b style="font-size: 14px">13–8</b></div>
+        </div>
+        <div class="row cell"><span class="tag" style="background: var(--warmSoft); color: var(--warmInk)">MVP</span><span style="font-size: 14px"><b>hush</b> · Mistral · Jett</span><span class="m" style="margin-left: auto">268 ACS</span></div>
+        <div class="row" style="gap: 8px"><a href="#" class="btn" style="flex: 1">Watch VOD</a><a href="#" class="chip" style="min-height: 44px">Highlights</a></div>
+        <div class="src"><span>VLR.gg · fictional teams</span><span>Match page</span></div>
+      </section>
+    </div>
+    <div class="it">
+      <div class="q">When you type <b>mistral okapi rounds</b> <span>· free feed, delayed</span></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><span class="row" style="gap: 8px"><span class="gb" style="background: #F6D0D3; color: #8A1F2C">VAL</span><span class="m">Map 3 · Haven</span></span><span class="tag" style="background: var(--raised); color: var(--ink)">5 min behind</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px">
+          <div class="row cell" style="gap: 10px; padding: 8px 10px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 28px">R18</span><span class="tag" style="background: #6E1F24; color: #F3D9C9">MIS</span><span style="flex: 1">Spike defused · first blood <b>hush</b></span><span class="tag" style="background: var(--warmSoft); color: var(--warmInk)">3K</span></div>
+          <div class="row cell" style="gap: 10px; padding: 8px 10px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 28px">R17</span><span class="tag" style="background: #6B5A2A; color: #F5ECD0">OKP</span><span style="flex: 1">Eliminated · first blood <b>Quill</b></span></div>
+          <div class="row cell" style="gap: 10px; padding: 8px 10px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 28px">R16</span><span class="tag" style="background: #6E1F24; color: #F3D9C9">MIS</span><span style="flex: 1">Eliminated · first blood <b>Rook</b></span></div>
+          <div class="row cell" style="gap: 10px; padding: 8px 10px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 28px">R15</span><span class="tag" style="background: #6B5A2A; color: #F5ECD0">OKP</span><span style="flex: 1">Spike detonated · first blood <b>Ivy</b></span><span class="tag" style="background: var(--warmSoft); color: var(--warmInk)">Clutch 1v2</span></div>
+        </div>
+        <p class="m">Riot’s free feed sends match state, not single kills, and runs five minutes late, so this card shows rounds and says how far behind it is.</p>
+        <div class="src"><span>Riot Games Open Access, powered by GRID</span><span>Round by round</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>tidal ember</b> <span>· Rocket League, live</span></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><span class="row" style="gap: 8px"><span class="gb" style="background: #D3E3F6; color: #1F4F86">RL</span><span class="m">Coastline Open · Semifinal · Bo7</span></span><span class="live">Game 6</span></div>
+        <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center">
+          <div><div class="tm" style="margin: 0 auto; background: #2F5363; color: #F1E7D0">TDL</div><div style="font-size: 14px; font-weight: 600; margin-top: 6px">Tidal</div></div>
+          <div><div class="big" style="font-size: 44px">3 – 2</div><div class="m" style="margin-top: 4px">games</div></div>
+          <div><div class="tm" style="margin: 0 auto; background: #8A2A22; color: #F6D7C3">EMB</div><div style="font-size: 14px; font-weight: 600; margin-top: 6px">Ember</div></div>
+        </div>
+        <div class="cell" style="text-align: center"><div class="m">Game 6 · 3:12 left</div><div class="big" style="font-size: 32px; margin-top: 4px">1 – 0</div></div>
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 12px">
+          <span class="cell" style="padding: 6px 0">3–1</span><span class="cell" style="padding: 6px 0">1–2<br><span class="m" style="font-size: 11px">OT</span></span><span class="cell" style="padding: 6px 0">4–2</span><span class="cell" style="padding: 6px 0">0–2</span><span class="cell" style="padding: 6px 0">2–3</span><span class="cell" style="padding: 6px 0; background: var(--warmSoft); color: var(--warmInk); font-weight: 600">1–0</span><span class="cell" style="padding: 6px 0; color: var(--mut)">G7</span>
+        </div>
+        <div class="src"><span>Octane.gg · fictional teams</span><span>Watch live</span></div>
+      </section>
+    </div>
+    <div class="it">
+      <div class="q">When there’s <b>no live feed</b> <span>· Rocket League today</span></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><span class="row" style="gap: 8px"><span class="gb" style="background: #D3E3F6; color: #1F4F86">RL</span><span class="m">Tidal vs Ember · game 6</span></span><span class="tag" style="background: var(--raised); color: var(--mut)">Score only</span></div>
+        <div class="row cell" style="gap: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="color: var(--mut); flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.5"></path></svg><span style="font-size: 13px; line-height: 1.45">No public goal or demo feed for this match. The card keeps the score and the clock, and links to the stream.</span></div>
+        <p class="m">Psyonix’s Stats API only runs on the PC of whoever is playing or broadcasting. A remote goal feed needs a paid provider.</p>
+        <div class="src"><span>Rocket League Stats API (local only) · paid: Abios</span><span>Watch live</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>polaris saguaro</b> <span>· League of Legends, live</span></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><span class="row" style="gap: 8px"><span class="gb" style="background: #EADFC4; color: #6B5320">LoL</span><span class="m">Northern Cup · Final · Bo5</span></span><span class="live">Game 3 · 24:10</span></div>
+        <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center">
+          <div><div class="tm" style="margin: 0 auto; background: #3A2E4D; color: #E9DDF5">PLR</div><div style="font-size: 14px; font-weight: 600; margin-top: 6px">Polaris</div></div>
+          <div><div class="big" style="font-size: 44px">1 – 1</div><div class="m" style="margin-top: 4px">games</div></div>
+          <div><div class="tm" style="margin: 0 auto; background: #3E5B3A; color: #E8F0D8">SAG</div><div style="font-size: 14px; font-weight: 600; margin-top: 6px">Saguaro</div></div>
+        </div>
+        <div>
+          <div class="row" style="justify-content: space-between; font-size: 13px"><span>Gold lead</span><b style="color: var(--accInk)">Polaris +2.4k</b></div>
+          <div style="height: 8px; border-radius: 4px; background: var(--raised); margin-top: 8px; position: relative; overflow: hidden"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 56%; background: var(--acc)"></span><span style="position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: var(--ink)"></span></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center">
+          <div class="cell"><div class="m">Kills</div><b>9 – 5</b></div>
+          <div class="cell"><div class="m">Towers</div><b>5 – 2</b></div>
+          <div class="cell"><div class="m">Dragons</div><b>2 – 1</b></div>
+          <div class="cell"><div class="m">Barons</div><b>0 – 0</b></div>
+        </div>
+        <div class="src"><span>Leaguepedia · lolesports · fictional teams</span><span>Draft and runes</span></div>
+      </section>
+    </div>
+    <div class="it">
+      <div class="q">When you type <b>polaris saguaro killfeed</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><span class="row" style="gap: 8px"><span class="gb" style="background: #EADFC4; color: #6B5320">LoL</span><span class="m">Game 3 · 24:10</span></span><span class="live">Real time</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px">
+          <div class="row" style="gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--warmSoft)"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 38px">24:02</span><span style="flex: 1"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #8E6FC0; margin-right: 6px"></span><b>Ahri</b> <span class="m">killed</span> Jinx <span style="display: block; font-size: 12px; color: var(--mut); margin-left: 14px">assists Vi, Thresh</span></span></div>
+          <div class="row" style="gap: 8px; padding: 8px 10px; border-radius: 12px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 38px">23:40</span><span style="flex: 1; color: var(--accInk); font-weight: 600">Polaris took Infernal Drake, their 2nd</span></div>
+          <div class="row" style="gap: 8px; padding: 8px 10px; border-radius: 12px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 38px">22:58</span><span style="flex: 1"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #5E8C55; margin-right: 6px"></span><b>Orianna</b> <span class="m">killed</span> Kai’Sa <span style="display: block; font-size: 12px; color: var(--mut); margin-left: 14px">assist Sejuani</span></span></div>
+          <div class="row" style="gap: 8px; padding: 8px 10px; border-radius: 12px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 38px">21:30</span><span style="flex: 1; color: var(--accInk); font-weight: 600">Polaris destroyed the mid outer tower</span></div>
+          <div class="row" style="gap: 8px; padding: 8px 10px; border-radius: 12px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mut); width: 38px">20:47</span><span style="flex: 1"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #8E6FC0; margin-right: 6px"></span><b>Vi</b> <span class="m">killed</span> Sejuani <span style="display: block; font-size: 12px; color: var(--mut); margin-left: 14px">assist Ahri</span></span></div>
+        </div>
+        <div class="row" style="gap: 14px; font-size: 12px; color: var(--mut)"><span class="row" style="gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #8E6FC0"></span>Polaris</span><span class="row" style="gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #5E8C55"></span>Saguaro</span></div>
+        <div class="src"><span>PandaScore Pro Live · free Riot feed is 5 min late</span><span>Timeline</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>my teams</b> <span>· spoiler-free mode, try it</span></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><h2 class="h">Teams you follow</h2>
+          <button onClick="{{spoil}}" aria-pressed="{{hideOn}}" class="chip" style="background: {{hideBg}}; color: {{hideFg}}; border-color: {{hideBd}}">{{hideLabel}}</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{follows}}" as="f" hint-placeholder-count="3">
+            <div class="row">
+              <div class="tm" style="width: 40px; height: 40px; background: {{f.bg}}; color: {{f.fg}}; font-size: 12px">{{f.tag}}</div>
+              <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">{{f.name}} <span class="m">· {{f.game}}</span></div><div class="m">{{f.line}}</div></div>
+              <span class="tag" style="background: {{f.rbg}}; color: {{f.rfg}}">{{f.result}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div class="row cell" style="gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="color: var(--accInk); flex: none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"></path></svg><span style="font-size: 13px">Next: Team Nova vs Lumen, tomorrow 19:00. You’ll get a nudge 10 min before.</span></div>
+        <div class="src"><span>Followed in Trankil · stored on your instance</span><span>Edit teams</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>team nova</b></div>
+      <section class="w">
+        <div class="row" style="gap: 14px"><div class="tm" style="width: 64px; height: 64px; border-radius: 18px; background: #2B3A67; color: #F2C9C3; font-size: 18px">NOV</div><div><h2 class="h" style="font-size: 26px">Team Nova</h2><p class="m"><span class="gb" style="background: #F3DDB0; color: #6B4310">CS2</span> · Europe · #4 in the world</p></div></div>
+        <div class="row" style="gap: 6px"><span class="m" style="margin-right: 4px">Form</span>
+          <span class="tag" style="background: var(--accSoft); color: var(--accInk)">W</span><span class="tag" style="background: var(--accSoft); color: var(--accInk)">W</span><span class="tag" style="background: var(--warmSoft); color: var(--warmInk)">L</span><span class="tag" style="background: var(--accSoft); color: var(--accInk)">W</span><span class="tag" style="background: var(--accSoft); color: var(--accInk)">W</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; text-align: center">
+          <div><div class="tm" style="width: 100%; height: 48px; border-radius: 12px; background: var(--raised); color: var(--ink)">ZE</div><div style="font-size: 12px; font-weight: 600; margin-top: 6px">zephyr</div><div class="m" style="font-size: 11px">Rifler</div></div>
+          <div><div class="tm" style="width: 100%; height: 48px; border-radius: 12px; background: var(--raised); color: var(--ink)">OR</div><div style="font-size: 12px; font-weight: 600; margin-top: 6px">Orbit</div><div class="m" style="font-size: 11px">AWP</div></div>
+          <div><div class="tm" style="width: 100%; height: 48px; border-radius: 12px; background: var(--raised); color: var(--ink)">NI</div><div style="font-size: 12px; font-weight: 600; margin-top: 6px">nimbus</div><div class="m" style="font-size: 11px">IGL</div></div>
+          <div><div class="tm" style="width: 100%; height: 48px; border-radius: 12px; background: var(--raised); color: var(--ink)">SA</div><div style="font-size: 12px; font-weight: 600; margin-top: 6px">Sable</div><div class="m" style="font-size: 11px">Entry</div></div>
+          <div><div class="tm" style="width: 100%; height: 48px; border-radius: 12px; background: var(--raised); color: var(--ink)">PI</div><div style="font-size: 12px; font-weight: 600; margin-top: 6px">Pike</div><div class="m" style="font-size: 11px">Support</div></div>
+        </div>
+        <div class="row cell"><span class="live">Live</span><span style="font-size: 14px">vs Borealis · map 2</span><a href="#" class="chip on" style="margin-left: auto">Follow</a></div>
+        <div class="src"><span>Liquipedia · HLTV · fictional team</span><span>Results and roster history</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>zephyr cs2</b></div>
+      <section class="w">
+        <div class="row" style="gap: 14px"><div class="tm" style="width: 56px; height: 56px; border-radius: 50%; background: var(--raised); color: var(--ink); font-size: 16px">ZE</div><div><h2 class="h">zephyr</h2><p class="m">Team Nova · Rifler · France</p></div></div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <div class="cell"><div class="m">Rating</div><div class="big" style="font-size: 26px; margin-top: 2px">1.21</div></div>
+          <div class="cell"><div class="m">ADR</div><div class="big" style="font-size: 26px; margin-top: 2px">86.4</div></div>
+          <div class="cell"><div class="m">KAST</div><div class="big" style="font-size: 26px; margin-top: 2px">74%</div></div>
+          <div class="cell"><div class="m">Headshots</div><div class="big" style="font-size: 26px; margin-top: 2px">52%</div></div>
+        </div>
+        <p class="m">Last 3 months · 64 maps · best on Inferno</p>
+        <div class="src"><span>HLTV · fictional player</span><span>All stats</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>horizon masters bracket</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><h2 class="h">Playoffs</h2><span class="gb" style="background: #F3DDB0; color: #6B4310">CS2</span></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: 10px; align-items: center; font-size: 12px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <p class="lab" style="font-size: 10px">Quarterfinals</p>
+            <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden"><div class="row" style="justify-content: space-between; padding: 5px 8px; font-weight: 600"><span>Nova</span><span>2</span></div><div class="row" style="justify-content: space-between; padding: 5px 8px; border-top: 1px solid var(--line); color: var(--mut)"><span>Lumen</span><span>0</span></div></div>
+            <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden"><div class="row" style="justify-content: space-between; padding: 5px 8px; font-weight: 600"><span>Borealis</span><span>2</span></div><div class="row" style="justify-content: space-between; padding: 5px 8px; border-top: 1px solid var(--line); color: var(--mut)"><span>Kestrel</span><span>1</span></div></div>
+            <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden"><div class="row" style="justify-content: space-between; padding: 5px 8px; font-weight: 600"><span>Halcyon</span><span>2</span></div><div class="row" style="justify-content: space-between; padding: 5px 8px; border-top: 1px solid var(--line); color: var(--mut)"><span>Drift</span><span>1</span></div></div>
+            <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden"><div class="row" style="justify-content: space-between; padding: 5px 8px; color: var(--mut)"><span>Vireo</span><span>0</span></div><div class="row" style="justify-content: space-between; padding: 5px 8px; border-top: 1px solid var(--line); font-weight: 600"><span>Saltmarsh</span><span>2</span></div></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 40px">
+            <p class="lab" style="font-size: 10px; margin-bottom: -28px">Semifinals</p>
+            <div style="border: 1px solid var(--warm); border-radius: 10px; overflow: hidden"><div class="row" style="justify-content: space-between; padding: 5px 8px; font-weight: 600"><span>Nova</span><span>1</span></div><div class="row" style="justify-content: space-between; padding: 5px 8px; border-top: 1px solid var(--line)"><span>Borealis</span><span>0</span></div><div style="padding: 3px 8px; background: var(--warmSoft); color: var(--warmInk); font-weight: 600">Live</div></div>
+            <div style="border: 1px solid var(--line); border-radius: 10px; overflow: hidden"><div class="row" style="justify-content: space-between; padding: 5px 8px"><span>Halcyon</span><span class="m" style="font-size: 12px">–</span></div><div class="row" style="justify-content: space-between; padding: 5px 8px; border-top: 1px solid var(--line)"><span>Saltmarsh</span><span class="m" style="font-size: 12px">–</span></div><div class="m" style="padding: 3px 8px; font-size: 11px; background: var(--raised)">Mon 15:00</div></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <p class="lab" style="font-size: 10px">Final</p>
+            <div style="border: 1px dashed var(--line); border-radius: 10px; padding: 10px 8px; text-align: center; color: var(--mut)">Tue 22 Dec<br>18:00</div>
+          </div>
+        </div>
+        <div class="src"><span>Liquipedia · fictional event</span><span>Full bracket</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>solstice invitational groups</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><h2 class="h">Group A</h2><span class="gb" style="background: #F6D0D3; color: #8A1F2C">VAL</span></div>
+        <table class="t">
+          <thead><tr>
+            <th scope="col" style="width: 46%; text-align: left; font-size: 12px; font-weight: 500; color: var(--mut); padding: 6px 0; border-bottom: 1px solid var(--line)">Team</th>
+            <th scope="col" style="width: 18%; text-align: right; font-size: 12px; font-weight: 500; color: var(--mut); padding: 6px 0; border-bottom: 1px solid var(--line)">W–L</th>
+            <th scope="col" style="width: 18%; text-align: right; font-size: 12px; font-weight: 500; color: var(--mut); padding: 6px 0; border-bottom: 1px solid var(--line)">Maps</th>
+            <th scope="col" style="width: 18%; text-align: right; font-size: 12px; font-weight: 500; color: var(--mut); padding: 6px 0; border-bottom: 1px solid var(--line)">Diff</th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row" style="text-align: left; font-weight: 600; padding: 9px 0; border-bottom: 1px solid var(--line)">Mistral</th><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line)">3–0</td><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line)">6–1</td><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--accInk); font-weight: 600">+5</td></tr>
+            <tr><th scope="row" style="text-align: left; font-weight: 600; padding: 9px 0; border-bottom: 1px solid var(--line)">Okapi</th><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line)">2–1</td><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line)">4–3</td><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--accInk); font-weight: 600">+1</td></tr>
+            <tr><th scope="row" style="text-align: left; font-weight: 500; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--mut)">Drift</th><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--mut)">1–2</td><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--mut)">3–4</td><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--mut)">−1</td></tr>
+            <tr><th scope="row" style="text-align: left; font-weight: 500; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--mut)">Vireo</th><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--mut)">0–3</td><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--mut)">1–6</td><td style="text-align: right; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--mut)">−5</td></tr>
+          </tbody>
+        </table>
+        <p class="m">Top two go to playoffs.</p>
+        <div class="src"><span>VLR.gg · fictional event</span><span>Group B</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>where to watch horizon masters</b></div>
+      <section class="w">
+        <h2 class="h">Where to watch</h2>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <a href="#" class="row cell" style="text-decoration: none; color: var(--ink)"><span class="tag" style="background: var(--accSoft); color: var(--accInk)">EN</span><span style="flex: 1; font-size: 14px; font-weight: 600">Official broadcast</span><span class="m">Twitch · YouTube</span></a>
+          <a href="#" class="row cell" style="text-decoration: none; color: var(--ink)"><span class="tag" style="background: var(--accSoft); color: var(--accInk)">FR</span><span style="flex: 1; font-size: 14px; font-weight: 600">French co-stream</span><span class="m">Twitch</span></a>
+          <a href="#" class="row cell" style="text-decoration: none; color: var(--ink)"><span class="tag" style="background: var(--raised); color: var(--ink); border: 1px solid var(--line)">VOD</span><span style="flex: 1; font-size: 14px; font-weight: 600">Spoiler-free VODs</span><span class="m">Scores hidden</span></a>
+        </div>
+        <p class="m">Twitch opens through your instance’s proxy when it can.</p>
+        <div class="src"><span>Liquipedia streams list</span><span>Add to calendar</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>cs2 map pool</b></div>
+      <section class="w">
+        <h2 class="h">Active duty maps</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+          <span class="cell" style="font-size: 14px; font-weight: 600">Ancient</span><span class="cell" style="font-size: 14px; font-weight: 600">Anubis</span>
+          <span class="cell" style="font-size: 14px; font-weight: 600">Dust2</span><span class="cell" style="font-size: 14px; font-weight: 600">Inferno</span>
+          <span class="cell" style="font-size: 14px; font-weight: 600">Mirage</span><span class="cell" style="font-size: 14px; font-weight: 600">Nuke</span>
+          <span class="cell" style="font-size: 14px; font-weight: 600">Train</span>
+        </div>
+        <div class="src"><span>Valve · Liquipedia · check before wiring</span><span>Pool history</span></div>
+      </section>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":2800}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dark: null, game: 'all', hide: true, kf: 'all' }; }
+  renderVals() {
+    const dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
+    const L = { bg:'#F3F1EA', card:'#FFFFFF', raised:'#F1EEE6', ink:'#1F2B25', ink2:'#35423B', mut:'#59645E', line:'#E1DDD1', acc:'#3D6B55', accInk:'#2F5D47', accLine:'#B9CFC1', onAcc:'#FFFFFF', accSoft:'#DCE8DF', warm:'#D98B5F', warmInk:'#9A4C27', warmSoft:'#F6E3D3' };
+    const D = { bg:'#0F1417', card:'#182025', raised:'#222C32', ink:'#E6EAE5', ink2:'#CBD2CD', mut:'#9DA8A2', line:'#2A353B', acc:'#8FC7A8', accInk:'#9FD3B6', accLine:'#2F5442', onAcc:'#0F1417', accSoft:'#1E362C', warm:'#F0B48A', warmInk:'#F3BE98', warmSoft:'#3A2A20' };
+    const t = dark ? D : L;
+    const GB = { CS2: ['#F3DDB0', '#6B4310'], VAL: ['#F6D0D3', '#8A1F2C'], RL: ['#D3E3F6', '#1F4F86'], LoL: ['#EADFC4', '#6B5320'], D2: ['#F0D2CC', '#7A2A1E'] };
+    const all = [
+      ['CS2', 'Team Nova 1–0 Borealis', 'Horizon Masters · semifinal', 'Live'],
+      ['RL', 'Tidal 3–2 Ember', 'Coastline Open · semifinal', 'Live'],
+      ['LoL', 'Polaris 1–1 Saguaro', 'Northern Cup · final', 'Live'],
+      ['VAL', 'Mistral 3–2 Okapi', 'Solstice Invitational · final', 'Final'],
+      ['CS2', 'Lumen vs Kestrel', 'Horizon Masters · show match', '18:30'],
+      ['D2', 'Aurora Five vs Saltmarsh', 'Aurora League · week 6', '20:00'],
+      ['VAL', 'Halcyon vs Drift', 'Solstice Invitational · 3rd place', '21:00']
+    ];
+    const g = this.state.game;
+    const matches = all.filter((m) => g === 'all' || m[0] === g).map((m) => ({
+      game: m[0], teams: m[1], event: m[2], status: m[3], gbg: GB[m[0]][0], gfg: GB[m[0]][1],
+      sbg: m[3] === 'Live' ? t.warmSoft : m[3] === 'Final' ? t.raised : t.accSoft,
+      sfg: m[3] === 'Live' ? t.warmInk : m[3] === 'Final' ? t.ink : t.accInk
+    }));
+    const games = [['all', 'All'], ['CS2', 'CS2'], ['VAL', 'Valorant'], ['RL', 'Rocket League'], ['LoL', 'LoL'], ['D2', 'Dota 2']].map((x) => ({
+      label: x[1], on: g === x[0] ? 'true' : 'false',
+      bg: g === x[0] ? t.accSoft : 'transparent', fg: g === x[0] ? t.accInk : t.ink, bd: g === x[0] ? t.accLine : t.line,
+      pick: () => this.setState({ game: x[0] })
+    }));
+    const kfF = this.state.kf;
+    const NOVc = '#4F6BB8', BORc = '#4E9A6B';
+    const feed = [
+      ['0:41', 'Orbit', 'NOV', 'AWP', false, 'Kestrel'],
+      ['0:48', 'zephyr', 'NOV', 'M4A1-S', true, 'Tarn'],
+      ['0:55', 'Lyra', 'BOR', 'AK-47', true, 'Sable'],
+      ['1:04', null, 'BOR', 'Bomb planted on B by Lyra'],
+      ['1:12', 'nimbus', 'NOV', 'Desert Eagle', true, 'Finch'],
+      ['1:20', 'Kestrel', 'BOR', 'AK-47', false, 'Pike']
+    ];
+    const kf = feed.filter((r) => kfF === 'all' || r[2] === kfF).map((r, i) => r[1] === null
+      ? { t: r[0], kill: false, ev: true, text: r[3], bg: 'transparent' }
+      : { t: r[0], kill: true, ev: false, k: r[1], kc: r[2] === 'NOV' ? NOVc : BORc, w: r[3], hs: r[4], v: r[5], vc: r[2] === 'NOV' ? BORc : NOVc, bg: i === 0 && kfF === 'all' ? t.warmSoft : 'transparent' });
+    const kfFilters = [['all', 'All kills'], ['NOV', 'Team Nova'], ['BOR', 'Borealis']].map((x) => ({
+      label: x[1], on: kfF === x[0] ? 'true' : 'false',
+      bg: kfF === x[0] ? t.accSoft : 'transparent', fg: kfF === x[0] ? t.accInk : t.ink, bd: kfF === x[0] ? t.accLine : t.line,
+      pick: () => this.setState({ kf: x[0] })
+    }));
+    const hide = this.state.hide;
+    const follows = [
+      ['NOV', 'Team Nova', 'CS2', '#2B3A67', '#F2C9C3', 'Yesterday vs Kestrel', 'Won 2–1'],
+      ['TDL', 'Tidal', 'Rocket League', '#2F5363', '#F1E7D0', 'Friday vs Saltmarsh', 'Won 4–2'],
+      ['MIS', 'Mistral', 'Valorant', '#6E1F24', '#F3D9C9', 'Today vs Okapi', 'Won 3–2']
+    ].map((f) => ({ tag: f[0], name: f[1], game: f[2], bg: f[3], fg: f[4], line: f[5],
+      result: hide ? 'Hidden' : f[6], rbg: hide ? t.raised : t.accSoft, rfg: hide ? t.mut : t.accInk }));
+    return {
+      vars: Object.keys(t).map((k) => '--' + k + ':' + t[k]).join(';'), dark, light: !dark,
+      matches, games, follows, kf, kfFilters,
+      hideOn: hide ? 'true' : 'false', hideLabel: hide ? 'Scores hidden' : 'Hide scores',
+      hideBg: hide ? t.accSoft : 'transparent', hideFg: hide ? t.accInk : t.ink, hideBd: hide ? t.accLine : t.line,
+      spoil: () => this.setState({ hide: !hide }),
+      toggle: () => this.setState({ dark: !dark }),
+      toggleLabel: dark ? 'Switch to light theme' : 'Switch to dark theme'
+    };
+  }
+}
+</script>
+</body>
+</html>

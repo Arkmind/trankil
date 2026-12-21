@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-flight");
 const { parseQuery } = mod;
@@ -270,5 +270,60 @@ describe("trankil-flight rendering", () => {
   test("renders nothing when the API fails", async () => {
     const out = await slot.execute("af 7644", fakeContext({ fetch: adb(new Response('{"message":"quota"}', { status: 429 })) }));
     expect(out.html).toBe("");
+  });
+});
+
+describe("trankil-flight: the flight_status tool for AI mode", () => {
+  const NOW = Date.parse("2026-12-20T11:00:00Z");
+  const toolWith = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.flight_status;
+  const delayed = () => leg({ departure: { revisedTime: { utc: "2026-12-20 12:05Z", local: "2026-12-20 13:05+01:00" } } });
+
+  beforeEach(() => slot.configure({ apiKey: KEY }));
+
+  test("offers flight_status in the flights group, only with an API key", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["flight_status"]);
+    expect(tools.flight_status.group).toBe("flights");
+    expect(tools.flight_status.call({ flight: "AF 7644" })).toBe('flight_status("AF 7644")');
+    expect(tools.flight_status.call({ flight: "AF 7644", date: "2026-12-21" })).toBe('flight_status("AF 7644", 2026-12-21)');
+    expect(tools.flight_status.available({ authenticated: false })).toBe(true);
+    slot.configure({ apiKey: "" });
+    expect(tools.flight_status.available({ authenticated: true })).toBe(false);
+  });
+
+  test("gives the status, both airports in their local time and a tracking page", async () => {
+    const fetch = adb([delayed()]);
+    const out = await (await toolWith(fetch)).run({ flight: "af7644" }, aiContext({ now: NOW }));
+    expect(fetch.calls[0].init.headers["X-RapidAPI-Key"]).toBe(KEY);
+    expect(out.text).toContain("Flight AF 7644, Air France, Airbus A319, from AeroDataBox. Status: Delayed +25 min");
+    expect(out.text).toContain("Departure: LYS (Saint-Exupéry, Lyon), scheduled 2026-12-20 12:40, expected 2026-12-20 13:05 local time (Europe/Paris), terminal 1, gate B12.");
+    expect(out.text).toContain("Arrival: CDG (Charles de Gaulle, Paris), scheduled 2026-12-20 13:45 local time (Europe/Paris), terminal 2F.");
+    expect(out.text).toContain("Last updated 2026-12-20 10:58 UTC.");
+    expect(out.summary).toBe("AF 7644: Delayed +25 min, LYS → CDG");
+    expect(out.sources).toEqual([expect.objectContaining({ url: "https://www.flightradar24.com/data/flights/af7644", name: "Flightradar24" })]);
+  });
+
+  test("ICAO numbers and dates reach AeroDataBox as IATA, and the summary follows a French conversation", async () => {
+    const original = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const fetch = fakeFetch([[/aerodatabox\.p\.rapidapi\.com\/flights\/number\/AF7644\/2026-12-20\?/, [delayed()]]]);
+      const out = await (await toolWith(fetch)).run({ flight: "AFR 7644", date: "2026-12-20" }, aiContext({ locale: "fr-FR", lang: "fr", now: NOW }));
+      expect(out.summary).toBe("AF 7644 : Retard +25 min, LYS → CDG");
+      expect(out.text).toContain("Status: Delayed +25 min");
+    } finally {
+      slot.t = original;
+    }
+  });
+
+  test("says when the flight is unknown or not a flight number, and throws when the API fails", async () => {
+    const unknown = await toolWith(adb(new Response(null, { status: 204 })));
+    const out = await unknown.run({ flight: "AF 7644" }, aiContext({ now: NOW }));
+    expect(out.text).toBe("No flight AF 7644 was found around now.");
+    expect(out.summary).toBe("No flight found for AF 7644");
+    const bad = await unknown.run({ flight: "12345" }, aiContext());
+    expect(bad.text).toContain("is not a flight number");
+    const down = await toolWith(adb(new Response('{"message":"quota"}', { status: 429 })));
+    await expect(down.run({ flight: "AF 7644" }, aiContext({ now: NOW }))).rejects.toThrow("HTTP 429");
   });
 });

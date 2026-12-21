@@ -1,0 +1,34 @@
+{
+ "data": {
+  "allSeries": {
+   "pageInfo": {
+    "hasNextPage": false,
+    "endCursor": "MQ=="
+   },
+   "edges": [
+    {
+     "node": {
+      "id": "2950001",
+      "startTimeScheduled": "2026-12-20T18:00:00Z",
+      "teams": [
+       {
+        "baseInfo": {
+         "id": "91002",
+         "name": "Okapi",
+         "nameShortened": "OKP"
+        }
+       },
+       {
+        "baseInfo": {
+         "id": "91001",
+         "name": "Mistral",
+         "nameShortened": "MIS"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

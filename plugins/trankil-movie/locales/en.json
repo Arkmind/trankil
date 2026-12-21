@@ -24,6 +24,10 @@
       "past": "Released {date}",
       "future": "In theaters {date}"
     },
-    "noProviders": "Not available to stream in {country} right now"
+    "noProviders": "Not available to stream in {country} right now",
+    "ai": {
+      "noFilm": "No film called “{title}” on TMDB",
+      "watch": "{title} · {country}: {list}"
+    }
   }
 }

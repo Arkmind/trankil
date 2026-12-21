@@ -1,0 +1,1859 @@
+/* trankil-kit:start · generated from shared/kit/kit.css by `bun run kit`, edit there */
+:where(:root) {
+  --tk-card: var(--bg-light, #fff);
+  --tk-raised: var(--bg-hover, #f1eee6);
+  --tk-ink: var(--text-primary, #1f2b25);
+  --tk-ink2: var(--text-snippet, var(--text-primary, #35423b));
+  --tk-mut: var(--text-secondary, #59645e);
+  --tk-line: var(--border-light, var(--border, #e1ddd1));
+  --tk-acc: var(--primary, #3d6b55);
+  --tk-acc-ink: var(--text-link, var(--primary, #2f5d47));
+  --tk-acc-soft: color-mix(in srgb, var(--primary, #3d6b55) 16%, var(--tk-card));
+  --tk-acc-line: color-mix(in srgb, var(--primary, #3d6b55) 40%, var(--tk-card));
+  --tk-on-acc: #fff;
+  --tk-mist: color-mix(in srgb, var(--primary, #3d6b55) 55%, var(--tk-card));
+  --tk-warm: #d98b5f;
+  --tk-warm-ink: var(--warning, #9a4c27);
+  --tk-warm-soft: color-mix(in srgb, #d98b5f 22%, var(--tk-card));
+  --tk-code: #1f2b25;
+  --tk-code-ink: #e6eae5;
+  --tk-shadow: rgba(40, 50, 40, 0.18);
+  --tk-radius: 24px;
+  --tk-font-display: inherit;
+  --tk-font-text: inherit;
+  --tk-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+.tk-w {
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--tk-font-text);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.tk-w *,
+.tk-w *::before,
+.tk-w *::after {
+  box-sizing: border-box;
+}
+
+.tk-w [hidden] {
+  display: none !important;
+}
+
+.tk-w :is(h1, h2, h3, h4, p, ol, ul, dl, dd, figure, pre, blockquote) {
+  margin: 0;
+}
+
+.tk-h {
+  font-family: var(--tk-font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.tk-big {
+  font-family: var(--tk-font-display);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-big small {
+  font-size: 18px;
+  color: var(--tk-mut);
+  font-weight: 500;
+}
+
+.tk-m {
+  color: var(--tk-mut);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tk-p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tk-ink2);
+}
+
+.tk-lab {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tk-mut);
+}
+
+.tk-mono {
+  font-family: var(--tk-font-mono);
+}
+
+.tk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tk-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tk-src {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tk-mut);
+  border-top: 1px solid var(--tk-line);
+  padding-top: 10px;
+}
+
+.tk-src a,
+.tk-src-action {
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tk-src a:hover,
+.tk-src-action:hover {
+  color: var(--tk-acc-ink);
+  text-decoration: underline;
+}
+
+.tk-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--tk-line);
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tk-chip.tk-on {
+  background: var(--tk-acc-soft);
+  border-color: var(--tk-acc-line);
+  color: var(--tk-acc-ink);
+  font-weight: 600;
+}
+
+.tk-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-tag.tk-warm {
+  background: var(--tk-warm-soft);
+  color: var(--tk-warm-ink);
+}
+
+.tk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--tk-acc);
+  color: var(--tk-on-acc);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* degoog colours every link in a slot panel (.degoog-panel--slot-body a), which beats one class:
+   restate the colour of the kit's buttons and chips when they are links. */
+.tk-w a.tk-btn {
+  color: var(--tk-on-acc);
+}
+
+.tk-w a.tk-ib,
+.tk-w a.tk-chip {
+  color: var(--tk-ink);
+}
+
+.tk-w a.tk-chip.tk-on {
+  color: var(--tk-acc-ink);
+}
+
+.tk-ib {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tk-fld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-raised);
+  min-width: 0;
+}
+
+.tk-fld input,
+.tk-fld select {
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  width: 100%;
+  min-width: 0;
+}
+
+.tk-panel {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--tk-raised);
+}
+
+.tk-panel.tk-on {
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-code {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--tk-code);
+  color: var(--tk-code-ink);
+  font-family: var(--tk-font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tk-t {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: clip;
+  font-size: 14px;
+}
+
+.tk-t :is(th, td) {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--tk-line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.tk-t thead th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tk-mut);
+  padding: 8px 0;
+}
+
+.tk-t tbody th {
+  font-weight: 500;
+}
+
+.tk-t tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.tk-t .tk-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-av {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.tk-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--tk-warm-soft);
+  color: var(--tk-warm-ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tk-po,
+.tk-th,
+.tk-tile {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10px;
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+  font-family: var(--tk-font-display);
+  font-weight: 700;
+  line-height: 1.05;
+  flex-shrink: 0;
+}
+
+.tk-po {
+  aspect-ratio: 2 / 3;
+  padding: 8px;
+  font-size: 12px;
+}
+
+.tk-th {
+  aspect-ratio: 16 / 9;
+}
+
+.tk-po > img,
+.tk-th > img,
+.tk-tile > img,
+.tk-av > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-av > img {
+  position: static;
+}
+
+.tk-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tk-raised);
+  overflow: hidden;
+}
+
+.tk-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tk-acc);
+}
+
+.tk-scroller {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tk-line) transparent;
+  padding-bottom: 6px;
+}
+
+.tk-spark {
+  width: 100%;
+  height: 68px;
+  display: block;
+}
+
+.tk-spark path {
+  fill: none;
+  stroke: var(--tk-acc);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.tk-w :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--tk-acc);
+  outline-offset: 2px;
+}
+
+.tk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.tk-error {
+  color: var(--tk-mut);
+  font-size: 13px;
+}
+
+.results-slot-panel:has(> .results-slot-panel-body > .tk-w) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+
+.results-slot-panel-body:has(> .tk-w) {
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .sidebar-accordion:has(> .sidebar-accordion-body > .tk-w) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .sidebar-accordion:has(> .sidebar-accordion-body > .tk-w) > .sidebar-accordion-toggle {
+    display: none;
+  }
+
+  .sidebar-accordion-body:has(> .tk-w) {
+    padding: 0;
+  }
+}
+/* trankil-kit:end */
+
+.tk-w[data-tk="ai"] {
+  --tk-ai-field: var(--tk-bg, var(--bg, #f3f1ea));
+  --tk-ai-height: min(1120px, calc(100vh - 40px));
+  padding: 0;
+  gap: 0;
+  height: var(--tk-ai-height);
+  min-height: 560px;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: 0 20px 50px -30px var(--tk-shadow);
+}
+
+:root[data-theme="dark"] .tk-w[data-tk="ai"] {
+  --tk-ai-field: var(--tk-bg, var(--bg, #0f1417));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tk-w[data-tk="ai"] {
+    --tk-ai-field: var(--tk-bg, var(--bg, #0f1417));
+  }
+}
+
+.tk-w[data-tk="ai"][hidden],
+.results-slot-panel[hidden],
+.results-slot-panel:has(> .results-slot-panel-body > .tk-w[data-tk="ai"][hidden]) {
+  display: none !important;
+}
+
+#slot-above-sidebar:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  #results-page:not(.centered-mode) #sidebar-col:has(.tk-w[data-tk="ai"]:not([hidden])) {
+    position: sticky;
+    top: 20px;
+    align-self: flex-start;
+  }
+
+  #results-page:not(.centered-mode) #sidebar-col:has(.tk-w[data-tk="ai"]:not([hidden])) > #slot-above-sidebar {
+    margin-bottom: 0;
+  }
+
+  #results-main > #results-sidebar.tk-ai-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    align-items: start;
+    gap: 20px;
+    margin: 28px 0 8px;
+  }
+
+  #results-main > #results-sidebar.tk-ai-panels:not(:has(> :not([hidden]))) {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .tk-w[data-tk="ai"] {
+    --tk-ai-height: min(640px, 80vh);
+    min-height: 420px;
+  }
+}
+
+.tk-w[data-tk="ai"] .tk-ai-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 14px 20px;
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-logo {
+  flex-shrink: 0;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-sun {
+  fill: var(--tk-warm);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-line,
+.tk-w[data-tk="ai"] .tk-ai-mist {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-line {
+  stroke: var(--tk-acc);
+  stroke-width: 5;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-mist {
+  stroke: var(--tk-mist);
+  stroke-width: 4;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-title .tk-h {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-title .tk-m {
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-btn {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-btn:hover {
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tk-line) transparent;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-turn,
+.tk-w[data-tk="ai"] .tk-ai-a,
+.tk-w[data-tk="ai"] .tk-ai-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-q {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--tk-raised);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-a {
+  gap: 12px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-meta {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-a[data-state="error"] .tk-ai-meta {
+  color: var(--tk-warm-ink);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run {
+  border: 1px solid var(--tk-line);
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--tk-ink2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run[data-state="run"] .tk-ai-run-head {
+  cursor: default;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run-head:focus-visible {
+  outline-offset: -2px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run-i {
+  display: none;
+  flex: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run[data-state="run"] .tk-ai-run-spin,
+.tk-w[data-tk="ai"] .tk-ai-run[data-state="done"] .tk-ai-run-ok,
+.tk-w[data-tk="ai"] .tk-ai-run[data-state="stopped"] .tk-ai-run-halt,
+.tk-w[data-tk="ai"] .tk-ai-run[data-state="failed"] .tk-ai-run-halt {
+  display: block;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run-ok {
+  stroke: var(--tk-acc);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run-halt circle {
+  stroke: var(--tk-warm);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run-halt rect {
+  fill: var(--tk-warm);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-spin-track {
+  stroke: var(--tk-line);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-spin-arc {
+  stroke: var(--tk-acc);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-spin {
+  animation: tk-ai-spin 0.9s linear infinite;
+}
+
+@keyframes tk-ai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-w[data-tk="ai"] .tk-ai-spin {
+    animation-duration: 2.4s;
+  }
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run-used {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-run-used > span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+  display: grid;
+  place-items: center;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-chev {
+  flex: none;
+  color: var(--tk-mut);
+  transition: transform 0.15s ease;
+}
+
+.tk-w[data-tk="ai"] [aria-expanded="true"] > .tk-ai-chev {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-w[data-tk="ai"] .tk-ai-chev {
+    transition: none;
+  }
+}
+
+.tk-w[data-tk="ai"] .tk-ai-tl {
+  padding: 2px 12px 4px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st {
+  display: flex;
+  gap: 10px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  width: 26px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st[data-st="run"] .tk-ai-st-dot {
+  background: transparent;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st[data-st="cut"] .tk-ai-st-dot {
+  background: transparent;
+  border: 1.5px dashed var(--tk-mut);
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st[data-st="failed"] .tk-ai-st-dot {
+  background: var(--tk-raised);
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st-line {
+  flex: 1;
+  width: 2px;
+  min-height: 6px;
+  margin: 3px 0;
+  border-radius: 1px;
+  background: var(--tk-line);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st:last-child .tk-ai-st-line {
+  display: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st-main {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 0 10px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  text-align: left;
+}
+
+.tk-w[data-tk="ai"] button.tk-ai-st-head {
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.tk-w[data-tk="ai"] button.tk-ai-st-head .tk-ai-chev {
+  margin-top: 3px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st-detail {
+  font-weight: 400;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-st-time {
+  font-family: var(--tk-font-mono);
+  font-size: 11px;
+  line-height: 20px;
+  color: var(--tk-mut);
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="ai"] div.tk-ai-st-head .tk-ai-st-time {
+  margin-right: 22px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-call {
+  margin-top: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-ai-field);
+  overflow: hidden;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-call-code {
+  padding: 8px 10px;
+  font-family: var(--tk-font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--tk-ink);
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-out {
+  display: flex;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--tk-ink2);
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-call .tk-ai-out {
+  padding: 7px 10px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-call-code + .tk-ai-out {
+  border-top: 1px solid var(--tk-line);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-arrow {
+  flex: none;
+  color: var(--tk-acc-ink);
+  font-weight: 700;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-web,
+.tk-w[data-tk="ai"] .tk-ai-pages {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pages {
+  gap: 6px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-qs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-qchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-ai-field);
+  font-family: var(--tk-font-mono);
+  font-size: 12px;
+  color: var(--tk-ink);
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-qchip svg {
+  flex: none;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-eng {
+  font-size: 12px;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-ai-field);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pg-av {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tk-raised);
+  color: var(--tk-mut);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  flex: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pg-url {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--tk-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pg-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tk-acc-ink);
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pg[data-failed] .tk-ai-pg-tag {
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-body {
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-body:empty {
+  display: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-body :is(ul, ol) {
+  margin: 0;
+  padding-left: 1.3em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-h {
+  font-weight: 600;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-body code {
+  font-family: var(--tk-font-mono);
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pre {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--tk-code);
+  color: var(--tk-code-ink);
+  font-family: var(--tk-font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-a[data-state="stream"] .tk-ai-body > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  border-radius: 2px;
+  background: var(--tk-acc);
+  animation: tk-ai-caret 1s steps(2, start) infinite;
+}
+
+@keyframes tk-ai-caret {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-w[data-tk="ai"] .tk-ai-a[data-state="stream"] .tk-ai-body > :last-child::after {
+    animation: none;
+  }
+}
+
+.tk-w[data-tk="ai"] :is(a, span).tk-ai-cite {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 5px;
+  margin: 0 2px;
+  border-radius: 6px;
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: 1px;
+}
+
+.tk-w[data-tk="ai"] a.tk-ai-cite:hover {
+  background: var(--tk-acc);
+  color: var(--tk-on-acc);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-srcs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tk-w[data-tk="ai"] a.tk-ai-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  max-width: 100%;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--tk-line);
+  color: var(--tk-ink);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.tk-w[data-tk="ai"] a.tk-ai-src:hover {
+  border-color: var(--tk-acc-line);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-src b {
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-src svg {
+  flex: none;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-src span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-tools {
+  display: flex;
+  gap: 4px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-tool {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--tk-mut);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-tool:hover,
+.tk-w[data-tk="ai"] .tk-ai-tool[data-done] {
+  background: var(--tk-raised);
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-foot {
+  position: relative;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--tk-line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-chip {
+  white-space: normal;
+  text-align: left;
+  line-height: 1.3;
+  padding-block: 6px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-chip:hover {
+  border-color: var(--tk-acc-line);
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-ask {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 24px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-ai-field);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-ask:focus-within {
+  border-color: var(--tk-acc-line);
+  box-shadow: 0 0 0 3px var(--tk-acc-soft);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-tb {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tk-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-tb:hover {
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-tb[aria-expanded="true"] {
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-tb-n {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: 9px;
+  border: 2px solid var(--tk-ai-field);
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pop {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+  box-shadow: 0 24px 60px -20px var(--tk-shadow);
+}
+
+.tk-w[data-tk="ai"][data-wide] .tk-ai-pop {
+  left: max(12px, calc((100% - 868px) / 2));
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pop-top {
+  flex: none;
+  padding: 14px 14px 12px 16px;
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pop-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pop-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pop-title {
+  font-family: var(--tk-font-display);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pop-sub {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pop-done {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--tk-line);
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pop-done:hover {
+  border-color: var(--tk-acc-line);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-find {
+  position: relative;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 19px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-ai-field);
+  color: var(--tk-mut);
+  cursor: text;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-find:focus-within {
+  border-color: var(--tk-acc-line);
+  box-shadow: 0 0 0 3px var(--tk-acc-soft);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-find-i {
+  flex: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-find-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-find-input:focus-visible {
+  outline: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-find-input::placeholder,
+.tk-w[data-tk="ai"] .tk-ai-input::placeholder {
+  color: var(--tk-mut);
+  opacity: 1;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pop-list {
+  flex: 0 1 auto;
+  max-height: min(580px, calc(100vh - 430px));
+  min-height: 150px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 8px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tk-line) transparent;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px 2px 8px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-sec-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-sec-n {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-sec-all {
+  flex: none;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tk-acc-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-sec-all:hover {
+  background: var(--tk-acc-soft);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-pop-empty {
+  margin: 0;
+  padding: 24px 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--tk-mut);
+  text-align: center;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  text-align: left;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-opt-fixed {
+  margin-top: 4px;
+}
+
+.tk-w[data-tk="ai"] button.tk-ai-opt {
+  cursor: pointer;
+}
+
+.tk-w[data-tk="ai"] button.tk-ai-opt:hover {
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="ai"] button.tk-ai-opt:focus-visible {
+  outline-offset: -2px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-opt-i {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--tk-raised);
+  color: var(--tk-mut);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-opt-fixed .tk-ai-opt-i,
+.tk-w[data-tk="ai"] .tk-ai-opt[aria-checked="true"] .tk-ai-opt-i {
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-opt-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-opt-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-opt-desc {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-opt-always {
+  flex: none;
+  font-size: 12px;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-sw {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--tk-mut);
+  transition: background 0.15s ease;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-sw::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--tk-card);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-opt[aria-checked="true"] .tk-ai-sw {
+  background: var(--tk-acc);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-opt[aria-checked="true"] .tk-ai-sw::after {
+  transform: translateX(14px);
+  background: var(--tk-on-acc);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-w[data-tk="ai"] .tk-ai-sw,
+  .tk-w[data-tk="ai"] .tk-ai-sw::after {
+    transition: none;
+  }
+}
+
+.tk-w[data-tk="ai"] .tk-ai-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-input {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  max-height: 146px;
+  margin: 0;
+  padding: 7px 4px 7px 6px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  resize: none;
+  overflow-y: hidden;
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tk-line) transparent;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-ask:not(:has(> .tk-ai-tb)) .tk-ai-input {
+  padding-left: 10px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-input:focus-visible {
+  outline: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-input:disabled {
+  cursor: not-allowed;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-send {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: var(--tk-acc);
+  color: var(--tk-on-acc);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+
+.tk-w[data-tk="ai"][data-busy] .tk-ai-send {
+  background: var(--tk-ink);
+  color: var(--tk-ai-field);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-i-stop,
+.tk-w[data-tk="ai"][data-busy] .tk-ai-i-send {
+  display: none;
+}
+
+.tk-w[data-tk="ai"][data-busy] .tk-ai-i-stop {
+  display: block;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-send .tk-ai-i-send {
+  width: 16px;
+  height: 16px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-send .tk-ai-i-stop {
+  width: 13px;
+  height: 13px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-recs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-recs[hidden] {
+  display: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-recs-h {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-rec {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 8px;
+  border-radius: 14px;
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-rec-main,
+.tk-w[data-tk="ai"] a.tk-ai-rec-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--tk-ink);
+  text-decoration: none;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-poster {
+  width: 34px;
+  height: 50px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--tk-line);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-rec-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-rec-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-rec-year {
+  font-weight: 400;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-rec-why {
+  display: block;
+  font-size: 13px;
+  color: var(--tk-ink2);
+}
+
+.tk-w[data-tk="ai"] .tk-ai-tag {
+  flex: none;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-tag-on {
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="ai"] button.tk-ai-req {
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--tk-line);
+}
+
+.tk-w[data-tk="ai"] button.tk-ai-req:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--tk-acc-line);
+}
+
+.tk-w[data-tk="ai"] button.tk-ai-req:disabled {
+  cursor: default;
+}
+
+.tk-w[data-tk="ai"] .tk-ai-i-narrow,
+.tk-w[data-tk="ai"][data-wide] .tk-ai-i-wide {
+  display: none;
+}
+
+.tk-w[data-tk="ai"][data-wide] .tk-ai-i-narrow {
+  display: block;
+}
+
+html.tk-ai-wide #sidebar-col {
+  z-index: 60;
+}
+
+html.tk-ai-side #results-layout:not(.media-mode) {
+  max-width: none !important;
+  gap: 0 !important;
+  padding-right: calc(var(--tk-ai-dock) + 24px) !important;
+}
+
+html.tk-ai-side #slot-full-width-above-results {
+  max-width: none !important;
+  padding-right: calc(var(--tk-ai-dock) + 24px) !important;
+}
+
+html.tk-ai-side #results-layout:not(.media-mode) #results-main {
+  flex: 1 1 auto !important;
+  max-width: 936px;
+}
+
+html.tk-ai-side #sidebar-col {
+  flex: 0 0 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+html.tk-ai-side #sidebar-col > :not(:has(.tk-w[data-tk="ai"])),
+html.tk-ai-side #slot-above-sidebar > :not(:has(.tk-w[data-tk="ai"])) {
+  display: none !important;
+}
+
+.tk-w[data-tk="ai"][data-wide] {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  width: var(--tk-ai-dock, 100%);
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  border-radius: 0;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  box-shadow: -24px 0 60px -30px var(--tk-shadow);
+}
+
+.tk-w[data-tk="ai"][data-wide] .tk-ai-list {
+  padding-inline: max(20px, calc((100% - 860px) / 2));
+}
+
+.tk-w[data-tk="ai"][data-wide] .tk-ai-foot {
+  padding-inline: max(16px, calc((100% - 868px) / 2));
+}
+
+.tk-ai-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tk-ai-pill:hover {
+  border-color: var(--tk-acc-line);
+}
+
+.tk-ai-pill:focus-visible {
+  outline: 2px solid var(--tk-acc);
+  outline-offset: 2px;
+}
+
+.tk-ai-switch {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-raised);
+  box-sizing: border-box;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.tk-ai-switch::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tk-mut);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.tk-ai-pill[aria-pressed="true"] {
+  border-color: var(--tk-acc-line);
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-ai-pill[aria-pressed="true"] .tk-ai-switch {
+  border-color: var(--tk-acc);
+  background: var(--tk-acc);
+}
+
+.tk-ai-pill[aria-pressed="true"] .tk-ai-switch::after {
+  transform: translateX(12px);
+  background: var(--tk-on-acc);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-ai-switch,
+  .tk-ai-switch::after {
+    transition: none;
+  }
+}
+
+#results-meta > .tk-ai-pill {
+  margin-left: 4px;
+}
+
+.tk-ai-rn {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.4;
+  vertical-align: 1px;
+  white-space: nowrap;
+}

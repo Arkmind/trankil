@@ -27,6 +27,11 @@
         "placeholder": "en",
         "description": "Code de la langue cible quand le texte est déjà dans la langue du visiteur. Vide : l'anglais, ou le français pour les anglophones."
       }
+    },
+    "ai": {
+      "done": "{from} → {to} : {text}",
+      "into": "{to} : {text}",
+      "unsupported": "Pas de traduction vers « {lang} »"
     }
   }
 }

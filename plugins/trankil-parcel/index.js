@@ -1,5 +1,6 @@
-import { SLOT_POSITIONS, esc, localize, makeT, queryLocale, safeUrl, source, tKey, widget } from "./_kit/kit.js";
-import { STEPS, WARM_STATUSES, fetchShipment, summarize } from "./lib/laposte.js";
+import { SLOT_POSITIONS, esc, localize, makeT, offerAiTools, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { STEPS, WARM_STATUSES, fetchShipment, summarize, trackingUrl } from "./lib/laposte.js";
 import { parseQuery } from "./lib/parse.js";
 
 export { parseQuery, s10Valid } from "./lib/parse.js";
@@ -7,11 +8,11 @@ export { parseQuery, s10Valid } from "./lib/parse.js";
 const NS = "trankil-parcel-slot";
 const KIND = "parcel";
 const TZ = "Europe/Paris";
-const PUBLIC_TRACKING = "https://www.laposte.fr/outils/suivre-vos-envois?code=";
 const PRODUCTS = { colissimo: "Colissimo", chronopost: "Chronopost" };
 const LETTER_PRODUCTS = new Set(["courrier", "lettre", "lettre suivie", "lettre recommandee", "lettre recommandée"]);
 
 let _apiKey = "";
+let _ctx = null;
 
 const _configured = () => Boolean(_apiKey);
 
@@ -63,14 +64,6 @@ const _steps = (tr, info, now, locale) => {
   }).join("");
 };
 
-const _trackingUrl = (info, id) => {
-  const url = safeUrl(info.url);
-  try {
-    if (url && /(^|\.)laposte\.fr$/.test(new URL(url).hostname)) return url;
-  } catch {}
-  return `${PUBLIC_TRACKING}${encodeURIComponent(id)}`;
-};
-
 const _render = (tr, id, info, locale, now) => {
   const sub = [_product(tr, info.product, locale), _eta(tr, info, now, locale)].filter(Boolean).join(" · ");
   const warm = WARM_STATUSES.has(info.status) ? " tk-pc-alert" : "";
@@ -84,7 +77,7 @@ const _render = (tr, id, info, locale, now) => {
     src: source({
       names: [tKey(NS, "sourceName"), tKey(NS, "notStored")],
       action: tr("open", {}, locale),
-      href: _trackingUrl(info, id),
+      href: trackingUrl(info, id),
     }),
   });
 };
@@ -107,6 +100,16 @@ export const slot = {
 
   configure(settings = {}) {
     _apiKey = String(settings.apiKey ?? "").trim();
+  },
+
+  init(ctx) {
+    _ctx = ctx;
+    offerAiTools(slot, {
+      tools: toolsFor(slot, {
+        configured: _configured,
+        shipment: (id) => fetchShipment(_ctx, _apiKey, id, "en"),
+      }),
+    });
   },
 
   trigger(query) {

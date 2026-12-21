@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, esc, fetchJson, fold, link, localize, makeT, queryLocale, safeUrl, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, fetchJson, fold, link, localize, makeT, offerAiTools, queryLocale, safeUrl, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { ipKind, ipVersion, normalizeIp } from "./lib/ip.js";
 import { download, ping, upload } from "./lib/speed.js";
 
@@ -167,6 +168,9 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx.useCache?.("ext:trankil-my-ip:egress", EGRESS_TTL_MS) ?? null;
+    offerAiTools(slot, {
+      tools: toolsFor(slot, { context: { fetch: ctx.fetch }, egressOn: () => _egressOn, egress: _egress, speedOn: () => _speedOn, librespeed: () => _librespeed }),
+    });
   },
 
   trigger(query) {

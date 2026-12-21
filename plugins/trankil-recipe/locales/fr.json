@@ -22,6 +22,9 @@
     "servings": {
       "one": "{count} personne",
       "other": "{count} personnes"
+    },
+    "ai": {
+      "none": "Aucune recette trouvée"
     }
   }
 }

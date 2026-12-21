@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, setSystemTime, spyOn, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-parcel");
 const { parseQuery, s10Valid } = mod;
@@ -238,5 +238,75 @@ describe("trankil-parcel rendering", () => {
     const html = (await slot.execute(ID, fakeContext({ fetch: laposte(odd) }))).html;
     expect(html).not.toContain("evil.example");
     expect(html).toContain(`https://www.laposte.fr/outils/suivre-vos-envois?code=${ID}`);
+  });
+});
+
+describe("trankil-parcel: the track_parcel tool for AI mode", () => {
+  const MORNING = Date.parse("2026-12-20T09:00:00Z");
+  const toolWith = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.track_parcel;
+
+  beforeEach(() => slot.configure({ apiKey: KEY }));
+
+  test("offers track_parcel in the parcels group, only with an API key, and never shows the whole number in the step", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["track_parcel"]);
+    const tool = tools.track_parcel;
+    expect(tool.group).toBe("parcels");
+    expect(tool.description).toContain("never stored");
+    expect(tool.call({ number: "6A 123 456 789 01" })).toBe('track_parcel("6A…01")');
+    expect(tool.call({})).toBe('track_parcel("")');
+    expect(tool.available({ authenticated: false })).toBe(true);
+    slot.configure({ apiKey: "" });
+    expect(tool.available({ authenticated: true })).toBe(false);
+  });
+
+  test("gives the status, the expected day, the progress and the events, asking La Poste in English", async () => {
+    const fetch = laposte(SHIPMENT);
+    const out = await (await toolWith(fetch)).run({ number: "6a 123 456 789 01" }, aiContext({ locale: "en-GB", now: MORNING }));
+    expect(fetch.calls[0].url).toBe(`https://api.laposte.fr/suivi/v2/idships/${ID}?lang=en_GB`);
+    expect(fetch.calls[0].init.headers["X-Okapi-Key"]).toBe(KEY);
+    expect(out.text).toContain("Times are in time zone Europe/Paris.");
+    expect(out.text).toContain("Status: Out for delivery. Product: Colissimo. Expected delivery: 2026-12-20.");
+    expect(out.text).toContain("Progress: picked up 2026-12-17 09:12; at sorting hub 2026-12-19 03:10; out for delivery 2026-12-20 07:48 (current step); delivered: not yet.");
+    expect(out.text).toContain("- 2026-12-20 07:48 Your parcel is out for delivery.");
+    expect(out.text).not.toContain(ID);
+    expect(out.summary).toBe("Out for delivery, expected today");
+    expect(out.sources).toEqual([expect.objectContaining({ url: `https://www.laposte.fr/outils/suivre-vos-envois?code=${ID}`, name: "La Poste" })]);
+  });
+
+  test("sums up in French on a French conversation, delivered or on its way", async () => {
+    const original = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const fr1 = await (await toolWith(laposte(SHIPMENT))).run({ number: ID }, aiContext({ locale: "fr-FR", lang: "fr", now: MORNING }));
+      expect(fr1.summary).toBe("En cours de livraison, livraison prévue aujourd’hui");
+      expect(fr1.text).toContain("Status: Out for delivery.");
+      const done = await (await toolWith(laposte(DELIVERED))).run({ number: ID }, aiContext({ locale: "fr-FR", lang: "fr", now: Date.parse("2026-12-20T12:00:00Z") }));
+      expect(done.summary).toBe("Livré aujourd’hui à 11:30");
+      expect(done.text).toContain("Delivered: 2026-12-20 11:30.");
+    } finally {
+      slot.t = original;
+    }
+  });
+
+  test("says when the number is unknown or not a tracking number, without asking La Poste for the latter", async () => {
+    const fetch = laposte(new Response('{"returnCode":404}', { status: 404 }));
+    const tool = await toolWith(fetch);
+    const out = await tool.run({ number: ID }, aiContext());
+    expect(out.text).toContain("La Poste has no tracking for this number");
+    expect(out.summary).toBe("No tracking found");
+    const bad = await tool.run({ number: "0612345678" }, aiContext());
+    expect(bad.text).toContain("not a La Poste, Colissimo or Chronopost tracking number");
+    expect(bad.summary).toBe("Not a La Poste tracking number");
+    expect(fetch.calls).toHaveLength(1);
+  });
+
+  test("throws without the number in the error when La Poste fails", async () => {
+    const tool = await toolWith(fakeFetch([[/api\.laposte\.fr/, () => Promise.reject(new Error(`boom for ${ID}`))]]));
+    const err = await tool.run({ number: ID }, aiContext()).catch((e) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).not.toContain(ID);
+    const down = await toolWith(laposte(new Response("busy", { status: 503 })));
+    await expect(down.run({ number: ID }, aiContext())).rejects.toThrow("HTTP 503");
   });
 });

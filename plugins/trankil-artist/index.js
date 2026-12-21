@@ -1,13 +1,14 @@
-import { SLOT_POSITIONS, chip, esc, fold, link, localize, makeT, proxyImage, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, chip, esc, fold, link, localize, makeT, offerAiTools, proxyImage, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { config, setRuntime } from "./lib/config.js";
 import { findEvidence, isBareTitle, titleMatches } from "./lib/match.js";
-import { canonicalUrl, idFromName, idFromUrl, lookupArtist } from "./lib/musicbrainz.js";
+import { canonicalUrl, idFromName, idFromUrl, lifeSpan, lookupArtist } from "./lib/musicbrainz.js";
 import { fetchWiki, wikiLang } from "./lib/wikipedia.js";
 
 export { setMusicBrainzGap } from "./lib/musicbrainz.js";
 
 const NS = "trankil-artist-slot";
 const KIND = "artist";
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const MIN_SITELINKS = 3;
 const MAX_TERM = 60;
 const MAX_LISTEN = 5;
@@ -43,8 +44,6 @@ const EVIDENCE = [
 
 const TYPE_KEYS = { Person: "types.person", Group: "types.group", Orchestra: "types.orchestra", Choir: "types.choir" };
 
-let _cache = null;
-
 const _cut = (raw, folded, [from, to]) => (raw.length === folded.length ? raw.slice(from, to) : folded.slice(from, to)).trim();
 
 export const parseQuery = (query) => {
@@ -66,12 +65,13 @@ export const parseQuery = (query) => {
 
 const _resolve = async (context, term, ev) => {
   if (ev?.type === "mbid") return ev.id.toLowerCase();
+  const { cache } = config();
   const canonical = ev ? canonicalUrl(ev.url) : "";
   if (canonical) {
-    const hit = await idFromUrl(context, _cache, canonical);
+    const hit = await idFromUrl(context, cache, canonical);
     if (hit) return titleMatches(term, [hit.name]) ? hit.id : null;
   }
-  return idFromName(context, _cache, term);
+  return idFromName(context, cache, term);
 };
 
 const _initials = (name) => {
@@ -87,16 +87,6 @@ const _country = (code, locale) => {
   } catch {
     return "";
   }
-};
-
-const _span = (tr, a, locale) => {
-  if (!a.begin) return "";
-  if (a.end) return tr("span", { from: a.begin, to: a.end }, locale);
-  if (a.ended) return "";
-  if (a.type !== "Person") return tr("since", { from: a.begin }, locale);
-  if (a.gender === "Female") return tr("bornFemale", { year: a.begin }, locale);
-  if (a.gender === "Male") return tr("bornMale", { year: a.begin }, locale);
-  return tr("born", { year: a.begin }, locale);
 };
 
 const _what = (tr, a, wiki, locale) => {
@@ -118,7 +108,7 @@ const _albums = (context, albums) =>
 
 const _render = (tr, context, a, wiki, locale, latest = false) => {
   const photo = wiki?.thumb ? proxyImage(context, wiki.thumb) : "";
-  const line = [_what(tr, a, wiki, locale), _span(tr, a, locale)].filter(Boolean).join(" · ");
+  const line = [_what(tr, a, wiki, locale), lifeSpan(tr, a, locale)].filter(Boolean).join(" · ");
   const head = `<div class="tk-row tk-art-head">
   <span class="tk-av tk-art-av" aria-hidden="true">${esc(_initials(a.name))}${photo ? `<img src="${esc(photo)}" alt="" loading="lazy">` : ""}</span>
   <div class="tk-art-id"><h2 class="tk-h">${esc(a.name)}</h2>${line ? `<p class="tk-m">${line}</p>` : ""}</div>
@@ -154,7 +144,8 @@ export const slot = {
   waitForResults: true,
 
   init(ctx) {
-    _cache = ctx?.useCache?.(`ext:${ctx.pluginId || "trankil-artist"}:mb`, CACHE_TTL_MS) ?? null;
+    setRuntime(ctx);
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   trigger(query) {
@@ -170,9 +161,9 @@ export const slot = {
     try {
       const mbid = await _resolve(context, parsed.term, ev);
       if (!mbid) return { html: "" };
-      const artist = await lookupArtist(context, _cache, mbid);
+      const artist = await lookupArtist(context, config().cache, mbid);
       if (!artist || !titleMatches(parsed.term, [artist.name, ...artist.aliases])) return { html: "" };
-      const wiki = artist.wikidata ? await fetchWiki(context, _cache, artist.wikidata, locale).catch(() => null) : null;
+      const wiki = artist.wikidata ? await fetchWiki(context, config().cache, artist.wikidata, locale).catch(() => null) : null;
       if (!ev && (wiki?.sitelinks ?? 0) < MIN_SITELINKS) return { html: "" };
       return { html: localize(this, _render(makeT(this, NS), context, artist, wiki, locale, parsed.latest), locale) };
     } catch (err) {

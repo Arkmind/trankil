@@ -1,13 +1,12 @@
-import { SLOT_POSITIONS, fold, localize, makeT, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, fold, localize, makeT, offerAiTools, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { DEFAULTS, MAX_ABS, validDice } from "./lib/draw.js";
+
+export { DEFAULTS };
 
 const NS = "trankil-random-slot";
 const KIND = "random";
 const MODES = ["coin", "dice", "number"];
-const MAX_DICE = 20;
-const MAX_SIDES = 1000;
-const MAX_MOD = 999;
-const MAX_ABS = 1e9;
-export const DEFAULTS = { dice: { count: 2, sides: 6, mod: 0 }, number: { min: 1, max: 100 } };
 
 const COUNT_WORDS = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10 };
 const COUNT = `(?<count>\\d{1,2}|${Object.keys(COUNT_WORDS).join("|")})`;
@@ -61,8 +60,7 @@ const NUMBER = [
   },
 ];
 
-const _dice = (count, sides, mod) =>
-  count >= 1 && count <= MAX_DICE && sides >= 2 && sides <= MAX_SIDES && Math.abs(mod) <= MAX_MOD ? { mode: "dice", count, sides, mod } : null;
+const _dice = (count, sides, mod) => (validDice(count, sides, mod) ? { mode: "dice", count, sides, mod } : null);
 
 const _count = (raw) => (raw === undefined ? undefined : COUNT_WORDS[raw] ?? Number(raw));
 
@@ -154,6 +152,10 @@ export const slot = {
   name: "Trankil · Coin, dice & numbers",
   description: "Flip a coin, roll dice or draw a random number, in your browser.",
   position: SLOT_POSITIONS.ABOVE_RESULTS,
+
+  init() {
+    offerAiTools(slot, { tools: toolsFor(slot) });
+  },
 
   trigger(query) {
     return parseQuery(query) !== null;

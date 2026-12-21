@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, localize, queryLocale, safeUrl } from "./_kit/kit.js";
+import { SLOT_POSITIONS, localize, offerAiTools, queryLocale, safeUrl } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { NS, labelIds, renderPanel, variantOf } from "./lib/panel.js";
 import { confidentMatch, fetchSummary, lead, normalize, pageUrl, searchTitles, wikiLang } from "./lib/wiki.js";
 import { fetchClaims, fetchLabels, first, isQid, slimClaims } from "./lib/wikidata.js";
@@ -116,6 +117,12 @@ const _load = async (context, lang, key) => {
   return data;
 };
 
+const _entity = async (context, lang, subject, loose = false) => {
+  const pages = await _retryOnce("search", () => searchTitles(context, lang, subject, 5));
+  const match = confidentMatch(pages, subject) || (loose ? pages[0] : null);
+  return match?.key ? _load(context, lang, match.key) : null;
+};
+
 const _raw = (slot, locale) => (key, vars) => (typeof slot?.t === "function" ? slot.t(`${NS}.${key}`, vars, locale) : key);
 
 export const slot = {
@@ -126,6 +133,7 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-knowledge"}:entity`, ENTITY_TTL_MS) ?? null;
+    offerAiTools(slot, { tools: toolsFor(slot, { context: { fetch: ctx.fetch }, find: (context, lang, name) => _entity(context, lang, name, true) }) });
   },
 
   trigger(query) {
@@ -138,9 +146,7 @@ export const slot = {
     const locale = queryLocale(parsed.lang, context?.locale);
     const lang = wikiLang(locale);
     try {
-      const match = confidentMatch(await _retryOnce("search", () => searchTitles(context, lang, parsed.subject, 5)), parsed.subject);
-      if (!match?.key) return { html: "" };
-      const data = await _load(context, lang, match.key);
+      const data = await _entity(context, lang, parsed.subject);
       if (!data) return { html: "" };
       return { html: localize(this, renderPanel(data, { raw: _raw(this, locale), locale, context, now: Date.now() }), locale) };
     } catch (err) {

@@ -19,6 +19,12 @@
     "played": "J.",
     "points": "Pts",
     "fullTable": "Classement complet",
-    "matchPage": "Fiche du match"
+    "matchPage": "Fiche du match",
+    "ai": {
+      "score": "{home} {score} {away} · {status}",
+      "upcoming": "{match} · {when}",
+      "notFound": "Aucune équipe trouvée pour {team}",
+      "noMatch": "Aucun match récent ou à venir pour {team}"
+    }
   }
 }

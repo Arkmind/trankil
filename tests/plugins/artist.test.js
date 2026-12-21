@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-artist");
 const { parseQuery, setMusicBrainzGap } = mod;
@@ -359,5 +359,73 @@ describe("trankil-artist in French", () => {
     } finally {
       slot.t = t;
     }
+  });
+});
+
+describe("trankil-artist: the artist_info tool for AI mode", () => {
+  const tool = async (fetch = fakeFetch(routes())) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.artist_info;
+
+  test("offers artist_info in the music group, with no key to set", async () => {
+    const { tools } = await aiToolsOf(slot, fakePluginContext());
+    expect(Object.keys(tools)).toEqual(["artist_info"]);
+    expect(tools.artist_info.group).toBe("music");
+    expect(tools.artist_info.available).toBeUndefined();
+    expect(tools.artist_info.call({ name: "Daft Punk" })).toBe('musicbrainz.artist("Daft Punk")');
+  });
+
+  test("reads the artist, the studio albums and the Wikipedia bio, citing both", async () => {
+    const fetch = fakeFetch(routes());
+    const out = await (await tool(fetch)).run({ name: "daft punk" }, aiContext());
+    expect(fetch.calls.every((call) => !call.url.includes("musicbrainz.org") || call.init.headers["User-Agent"] === UA)).toBe(true);
+    const lines = out.text.split("\n");
+    expect(lines[0]).toBe(`Daft Punk, group from France, 1993 to 2021. MusicBrainz id ${MBID}.`);
+    expect(lines).toContain("MusicBrainz note: French electronic duo.");
+    expect(lines).toContain("Also known as: Da Funk, DaftPunk.");
+    expect(out.text).toContain("Wikipedia (en): French electronic music duo. Daft Punk were a French electronic music duo formed in 1993");
+    expect(lines).toContain("Studio albums, oldest first (4): 1997 Homework; 2001 Discovery; 2005 Human After All; 2013 Random Access Memories.");
+    expect(out.text).toContain("Listen on: Spotify https://open.spotify.com/artist/4tZwfgrHOc3mvqYlEYSvVi; Deezer https://www.deezer.com/artist/27");
+    expect(out.text).not.toContain("Alive 2007");
+    expect(out.summary).toBe("Daft Punk · Band · 1993 to 2021 · 4 albums");
+    expect(out.sources.map((s) => [s.name, s.url])).toEqual([
+      ["MusicBrainz", `https://musicbrainz.org/artist/${MBID}`],
+      ["Wikipedia", "https://en.wikipedia.org/wiki/Daft_Punk"],
+    ]);
+  });
+
+  test("answers in French with the French Wikipedia on a French conversation", async () => {
+    const saved = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-artist", "fr") });
+    try {
+      const fetch = fakeFetch(routes());
+      const out = await (await tool(fetch)).run({ name: "Daft Punk" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(fetch.calls.some((call) => call.url.includes("fr.wikipedia.org"))).toBe(true);
+      expect(out.text).toContain("Daft Punk, group from France, 1993 to 2021.");
+      expect(out.text).toContain("Wikipedia (fr): Groupe de musique électronique français. Daft Punk est un groupe français");
+      expect(out.summary).toBe("Daft Punk · Groupe · de 1993 à 2021 · 4 albums");
+      expect(out.sources[1].url).toBe("https://fr.wikipedia.org/wiki/Daft_Punk");
+      const none = fakeFetch(routes([[/musicbrainz\.org\/ws\/2\/artist\/\?query=/, { artists: [] }]]));
+      expect((await (await tool(none)).run({ name: "Personne" }, aiContext({ locale: "fr-FR" }))).summary).toBe("Aucun artiste « Personne » sur MusicBrainz");
+    } finally {
+      slot.t = saved;
+    }
+  });
+
+  test("still answers from MusicBrainz alone when Wikipedia fails", async () => {
+    const fetch = fakeFetch(routes([[/wikidata\.org/, new Response("{}", { status: 500 })]]));
+    const out = await (await tool(fetch)).run({ name: "Daft Punk" }, aiContext());
+    expect(out.text).not.toContain("Wikipedia");
+    expect(out.sources).toHaveLength(1);
+  });
+
+  test("says plainly when MusicBrainz has no such artist", async () => {
+    const fetch = fakeFetch(routes([[/musicbrainz\.org\/ws\/2\/artist\/\?query=/, { artists: [{ id: MBID, score: 40, name: "Someone Else" }] }]]));
+    const out = await (await tool(fetch)).run({ name: "Nobody Band" }, aiContext());
+    expect(out.text).toBe("MusicBrainz has no artist called Nobody Band.");
+    expect(out.summary).toBe("No artist called “Nobody Band” on MusicBrainz");
+  });
+
+  test("throws when MusicBrainz fails", async () => {
+    const run = await tool(fakeFetch([[/musicbrainz\.org/, new Response("{}", { status: 500 })]]));
+    await expect(run.run({ name: "Daft Punk" }, aiContext())).rejects.toThrow("HTTP 500");
   });
 });

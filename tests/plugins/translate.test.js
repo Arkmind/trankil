@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, routes, bank, mod } = await loadPlugin("trankil-translate");
 const { parseQuery } = await import("../../plugins/trankil-translate/lib/query.js");
@@ -427,5 +427,77 @@ describe("trankil-translate route", () => {
   test("routes are rate limited", () => {
     expect(routes.every((r) => r.rateLimit === true)).toBe(true);
     expect(mod.slot.settingsSchema.find((f) => f.key === "apiKey").secret).toBe(true);
+  });
+});
+
+describe("trankil-translate tools for AI mode", () => {
+  const tools = async (fetch, settings = { url: URL_SETTING, apiKey: "secret-key" }) => {
+    slot.configure(settings);
+    return (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools;
+  };
+
+  test("offers translate in the translate group, only once a LibreTranslate is set", async () => {
+    const offered = await tools(libre(FR_TO_EN));
+    expect(Object.keys(offered)).toEqual(["translate"]);
+    expect(offered.translate.group).toBe("translate");
+    expect(offered.translate.available({ authenticated: false })).toBe(true);
+    expect(offered.translate.call({ text: "tranquille", target: "en" })).toBe('translate("tranquille", to: "en")');
+    expect(offered.translate.call({ text: "tranquille", target: "en", source: "fr" })).toBe('translate("tranquille", to: "en", from: "fr")');
+    slot.configure({});
+    expect(offered.translate.available({ authenticated: true })).toBe(false);
+  });
+
+  test("translates through the configured server, detecting the source, and keeps the key on the server", async () => {
+    const fetch = libre(FR_TO_EN);
+    const { translate } = await tools(fetch);
+    const out = await translate.run({ text: "tranquille", target: "en" }, aiContext());
+    const call = fetch.calls.find((c) => c.url.endsWith("/translate"));
+    expect(call.url).toBe("http://lt.local:5000/translate");
+    expect(_body(call.init)).toEqual({ q: "tranquille", source: "auto", target: "en", format: "text", api_key: "secret-key" });
+    expect(out.text).toBe("Translated from French (fr) into English (en) by the user's LibreTranslate:\ncalm");
+    expect(out.summary).toBe("French → English: calm");
+    expect(out.sources).toBeUndefined();
+    expect(JSON.stringify(out)).not.toContain("secret-key");
+  });
+
+  test("takes language names as well as codes, sums up in French, and says plainly when a language is not offered", async () => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-translate", "fr") });
+    try {
+      const fetch = libre(FR_TO_EN);
+      const { translate } = await tools(fetch);
+      const out = await translate.run({ text: "calm", target: "French", source: "English" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(_body(fetch.calls.find((c) => c.url.endsWith("/translate")).init)).toMatchObject({ source: "en", target: "fr" });
+      expect(out.summary).toBe("Anglais → Français : tranquille");
+      const none = await translate.run({ text: "hello", target: "eo" }, aiContext({ locale: "fr-FR" }));
+      expect(none.text).toBe('The user\'s LibreTranslate does not offer the language "eo". It offers: en (English), fr (French), es (Spanish), de (German), ja (Japanese).');
+      expect(none.summary).toBe("Pas de traduction vers « eo »");
+      expect((await translate.run({ text: "hello", target: "en", source: "en" }, aiContext())).text).toBe("The text is already in English (en): nothing to translate.");
+      expect((await translate.run({ target: "en" }, aiContext())).text).toBe("Call translate with the text to translate.");
+      expect(fetch.calls.filter((c) => c.url.endsWith("/translate"))).toHaveLength(1);
+    } finally {
+      slot.t = t;
+    }
+  });
+
+  test("passes AI mode's cancellation on to the server request", async () => {
+    let seen = null;
+    const fetch = fakeFetch([
+      ["lt.local:5000/languages", LANGUAGES],
+      ["lt.local:5000/translate", (url, init) => ((seen = init.signal), FR_TO_EN(_body(init)))],
+    ]);
+    const offered = await tools(fetch);
+    const stop = new AbortController();
+    const run = offered.translate.run({ text: "tranquille", target: "en" }, aiContext({ signal: stop.signal }));
+    stop.abort();
+    await run;
+    expect(seen.aborted).toBe(true);
+  });
+
+  test("throws when the server fails or answers nothing", async () => {
+    const { translate } = await tools(libre(() => new Response("down", { status: 502 })));
+    await expect(translate.run({ text: "tranquille", target: "en" }, aiContext())).rejects.toThrow();
+    const empty = await tools(libre(() => ({ translatedText: "" })));
+    await expect(empty.translate.run({ text: "tranquille", target: "en" }, aiContext())).rejects.toThrow();
   });
 });

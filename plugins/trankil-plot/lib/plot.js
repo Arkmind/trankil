@@ -6,6 +6,7 @@ export const PAD = 10;
 export const SAMPLES = 420;
 export const MAX_ABS = 1e6;
 export const MIN_SPAN = 1e-6;
+export const DEFAULT_RANGE = [-10, 10];
 
 const Y_PAD = 0.12;
 const TRIM = 0.03;
@@ -96,6 +97,27 @@ export const sample = (fn, from, to, n = SAMPLES) => {
   return { f, xs, ys };
 };
 
+export const runs = (f, xs, ys, [yMin, yMax]) => {
+  const limit = (yMax - yMin) * JUMP;
+  const budget = { left: BISECT_BUDGET };
+  const out = [];
+  let current = [];
+  for (let i = 0; i < xs.length; i++) {
+    if (!_finite(ys[i])) {
+      if (current.length) out.push(current);
+      current = [];
+      continue;
+    }
+    if (current.length && _broken(f, xs[i - 1], ys[i - 1], xs[i], ys[i], limit, budget)) {
+      out.push(current);
+      current = [];
+    }
+    current.push(i);
+  }
+  if (current.length) out.push(current);
+  return out;
+};
+
 export const plotModel = (fn, from, to, comma = false) => {
   const { f, xs, ys } = sample(fn, from, to);
   const range = yRange(ys);
@@ -106,23 +128,7 @@ export const plotModel = (fn, from, to, comma = false) => {
   const px = (x) => PAD + ((x - from) / (to - from)) * w;
   const py = (y) => PAD + ((yMax - y) / (yMax - yMin)) * h;
   const clampY = (y) => Math.min(HEIGHT * 3, Math.max(-HEIGHT * 2, py(y)));
-  const limit = (yMax - yMin) * JUMP;
-  const budget = { left: BISECT_BUDGET };
-  const segments = [];
-  let current = [];
-  for (let i = 0; i < xs.length; i++) {
-    if (!_finite(ys[i])) {
-      if (current.length) segments.push(current);
-      current = [];
-      continue;
-    }
-    if (current.length && _broken(f, xs[i - 1], ys[i - 1], xs[i], ys[i], limit, budget)) {
-      segments.push(current);
-      current = [];
-    }
-    current.push([px(xs[i]), clampY(ys[i])]);
-  }
-  if (current.length) segments.push(current);
+  const segments = runs(f, xs, ys, range).map((run) => run.map((i) => [px(xs[i]), clampY(ys[i])]));
   const step = niceStep(to - from);
   const ticks = [];
   for (let t = Math.ceil(from / step) * step; t <= to; t += step) {

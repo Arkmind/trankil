@@ -19,6 +19,13 @@
         "placeholder": "New York, London, Tokyo",
         "description": "Comma-separated cities or IANA zones shown under the clock. The first two that differ from the searched place and from the visitor's own zone are shown."
       }
+    },
+    "ai": {
+      "time": "{place}: {time}, {date}",
+      "ahead": "{d} ahead of {other}",
+      "behind": "{d} behind {other}",
+      "same": "same time as {other}",
+      "notFound": "No time zone for “{place}”"
     }
   }
 }

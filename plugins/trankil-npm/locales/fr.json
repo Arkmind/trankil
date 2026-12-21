@@ -16,6 +16,10 @@
     "noProvenance": "sans attestation de provenance",
     "source": "Registre npm",
     "changelog": "Journal des versions",
+    "ai": {
+      "downloads": "{count} téléchargements par semaine",
+      "none": "Aucun paquet npm {name}"
+    },
     "settings": {
       "manager": {
         "label": "Gestionnaire de paquets par défaut",

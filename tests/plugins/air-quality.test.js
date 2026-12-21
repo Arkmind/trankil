@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-air-quality");
 const BANKS = { en: bank, fr: await readLocale("trankil-air-quality", "fr") };
@@ -232,5 +232,62 @@ describe("trankil-air-quality rendering", () => {
     ]);
     slot.init(fakePluginContext());
     expect((await render("aqi lyon", { fetch: empty })).html).toBe("");
+  });
+});
+
+describe("trankil-air-quality: the air_quality tool for AI mode", () => {
+  const toolWith = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.air_quality;
+
+  test("offers air_quality in the weather group, with both indexes, particles and pollen", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["air_quality"]);
+    expect(tools.air_quality.group).toBe("weather");
+    expect(tools.air_quality.call({ place: "Lyon" })).toBe('air_quality("Lyon")');
+    expect(tools.air_quality.call({})).toBe("air_quality()");
+    const out = await (await toolWith(routes(SPRING_AIR))).run({ place: "Lyon" }, aiContext());
+    expect(out.text).toContain("Air quality for Lyon, Auvergne-Rhône-Alpes, France");
+    expect(out.text).toContain("2026-12-20 11:00 local time (time zone Europe/Paris)");
+    expect(out.text).toContain("European AQI (EEA): 67, poor (bands: good 0-20, fair 20-40,");
+    expect(out.text).toContain("extremely poor 100+).");
+    expect(out.text).toContain("US AQI (EPA): 88, moderate");
+    expect(out.text).toContain("PM2.5 21 µg/m³, PM10 30 µg/m³, ozone 96 µg/m³.");
+    expect(out.text).toContain("grass 64 (high), birch 4 (low), alder 0 (none)");
+    expect(out.text).toContain("Advice: Consider cutting down on hard exercise outside.");
+    expect(out.summary).toBe("Lyon: European AQI 67, poor");
+    expect(out.sources[0]).toEqual(expect.objectContaining({ name: "Open-Meteo", url: "https://open-meteo.com/en/docs/air-quality-api" }));
+  });
+
+  test("follows the instance's index, says when there is no pollen data, and answers in French", async () => {
+    slot.configure({ scale: "us" });
+    slot.t = makeLocaleTranslate(BANKS);
+    try {
+      const tool = await toolWith(routes(NY_AIR));
+      const ny = await tool.run({ place: "New York" }, aiContext());
+      expect(ny.text.indexOf("US AQI")).toBeLessThan(ny.text.indexOf("European AQI"));
+      expect(ny.text).toContain("Pollen: no data for this place");
+      expect(ny.summary).toBe("New York: US AQI 57, moderate");
+      slot.configure({ scale: "european" });
+      const fr = await (await toolWith(routes())).run({ place: "Lyon" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(fr.summary).toBe("Lyon : indice européen 32, correct");
+    } finally {
+      slot.t = makeTranslate(bank);
+    }
+  });
+
+  test("uses the default place, and says when there is none or nothing matches", async () => {
+    slot.configure({ location: "Lyon" });
+    expect((await (await toolWith(routes())).run({}, aiContext())).summary).toBe("Lyon: European AQI 32, fair");
+    slot.configure({ location: "off" });
+    const none = await (await toolWith(routes())).run({}, aiContext());
+    expect(none.text).toContain("no default place");
+    expect(none.summary).toBe("No place given");
+    const out = await (await toolWith(fakeFetch([[/geocoding/, { generationtime_ms: 0.1 }]]))).run({ place: "Atlantis" }, aiContext());
+    expect(out.text).toContain('No place called "Atlantis" was found');
+    expect(out.summary).toBe("No place found for Atlantis");
+  });
+
+  test("throws when Open-Meteo fails", async () => {
+    const tool = await toolWith(fakeFetch([[/geocoding/, LYON], [/air-quality/, new Response("nope", { status: 500 })]]));
+    await expect(tool.run({ place: "Lyon" }, aiContext())).rejects.toThrow();
   });
 });

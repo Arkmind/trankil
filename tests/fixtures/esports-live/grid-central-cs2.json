@@ -1,0 +1,56 @@
+{
+ "data": {
+  "allSeries": {
+   "pageInfo": {
+    "hasNextPage": false,
+    "endCursor": "Mg=="
+   },
+   "edges": [
+    {
+     "node": {
+      "id": "2900002",
+      "startTimeScheduled": "2026-12-20T15:00:00Z",
+      "teams": [
+       {
+        "baseInfo": {
+         "id": "81003",
+         "name": "Lumen",
+         "nameShortened": "LUM"
+        }
+       },
+       {
+        "baseInfo": {
+         "id": "81004",
+         "name": "Kestrel Esports",
+         "nameShortened": "KES"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "node": {
+      "id": "2900001",
+      "startTimeScheduled": "2026-12-20T17:00:00Z",
+      "teams": [
+       {
+        "baseInfo": {
+         "id": "81001",
+         "name": "Team Nova",
+         "nameShortened": "NOV"
+        }
+       },
+       {
+        "baseInfo": {
+         "id": "81002",
+         "name": "Borealis",
+         "nameShortened": "BOR"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

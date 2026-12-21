@@ -1,28 +1,14 @@
-import { SLOT_POSITIONS, chip, esc, json, link, localize, makeT, proxyImage, queryLocale, safeLocale, safeUrl, tKey, widget } from "./_kit/kit.js";
-import { findEvidence, isBareTitle, norm, titleMatches } from "./lib/match.js";
-import { DE, GENERIC_INTENTS, exactTitle, rivalPopularity, stripWords } from "./lib/query.js";
-import {
-  TITLE_EVIDENCE,
-  cached,
-  formatDay,
-  initials,
-  posterStyle,
-  resolveTitleEvidence,
-  tmdb,
-  tmdbImage,
-  tmdbLocale,
-  tmdbSite,
-  yearOf,
-} from "./lib/tmdb.js";
+import { SLOT_POSITIONS, chip, esc, json, link, localize, makeT, offerAiTools, proxyImage, queryLocale, safeLocale, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { applySettings, config, setRuntime } from "./lib/config.js";
+import { findEvidence, isBareTitle, titleMatches } from "./lib/match.js";
+import { DE, GENERIC_INTENTS, rivalPopularity, stripWords } from "./lib/query.js";
+import { countryName, episodeCode, findSeries, pluralLabel, seasonDetails, seriesDetails, today } from "./lib/series.js";
+import { TITLE_EVIDENCE, cached, formatDay, initials, posterStyle, resolveTitleEvidence, tmdbLocale, tmdbSite } from "./lib/tmdb.js";
 
 const NS = "trankil-show-slot";
 const KIND = "show";
-const FOLDER = "trankil-show";
-const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
-const POSTER_SIZE = "w185";
-const PROFILE_SIZE = "w185";
 const MAX_GENRES = 2;
-const MAX_CAST = 8;
 const MAX_PROVIDERS = 4;
 const MIN_VOTES_KEYWORD = 20;
 const MIN_VOTES_EVIDENCE = 10;
@@ -32,8 +18,6 @@ const FIRST_TV_YEAR = 1928;
 const ID_PATTERN = /^\d{1,9}$/;
 const SEASON_PATTERN = /^\d{1,3}$/;
 const LANG_PARAM = /^[a-z]{2}(?:-[A-Z]{2})?$/;
-const REGION_SETTING = /^[A-Za-z]{2}$/;
-const ONGOING = new Set(["Returning Series", "In Production", "Planned", "Pilot"]);
 const LOWERCASE_GENRES = new Set(["en", "fr", "es", "it", "pt"]);
 
 const SERIES = "(?:la\\s+serie\\s+)?";
@@ -90,12 +74,6 @@ const RULES = [
   { re: /\s+\(?((?:19|20)\d{2})\)?$/, suffix: true, keyword: false, read: _year },
 ];
 
-let _apiKey = "";
-let _region = "";
-let _showCache = null;
-let _seasonCache = null;
-let _routeFetch = null;
-
 export const parseQuery = (query) => {
   const raw = String(query || "").trim().replace(/\s+/g, " ");
   const found = stripWords(raw, RULES);
@@ -108,111 +86,20 @@ export const parseQuery = (query) => {
   return { term, raw, keyword: found.keyword, season, episode, year, intent: found.intent, generic, lang: found.lang };
 };
 
-const _today = () => new Date().toISOString().slice(0, 10);
-
-const _search = async (context, parsed, loc, minVotes) => {
-  const data = await tmdb(context, _apiKey, "search/tv", {
-    query: parsed.term,
-    language: loc.language,
-    include_adult: "false",
-    first_air_date_year: parsed.year ?? "",
-  });
-  const today = _today();
-  const titles = (r) => [r.name, r.original_name];
-  const fits = parsed.generic || parsed.intent === "count" ? (r) => exactTitle(parsed.term, titles(r)) : (r) => titleMatches(parsed.term, titles(r));
-  const exact = (r) => titles(r).some((t) => norm(t) === norm(parsed.term));
-  const hits = (data?.results || [])
-    .filter((r) => r?.id && fits(r))
-    .filter((r) => (r.vote_count || 0) >= minVotes || (r.first_air_date || "") > today)
-    .sort((a, b) => exact(b) - exact(a) || (b.popularity || 0) - (a.popularity || 0));
-  return hits[0] ?? null;
-};
-
 const _resolve = async (context, parsed, loc) => {
+  const { apiKey, showCache } = config();
   const evidence = findEvidence(context?.results, TITLE_EVIDENCE);
   const target = evidence
-    ? await cached(_showCache, `find:${evidence.type}:${evidence.id}`, () => resolveTitleEvidence(context, _apiKey, evidence, loc.language))
+    ? await cached(showCache, `find:${evidence.type}:${evidence.id}`, () => resolveTitleEvidence(context, apiKey, evidence, loc.language))
     : null;
   if (target?.kind === "tv" && target.id) return target.id;
-  if (target?.kind === "tv") return (await _search(context, parsed, loc, MIN_VOTES_EVIDENCE))?.id ?? null;
+  if (target?.kind === "tv") return (await findSeries(context, parsed, loc, MIN_VOTES_EVIDENCE))?.id ?? null;
   if (!parsed.keyword || (target?.kind === "movie" && parsed.generic)) return null;
-  const hit = await _search(context, parsed, loc, MIN_VOTES_KEYWORD);
+  const hit = await findSeries(context, parsed, loc, MIN_VOTES_KEYWORD);
   if (!hit || !parsed.generic || target) return hit?.id ?? null;
-  const rival = await rivalPopularity(context, _apiKey, _showCache, "movie", parsed.term, loc.language, MIN_VOTES_MOVIE_RIVAL);
+  const rival = await rivalPopularity(context, apiKey, showCache, "movie", parsed.term, loc.language, MIN_VOTES_MOVIE_RIVAL);
   return rival >= (Number(hit.popularity) || 0) ? null : hit.id;
 };
-
-const _episodeRef = (ep) =>
-  ep?.season_number > 0 && ep?.episode_number > 0
-    ? { s: ep.season_number, e: ep.episode_number, airDate: ep.air_date || "" }
-    : null;
-
-const _providers = (entry) => {
-  if (!entry) return null;
-  const seen = new Set();
-  const take = (list, mode) =>
-    (Array.isArray(list) ? list : [])
-      .filter((p) => p?.provider_name && !seen.has(p.provider_id) && seen.add(p.provider_id))
-      .map((p) => ({ name: String(p.provider_name), mode }));
-  const items = [
-    ...take(entry.flatrate, "stream"),
-    ...take(entry.free, "free"),
-    ...take(entry.ads, "ads"),
-    ...take(entry.rent, "rent"),
-    ...take(entry.buy, "buy"),
-  ].slice(0, MAX_PROVIDERS);
-  const href = safeUrl(entry.link);
-  return items.length && href ? { href, items } : null;
-};
-
-const _showModel = (raw, loc) => ({
-  id: raw.id,
-  name: raw.name || raw.original_name || "",
-  originalName: raw.original_name || "",
-  overview: String(raw.overview || "").trim(),
-  firstYear: yearOf(raw.first_air_date),
-  lastYear: yearOf(raw.last_air_date),
-  ongoing: ONGOING.has(raw.status),
-  canceled: raw.status === "Canceled",
-  network: raw.networks?.[0]?.name || "",
-  genres: (raw.genres || []).map((g) => g?.name).filter(Boolean).slice(0, MAX_GENRES),
-  poster: tmdbImage(raw.poster_path, POSTER_SIZE),
-  seasons: (raw.seasons || [])
-    .filter((s) => s?.season_number > 0 && (s.episode_count > 0 || s.air_date))
-    .map((s) => s.season_number)
-    .sort((a, b) => a - b),
-  seasonCount: Number(raw.number_of_seasons) || 0,
-  episodeCount: Number(raw.number_of_episodes) || 0,
-  next: _episodeRef(raw.next_episode_to_air),
-  last: _episodeRef(raw.last_episode_to_air),
-  cast: (raw.credits?.cast || [])
-    .filter((c) => c?.name)
-    .slice(0, MAX_CAST)
-    .map((c) => ({ name: c.name, character: c.character || "", photo: tmdbImage(c.profile_path, PROFILE_SIZE) })),
-  providers: raw["watch/providers"] ? _providers(raw["watch/providers"].results?.[loc.region]) : null,
-});
-
-const EXTRAS = { cast: "credits", watch: "watch/providers" };
-
-const _show = (context, id, loc, intent) => {
-  const extra = EXTRAS[intent] || "";
-  return cached(_showCache, `show2:${id}:${loc.language}:${extra && loc.region}:${extra}`, async () => {
-    const raw = await tmdb(context, _apiKey, `tv/${id}`, { language: loc.language, append_to_response: extra });
-    return raw?.id ? _showModel(raw, loc) : null;
-  });
-};
-
-const _season = (context, id, n, loc) =>
-  cached(_seasonCache, `season2:${id}:${n}:${loc.language}`, async () => {
-    const raw = await tmdb(context, _apiKey, `tv/${id}/season/${n}`, { language: loc.language });
-    const episodes = (raw?.episodes || [])
-      .filter((ep) => ep?.episode_number > 0)
-      .map((ep) => ({ e: ep.episode_number, name: ep.name || "", airDate: ep.air_date || "", overview: String(ep.overview || "").trim() }))
-      .sort((a, b) => a.e - b.e);
-    return episodes.length
-      ? { n, year: yearOf(raw.air_date || episodes[0].airDate), overview: String(raw.overview || "").trim(), episodes }
-      : null;
-  });
 
 const _accept = (parsed, show) => {
   const titles = [show.name, show.originalName];
@@ -230,12 +117,7 @@ const _defaultSeason = (parsed, show) => {
   return show.seasons[show.seasons.length - 1] ?? null;
 };
 
-const _plural = (tr, key, count, locale) =>
-  tr(`${key}.${new Intl.PluralRules(locale).select(count) === "one" ? "one" : "other"}`, { count }, locale);
-
 const _tba = (locale) => (typeof slot.t === "function" ? slot.t(`${NS}.tba`, {}, locale) : "");
-
-const _code = (ref) => `S${ref.s} · E${ref.e}`;
 
 const _columns = (count) => {
   if (count <= MAX_COLUMNS) return Math.max(count, 1);
@@ -243,19 +125,19 @@ const _columns = (count) => {
 };
 
 const _seasonBlock = (tr, id, season, locale, pick = null) => {
-  const today = _today();
-  const aired = season.episodes.filter((ep) => ep.airDate && ep.airDate <= today).length;
-  const nextIndex = season.episodes.findIndex((ep) => !(ep.airDate && ep.airDate <= today));
+  const now = today();
+  const aired = season.episodes.filter((ep) => ep.airDate && ep.airDate <= now).length;
+  const nextIndex = season.episodes.findIndex((ep) => !(ep.airDate && ep.airDate <= now));
   const total = season.episodes.length;
   const count =
     aired === total
-      ? _plural(tr, "allAired", total, locale)
+      ? pluralLabel(tr, "allAired", total, locale)
       : aired === 0
-        ? _plural(tr, "noneAired", total, locale)
+        ? pluralLabel(tr, "noneAired", total, locale)
         : tr("airedOf", { aired, total }, locale);
   const cells = season.episodes
     .map((ep, i) => {
-      const state = ep.airDate && ep.airDate <= today ? "tk-sh-aired" : i === nextIndex && ep.airDate ? "tk-sh-next" : "tk-sh-later";
+      const state = ep.airDate && ep.airDate <= now ? "tk-sh-aired" : i === nextIndex && ep.airDate ? "tk-sh-next" : "tk-sh-later";
       const when = (ep.airDate && formatDay(ep.airDate, locale)) || _tba(locale);
       const label = ep.name
         ? tr("episodeLabel", { e: ep.e, name: ep.name, date: when }, locale)
@@ -277,18 +159,18 @@ const _years = (tr, show, locale) => {
 };
 
 const _genres = (genres, loc) =>
-  genres.map((g, i) => (i && LOWERCASE_GENRES.has(loc.lang) ? g.toLocaleLowerCase(loc.tag) : g)).join(", ");
+  genres.slice(0, MAX_GENRES).map((g, i) => (i && LOWERCASE_GENRES.has(loc.lang) ? g.toLocaleLowerCase(loc.tag) : g)).join(", ");
 
 const _status = (tr, show, locale) => {
   if (show.next) {
     const date = formatDay(show.next.airDate, locale);
-    return { ref: show.next, title: tr("next", { code: _code(show.next) }, locale), sub: date ? tr("airs", { date }, locale) : tr("tba", {}, locale) };
+    return { ref: show.next, title: tr("next", { code: episodeCode(show.next) }, locale), sub: date ? tr("airs", { date }, locale) : tr("tba", {}, locale) };
   }
-  const totals = [_plural(tr, "seasons", show.seasonCount, locale), _plural(tr, "episodes", show.episodeCount, locale)].join(" · ");
+  const totals = [pluralLabel(tr, "seasons", show.seasonCount, locale), pluralLabel(tr, "episodes", show.episodeCount, locale)].join(" · ");
   if (!show.ongoing) return { ref: show.last, title: tr(show.canceled ? "canceled" : "ended", {}, locale), sub: totals };
   if (show.last) {
     const date = formatDay(show.last.airDate, locale);
-    return { ref: show.last, title: tr("latest", { code: _code(show.last) }, locale), sub: date ? tr("airedOn", { date }, locale) : totals };
+    return { ref: show.last, title: tr("latest", { code: episodeCode(show.last) }, locale), sub: date ? tr("airedOn", { date }, locale) : totals };
   }
   return null;
 };
@@ -308,13 +190,13 @@ const _panel = (tr, show, locale) => {
 };
 
 const _episodePanel = (tr, show, season, ep, locale) => {
-  const code = _code({ s: season.n, e: ep.e });
+  const code = episodeCode({ s: season.n, e: ep.e });
   const date = formatDay(ep.airDate, locale);
   return _panelBox(
     tr,
     {
       title: ep.name ? tr("episodeTitle", { code, name: ep.name }, locale) : esc(code),
-      sub: date ? tr(ep.airDate <= _today() ? "airedOn" : "airs", { date }, locale) : tr("tba", {}, locale),
+      sub: date ? tr(ep.airDate <= today() ? "airedOn" : "airs", { date }, locale) : tr("tba", {}, locale),
       href: tmdbSite(`tv/${show.id}/season/${season.n}/episode/${ep.e}`),
     },
     locale,
@@ -328,14 +210,6 @@ const _person = (context, person) => {
   return `<a class="tk-row tk-sh-person" href="?q=${encodeURIComponent(person.name)}"><span class="tk-av" aria-hidden="true">${esc(initials(person.name))}${img}</span><span class="tk-sh-who"><b>${esc(person.name)}</b>${role}</span></a>`;
 };
 
-const _country = (region, locale) => {
-  try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(region) || region;
-  } catch {
-    return region;
-  }
-};
-
 const _providerLabel = (tr, item, locale) =>
   item.mode === "stream" ? esc(item.name) : tr(`providers.${item.mode}`, { name: item.name }, locale);
 
@@ -347,8 +221,8 @@ const _extras = (tr, context, show, loc, intent) => {
   }
   if (intent !== "watch") return "";
   const list = show.providers
-    ? `<div class="tk-wrap">${show.providers.items.map((item) => chip(_providerLabel(tr, item, locale), { href: show.providers.href })).join("")}</div>`
-    : `<p class="tk-m">${tr("noProviders", { country: _country(loc.region, locale) }, locale)}</p>`;
+    ? `<div class="tk-wrap">${show.providers.items.slice(0, MAX_PROVIDERS).map((item) => chip(_providerLabel(tr, item, locale), { href: show.providers.href })).join("")}</div>`
+    : `<p class="tk-m">${tr("noProviders", { country: countryName(loc.region, locale) }, locale)}</p>`;
   return `<p class="tk-lab">${tKey(NS, "whereToWatch")}</p>
 ${list}`;
 };
@@ -361,7 +235,7 @@ const _summary = (show, season, ep, parsed) => {
 
 const _render = (tr, context, show, season, loc, parsed) => {
   const locale = loc.tag;
-  const totals = parsed.intent === "count" ? [_plural(tr, "seasons", show.seasonCount, locale), _plural(tr, "episodes", show.episodeCount, locale)] : [];
+  const totals = parsed.intent === "count" ? [pluralLabel(tr, "seasons", show.seasonCount, locale), pluralLabel(tr, "episodes", show.episodeCount, locale)] : [];
   const meta = [tr("kind", {}, locale), _years(tr, show, locale), esc(show.network), esc(_genres(show.genres, loc)), ...totals].filter(Boolean);
   const poster = proxyImage(context, show.poster);
   const posterImg = poster ? `<img src="${esc(poster)}" alt="" loading="lazy">` : "";
@@ -420,15 +294,12 @@ export const slot = {
   ],
 
   configure(settings) {
-    _apiKey = String(settings?.apiKey ?? "").trim();
-    const region = String(settings?.region ?? "").trim();
-    _region = REGION_SETTING.test(region) ? region.toUpperCase() : "";
+    applySettings(settings);
   },
 
   init(ctx) {
-    _routeFetch = ctx?.fetch ?? null;
-    _showCache = ctx?.useCache?.(`ext:${ctx.pluginId || FOLDER}:shows`, CACHE_TTL_MS) ?? null;
-    _seasonCache = ctx?.useCache?.(`ext:${ctx.pluginId || FOLDER}:seasons`, CACHE_TTL_MS) ?? null;
+    setRuntime(ctx);
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   trigger(query) {
@@ -437,15 +308,15 @@ export const slot = {
 
   async execute(query, context) {
     const parsed = parseQuery(query);
-    if (!parsed || !_apiKey) return { html: "" };
+    if (!parsed || !config().apiKey) return { html: "" };
     try {
-      const loc = tmdbLocale(queryLocale(parsed.lang, context?.locale), _region);
+      const loc = tmdbLocale(queryLocale(parsed.lang, context?.locale), config().region);
       const id = await _resolve(context, parsed, loc);
       if (!id) return { html: "" };
-      const show = await _show(context, id, loc, parsed.intent);
+      const show = await seriesDetails(context, id, loc, parsed.intent);
       if (!show || !_accept(parsed, show)) return { html: "" };
       const n = _defaultSeason(parsed, show);
-      const season = n === null ? null : await _season(context, id, n, loc).catch(() => null);
+      const season = n === null ? null : await seasonDetails(context, id, n, loc).catch(() => null);
       return { html: localize(this, _render(makeT(this, NS), context, show, season, loc, parsed), loc.tag) };
     } catch (err) {
       console.debug(`[${NS}] ${err?.message || err}`);
@@ -466,10 +337,11 @@ export const routes = [
       const n = String(params.get("n") || "");
       const lang = String(params.get("lang") || "");
       if (!ID_PATTERN.test(id) || !SEASON_PATTERN.test(n) || Number(n) < 1) return json({ ok: false, error: "bad-request" }, 400);
-      if (!_apiKey || !_routeFetch) return json({ ok: false, error: "not-configured" }, 503);
-      const loc = tmdbLocale(LANG_PARAM.test(lang) ? safeLocale(lang) : _requestLocale(req), _region);
+      const { apiKey, fetch, region } = config();
+      if (!apiKey || !fetch) return json({ ok: false, error: "not-configured" }, 503);
+      const loc = tmdbLocale(LANG_PARAM.test(lang) ? safeLocale(lang) : _requestLocale(req), region);
       try {
-        const season = await _season({ fetch: _routeFetch }, Number(id), Number(n), loc);
+        const season = await seasonDetails({ fetch }, Number(id), Number(n), loc);
         if (!season) return json({ ok: false, error: "not-found" }, 404);
         return json({ ok: true, html: _seasonBlock(makeT(slot, NS), Number(id), season, loc.tag) });
       } catch (err) {

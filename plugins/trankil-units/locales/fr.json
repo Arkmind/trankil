@@ -279,6 +279,9 @@
         "one": "gallon impérial",
         "sym": "gal imp"
       }
+    },
+    "ai": {
+      "failed": "Cette conversion n’a pas pu être faite"
     }
   }
 }

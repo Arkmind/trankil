@@ -13,6 +13,9 @@ Anything left out is listed below.
 - `ResultsDark.dc.html` — Results · dark
 - `Images.dc.html` — Images tab
 - `Maps.dc.html` — Maps tab
+- `ResultsAI.dc.html` — AI mode · light
+- `ResultsAIDark.dc.html` — AI mode · dark, mid-answer
+- `ResultsAITools.dc.html` — AI mode · tools menu open
 
 ### Logo
 
@@ -25,6 +28,7 @@ Anything left out is listed below.
 - `WidgetsLive.dc.html` — Widgets · live info
 - `WidgetsKnowledge.dc.html` — Widgets · knowledge & dev
 - `WidgetsSeedy.dc.html` — Widgets · Seedy
+- `WidgetsEsports.dc.html` — Widgets · esports
 
 ### Other files
 

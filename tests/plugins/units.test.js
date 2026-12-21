@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PLUGINS_DIR } from "../../scripts/sync-kit.mjs";
-import { fakeContext, fakeFetch, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-units");
 const { parseQuery, parseAmount } = mod;
@@ -266,5 +266,50 @@ describe("trankil-units rendering", () => {
     const script = await readFile(join(PLUGINS_DIR, "trankil-units", "script.js"), "utf-8");
     expect(script).not.toMatch(/^\s*(import|export)\s/m);
     expect(script).not.toMatch(/fetch\(|https?:\/\//);
+  });
+});
+
+describe("trankil-units: the convert_units tool for AI mode", () => {
+  test("offers convert_units in the convert group, always available, and converts with the widget's units", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["convert_units"]);
+    const tool = tools.convert_units;
+    expect(tool.group).toBe("convert");
+    expect(tool.available).toBeUndefined();
+    expect(tool.call({ value: 5, from: "mi", to: "km" })).toBe('units(5, "mi", "km")');
+    expect(await tool.run({ value: 5, from: "miles", to: "km" }, aiContext())).toEqual({
+      text: "5 mi = 8.04672 km (1 mi = 1.609344 km exactly).",
+      summary: "5 mi = 8.0467 km",
+    });
+    expect((await tool.run({ value: 100, from: "°C", to: "fahrenheit" }, aiContext())).text).toBe("100 °C = 212 °F (°F = °C × 9/5 + 32).");
+    expect((await tool.run({ value: 1, from: "teaspoon", to: "ml" }, aiContext())).text).toBe("1 tsp = 4.92892159375 ml (1 tsp ≈ 4.92892159375 ml).");
+    expect((await tool.run({ value: 3, from: "galimp", to: "l" }, aiContext())).text).toContain("= 13.63827 l");
+  });
+
+  test("answers in the conversation's language, with French symbols and a decimal comma", async () => {
+    const english = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-units", "fr") });
+    try {
+      const { tools } = await aiToolsOf(slot);
+      const out = await tools.convert_units.run({ value: 1.5, from: "GB", to: "MB" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(out.text).toBe("1.5 GB = 1500 MB (1 GB = 1000 MB exactly).");
+      expect(out.summary).toBe("1,5 Go = 1\u202f500 Mo");
+      const bad = await tools.convert_units.run({ value: 2, from: "kg", to: "km" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(bad.summary).toBe("Cette conversion n’a pas pu être faite");
+    } finally {
+      slot.t = english;
+    }
+  });
+
+  test("says plainly what it cannot convert", async () => {
+    const { tools } = await aiToolsOf(slot);
+    const run = (args) => tools.convert_units.run(args, aiContext());
+    expect((await run({ value: 2, from: "kg", to: "km" })).text).toBe("kg (weight) cannot be converted to km (length).");
+    const unknown = await run({ value: 2, from: "furlong", to: "km" });
+    expect(unknown.text).toContain('"furlong" is not a unit the converter knows');
+    expect(unknown.text).toContain("length: mm, cm");
+    expect(unknown.summary).toBe("This conversion could not be done");
+    expect((await run({ value: "lots", from: "kg", to: "lb" })).text).toContain("is not a value");
+    expect((await run({ value: 1e16, from: "kg", to: "lb" })).text).toContain("is not a value");
   });
 });

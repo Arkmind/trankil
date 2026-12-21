@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, esc, link, localize, makeT, queryLocale, safeUrl, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, link, localize, makeT, offerAiTools, queryLocale, safeUrl, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { DEFAULT_BASE_URL, fetchBoard, findStation } from "./lib/navitia.js";
 import { MODES, parseQuery } from "./lib/parse.js";
 
@@ -7,6 +8,7 @@ export { parseQuery, matchesStation } from "./lib/parse.js";
 const NS = "trankil-trains-slot";
 const KIND = "trains";
 const ROWS = 5;
+const AI_ROWS = 10;
 const BOARD_TTL_MS = 60 * 1000;
 const STATION_TTL_MS = 24 * 60 * 60 * 1000;
 const SNCF_API_PAGE = "https://numerique.sncf.com/startup/api/";
@@ -16,6 +18,7 @@ let _apiKey = "";
 let _baseUrl = DEFAULT_BASE_URL;
 let _boards = null;
 let _stations = null;
+let _ctx = null;
 
 const _clean = (value) => String(value ?? "").trim();
 
@@ -28,6 +31,14 @@ const _cached = async (cache, key, load) => {
   if (value) await cache?.set(key, value);
   return value;
 };
+
+const _opts = () => ({ baseUrl: _baseUrl, apiKey: _apiKey });
+
+const _station = (context, name) =>
+  _cached(_stations, `${_baseUrl}|${name.toLowerCase()}`, () => findStation(context, _opts(), name));
+
+const _board = (context, station, mode, limit) =>
+  _cached(_boards, `${_baseUrl}|${station.id}|${mode}|${limit}`, () => fetchBoard(context, _opts(), station.id, mode, station.name, limit));
 
 const _fmtTime = (ms, locale) =>
   new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(ms);
@@ -110,6 +121,15 @@ export const slot = {
     const id = ctx.pluginId || "trankil-trains";
     _boards = ctx.useCache?.(`ext:${id}:boards`, BOARD_TTL_MS) ?? null;
     _stations = ctx.useCache?.(`ext:${id}:stations`, STATION_TTL_MS) ?? null;
+    _ctx = ctx;
+    offerAiTools(slot, {
+      tools: toolsFor(slot, {
+        configured: _configured,
+        station: (name) => _station(_ctx, name),
+        board: (station, mode) => _board(_ctx, station, mode, AI_ROWS),
+        sncf: () => _baseUrl === DEFAULT_BASE_URL,
+      }),
+    });
   },
 
   trigger(query) {
@@ -120,15 +140,10 @@ export const slot = {
     const parsed = _configured() ? parseQuery(query) : null;
     if (!parsed) return { html: "" };
     const locale = queryLocale(parsed.lang, context?.locale);
-    const opts = { baseUrl: _baseUrl, apiKey: _apiKey };
     try {
-      const station = await _cached(_stations, `${_baseUrl}|${parsed.station.toLowerCase()}`, () =>
-        findStation(context, opts, parsed.station),
-      );
+      const station = await _station(context, parsed.station);
       if (!station) return { html: "" };
-      const board = await _cached(_boards, `${_baseUrl}|${station.id}|${parsed.mode}`, () =>
-        fetchBoard(context, opts, station.id, parsed.mode, station.name, ROWS),
-      );
+      const board = await _board(context, station, parsed.mode, ROWS);
       return { html: localize(this, _render(makeT(this, NS), { mode: parsed.mode, station: station.name }, board, locale), locale) };
     } catch (err) {
       console.debug(`[${NS}] ${err?.message || err}`);

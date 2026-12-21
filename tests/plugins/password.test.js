@@ -1,8 +1,8 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PLUGINS_DIR } from "../../scripts/sync-kit.mjs";
-import { callRoute, fakeContext, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, callRoute, fakeContext, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, routes, bank, mod } = await loadPlugin("trankil-password");
 const { parseQuery, entropyBits, strengthOf, POOL } = mod;
@@ -178,5 +178,77 @@ describe("trankil-password wordlist route", () => {
   test("answers 404 without its file", async () => {
     slot.init({ ...fakePluginContext(), readFile: async () => "" });
     expect((await callRoute(routes, "get", "/words")).status).toBe(404);
+  });
+});
+
+describe("trankil-password: the generate_password tool for AI mode", () => {
+  const _tool = async (readFile = _readOwn) => (await aiToolsOf(slot, { ...fakePluginContext(), readFile })).tools.generate_password;
+  const _secret = (text) => text.split("\n")[1];
+
+  test("offers generate_password in the random group", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["generate_password"]);
+    expect(tools.generate_password.group).toBe("random");
+    expect(tools.generate_password.available).toBeUndefined();
+    expect(tools.generate_password.call({})).toBe("generate_password(passphrase, 5)");
+    expect(tools.generate_password.call({ kind: "random", length: 999 })).toBe("generate_password(random, 64)");
+  });
+
+  test("makes a passphrase from the EFF list, says it is not stored, and keeps it out of the summary", async () => {
+    const words = new Set((await _readOwn("lib/eff-large-wordlist.txt")).split("\n").map((w) => w.trim()).filter(Boolean));
+    const tool = await _tool();
+    const out = await tool.run({}, aiContext());
+    const secret = _secret(out.text);
+    expect(out.text.split("\n")[0]).toBe("Generated on the server just now for this answer, not stored or logged anywhere:");
+    expect(secret.split("-")).toHaveLength(5);
+    expect(secret.split("-").every((w) => words.has(w))).toBe(true);
+    expect(out.text).toContain("passphrase of 5 words from the EFF large wordlist");
+    expect(out.text).toContain("Strength: strong, about 64 bits");
+    expect(out.summary).toBe("Passphrase · 5 words · Strong · about 64 bits");
+    expect(out.summary).not.toContain(secret);
+    expect(out.sources).toBeUndefined();
+    expect(_secret((await tool.run({}, aiContext())).text)).not.toBe(secret);
+  });
+
+  test("random passwords mix every class, PINs are digits", async () => {
+    const tool = await _tool();
+    const random = await tool.run({ kind: "random", length: 30 }, aiContext());
+    const secret = _secret(random.text);
+    expect(secret).toMatch(/^[A-Za-z0-9!#$%&*+\-=?@^_]{30}$/);
+    for (const set of Object.values(POOL)) expect([...secret].some((ch) => set.includes(ch))).toBe(true);
+    expect(random.summary).toBe("Random · 30 characters · Very strong · about 186 bits");
+    const pin = await tool.run({ kind: "pin", length: 4 }, aiContext());
+    expect(_secret(pin.text)).toMatch(/^\d{4}$/);
+    expect(pin.summary).toBe("PIN · 4 digits · Weak · about 13 bits");
+  });
+
+  test("keeps the length within the widget's bounds and says so", async () => {
+    const tool = await _tool();
+    const long = await tool.run({ kind: "random", length: 500 }, aiContext());
+    expect(_secret(long.text)).toHaveLength(64);
+    expect(long.text).toContain("makes 8 to 64 for this kind, so it used 64 instead of 500");
+    expect(_secret((await tool.run({ kind: "pin", length: 1 }, aiContext())).text)).toMatch(/^\d{4}$/);
+    expect(_secret((await tool.run({ kind: "passphrase", length: 40 }, aiContext())).text).split("-")).toHaveLength(10);
+    expect(_secret((await tool.run({ kind: "weird", length: "x" }, aiContext())).text).split("-")).toHaveLength(5);
+  });
+
+  test("sums up in the conversation's language", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-password", "fr") });
+    const tool = await _tool();
+    const fr = aiContext({ locale: "fr-FR", lang: "fr" });
+    expect((await tool.run({}, fr)).summary).toBe("Phrase de passe · 5 mots · Solide · environ 64 bits");
+    expect((await tool.run({ kind: "pin", length: 6 }, fr)).summary).toBe("PIN · 6 chiffres · Faible · environ 19 bits");
+  });
+
+  test("throws without its wordlist, and never logs the secret", async () => {
+    await expect((await _tool(async () => "")).run({}, aiContext())).rejects.toThrow("wordlist");
+    const spies = ["log", "debug", "info", "warn", "error"].map((name) => spyOn(console, name));
+    try {
+      const out = await (await _tool()).run({ kind: "random" }, aiContext());
+      expect(_secret(out.text)).toHaveLength(20);
+      for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
   });
 });

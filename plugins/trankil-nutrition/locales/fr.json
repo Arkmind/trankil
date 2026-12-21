@@ -282,6 +282,10 @@
       "fl": "fl",
       "quartered": "en quartiers",
       "cup-slices": "tasse en tranches"
+    },
+    "ai": {
+      "summary": "{food} : {kcal} kcal pour {portion}",
+      "notFound": "Aucun aliment trouvé pour « {food} »"
     }
   }
 }

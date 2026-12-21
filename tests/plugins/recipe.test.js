@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 import { isPrivateIp, resolver } from "../../plugins/trankil-recipe/lib/jsonld.js";
 
 const PUBLIC_LOOKUP = async () => [{ address: "93.184.216.34", family: 4 }];
@@ -388,5 +388,145 @@ describe("trankil-recipe rendering", () => {
     const out = await slot.execute("recette pain perdu", fakeContext({ fetch, results: RESULTS, locale: "fr-FR" }));
     expect(fetch.calls.length).toBe(first);
     expect(out.html).toContain("data-tk=\"recipe\"");
+  });
+});
+
+describe("trankil-recipe: the read_recipe tool for AI mode", () => {
+  const CREPES_URL = "https://www.crepes-maison.fr/recette-crepes";
+  const CREPES = page({
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    name: "Crêpes : la recette facile",
+    inLanguage: "fr",
+    prepTime: "PT15M",
+    cookTime: "PT50M",
+    recipeYield: "4 personnes",
+    recipeIngredient: ["250 g de farine", "4 oeufs", "50 cl de lait", "1 pincée de sel"],
+    recipeInstructions: [
+      { "@type": "HowToStep", text: "Mélanger la farine et les oeufs." },
+      { "@type": "HowToStep", text: "Ajouter le lait petit à petit, laisser reposer 1 h." },
+      { "@type": "HowToStep", text: "Cuire les crêpes dans une poêle chaude." },
+    ],
+    aggregateRating: { "@type": "AggregateRating", ratingValue: 4.6, reviewCount: 120 },
+  });
+  const PAGE_RESULTS = RESULTS.map(({ title, url }, i) => ({ n: i + 1, title, url }));
+  const toolWith = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.read_recipe;
+
+  test("offers read_recipe in the recipes group, always available", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["read_recipe"]);
+    expect(tools.read_recipe.group).toBe("recipes");
+    expect(tools.read_recipe.available).toBeUndefined();
+    expect(tools.read_recipe.call({ url: CREPES_URL })).toBe(`recipe("${CREPES_URL}")`);
+    expect(tools.read_recipe.call({ dish: "pain perdu" })).toBe('recipe("pain perdu")');
+  });
+
+  test("reads ingredients, steps, times and servings from the URL the model gives", async () => {
+    const fetch = fakeFetch([["crepes-maison.fr", () => html(CREPES)]]);
+    const out = await (await toolWith(fetch)).run({ url: CREPES_URL }, aiContext());
+    expect(fetch.calls.map((c) => c.url)).toEqual([CREPES_URL]);
+    expect(out.text).toBe(
+      [
+        `Crêpes, from crepes-maison.fr: ${CREPES_URL}`,
+        "Time: 1 h 5 min in all (prep 15 min, cook 50 min). Serves 4. Rated 4.6/5.",
+        "Ingredients:",
+        "- 250 g de farine",
+        "- 4 oeufs",
+        "- 50 cl de lait",
+        "- 1 pincée de sel",
+        "Steps:",
+        "1. Mélanger la farine et les oeufs.",
+        "2. Ajouter le lait petit à petit, laisser reposer 1 h.",
+        "3. Cuire les crêpes dans une poêle chaude.",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("Crêpes · 1 h 5 min · 4 servings");
+    expect(out.sources).toEqual([
+      { title: "Crêpes", url: CREPES_URL, snippet: "Time: 1 h 5 min in all (prep 15 min, cook 50 min). Serves 4. Rated 4.6/5.", name: "crepes-maison.fr" },
+    ]);
+  });
+
+  test("a very long recipe is cut to a few thousand characters, keeping whole lines", async () => {
+    const LONG = page({
+      "@context": "https://schema.org",
+      "@type": "Recipe",
+      name: "Cassoulet",
+      recipeIngredient: Array.from({ length: 60 }, (_, i) => `${i + 1} ingredient with a long description ${"x".repeat(100)}`),
+      recipeInstructions: Array.from({ length: 40 }, (_, i) => ({ "@type": "HowToStep", text: `Step ${i + 1} ${"y".repeat(500)}` })),
+    });
+    const out = await (await toolWith(fakeFetch([["cassoulet.example-food.com", () => html(LONG)]]))).run({ url: "https://cassoulet.example-food.com/r" }, aiContext());
+    expect(out.text.length).toBeLessThanOrEqual(4600);
+    expect(out.text.endsWith("\n… (the rest is on the page)")).toBe(true);
+    expect(out.text.split("\n").at(-2)).toMatch(/^- \d+ ingredient with a long description x{100}$/);
+  });
+
+  test("without a URL, reads the recipe pages among the results, best match for the dish and the conversation's language first", async () => {
+    const fetch = pages();
+    const tool = await toolWith(fetch);
+    const english = await tool.run({ dish: "pain perdu" }, aiContext({ results: PAGE_RESULTS }));
+    expect(english.text.startsWith("Brioche pain perdu with salted caramel & apples, from cooking.example-food.com:")).toBe(true);
+    const out = await tool.run({ dish: "pain perdu" }, aiContext({ lang: "fr", results: PAGE_RESULTS }));
+    expect(fetch.calls.some((c) => /wikipedia|youtube|127\.0\.0\.1|router\.local/.test(c.url))).toBe(false);
+    expect(out.text.startsWith("Pain perdu, from marmiton.org: https://www.marmiton.org/recettes/recette_pain-perdu_11549.aspx\n")).toBe(true);
+    expect(out.text).toContain("Time: 20 min in all (prep 10 min, cook 10 min). Rated 4.8/5. Vegetarian.");
+    expect(out.text).toContain("Ingredients: not listed in the page's schema.org data.");
+    expect(out.text).toContain("1. Battre les oeufs avec le lait et le sucre.");
+    expect(out.text).toContain(
+      "\n\nOther recipes among the results:\nSavoury pain perdu, with comté (30 min, blog.cuisine-du-jour.fr) https://blog.cuisine-du-jour.fr/pain-perdu-sale-comte\nBrioche pain perdu with salted caramel & apples (1 h 5 min, cooking.example-food.com) https://cooking.example-food.com/brioche-pain-perdu",
+    );
+    expect(out.summary).toBe("Pain perdu · 20 min");
+    expect(out.sources.map((source) => source.name)).toEqual(["marmiton.org", "blog.cuisine-du-jour.fr", "cooking.example-food.com"]);
+  });
+
+  test("a French conversation gets a French summary", async () => {
+    const english = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const tool = await toolWith(fakeFetch([["crepes-maison.fr", () => html(CREPES)], ["histoire-food.fr", () => html(NOT_A_RECIPE)]]));
+      const ctx = aiContext({ locale: "fr-FR", lang: "fr" });
+      expect((await tool.run({ url: CREPES_URL }, ctx)).summary).toBe("Crêpes · 1 h 5 min · 4 personnes");
+      expect((await tool.run({ url: "https://www.histoire-food.fr/pain-perdu" }, ctx)).summary).toBe("Aucune recette trouvée");
+    } finally {
+      slot.t = english;
+    }
+  });
+
+  test("says plainly when there is no recipe, no match, or nothing to read", async () => {
+    const tool = await toolWith(pages());
+    const article = await tool.run({ url: "https://www.histoire-food.fr/pain-perdu" }, aiContext());
+    expect(article).toEqual({
+      text: "No recipe could be read from https://www.histoire-food.fr/pain-perdu: the page is out of reach or has no schema.org recipe.",
+      summary: "No recipe found",
+    });
+    const other = await tool.run({ dish: "ratatouille" }, aiContext({ results: PAGE_RESULTS }));
+    expect(other.text).toBe('None of the recipes found is for "ratatouille". Found: Brioche pain perdu with salted caramel & apples; Pain perdu; Savoury pain perdu, with comté.');
+    expect((await tool.run({}, aiContext())).text).toBe("There are no recipe pages to read: search for the dish first, then pass a recipe page URL.");
+  });
+
+  test("refuses private hosts in the model's URL, redirects and DNS included", async () => {
+    const fetch = fakeFetch([
+      ["crepes-maison.fr", () => html(CREPES)],
+      ["bad-redirect.fr", () => new Response(null, { status: 302, headers: { location: "http://192.168.1.1/recette" } })],
+    ]);
+    const tool = await toolWith(fetch);
+    for (const url of ["http://192.168.1.1/recette", "https://router.local/recette", "http://127.0.0.1:8080/admin", "https://[::1]/x", "https://www.crepes-maison.fr:8443/x", "file:///etc/passwd"]) {
+      expect((await tool.run({ url }, aiContext())).summary).toBe("No recipe found");
+    }
+    expect(fetch.calls).toHaveLength(0);
+    await tool.run({ url: "https://bad-redirect.fr/recette" }, aiContext());
+    expect(fetch.calls.map((c) => c.url)).toEqual(["https://bad-redirect.fr/recette"]);
+    resolver.lookup = async () => [{ address: "10.1.2.3", family: 4 }];
+    expect((await tool.run({ url: CREPES_URL }, aiContext())).summary).toBe("No recipe found");
+    expect(fetch.calls).toHaveLength(1);
+  });
+
+  test("a page that fails reads as no recipe, and parsed pages share the widget's cache", async () => {
+    const down = await toolWith(fakeFetch([["crepes-maison.fr", () => html("Unavailable", 503)]]));
+    expect((await down.run({ url: CREPES_URL }, aiContext())).summary).toBe("No recipe found");
+    const fetch = fakeFetch([["crepes-maison.fr", () => html(CREPES)]]);
+    const tool = await toolWith(fetch);
+    await tool.run({ url: CREPES_URL }, aiContext());
+    await tool.run({ url: CREPES_URL }, aiContext());
+    expect(fetch.calls).toHaveLength(1);
   });
 });

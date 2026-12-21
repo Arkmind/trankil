@@ -33,6 +33,11 @@
       "delivered": "Delivered",
       "returned": "Returned to sender",
       "unknown": "Tracking found"
+    },
+    "ai": {
+      "summary": "{status}, {eta}",
+      "notFound": "No tracking found",
+      "badNumber": "Not a La Poste tracking number"
     }
   }
 }

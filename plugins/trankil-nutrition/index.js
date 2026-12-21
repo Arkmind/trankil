@@ -1,17 +1,11 @@
-import { SLOT_POSITIONS, esc, fetchJson, link, localize, makeT, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, link, localize, makeT, offerAiTools, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { foodUrl, initFoods, lookupFood, sanitizeKey, setApiKey } from "./lib/fdc.js";
 import { parseQuery } from "./lib/parse.js";
-import { localTable } from "./lib/local.js";
 import { choosePortion, portionText } from "./lib/portion.js";
-import { cleanName, nutrientsPer100, pickFood, portions } from "./lib/usda.js";
 
 const NS = "trankil-nutrition-slot";
 const KIND = "nutrition";
-const API = "https://api.nal.usda.gov/fdc/v1";
-const DATA_TYPES = "Foundation,SR Legacy";
-const PAGE_SIZE = 25;
-const SEARCH_TTL_MS = 12 * 60 * 60 * 1000;
-const FOOD_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const KEY_PATTERN = /^[A-Za-z0-9]{8,64}$/;
 const ROWS = [
   { key: "carbs" },
   { key: "sugars", sub: true },
@@ -21,67 +15,7 @@ const ROWS = [
   { key: "saturated", sub: true },
 ];
 
-let _apiKey = "";
-let _searchCache = null;
-let _foodCache = null;
-
-export { parseQuery };
-
-export const sanitizeKey = (value) => {
-  const key = String(value ?? "").trim();
-  return KEY_PATTERN.test(key) ? key : "";
-};
-
-const _fdcFetch = (context, path) =>
-  fetchJson(context, `${API}${path}`, { headers: { "X-Api-Key": _apiKey } });
-
-const _normalize = (food) => ({
-  id: Number(food.fdcId),
-  name: cleanName(food.description),
-  description: String(food.description || "").replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim(),
-  per100: nutrientsPer100(food),
-  portions: portions(food),
-});
-
-const _detail = async (context, fdcId) => {
-  const cached = await _foodCache?.get(String(fdcId));
-  if (cached) return cached;
-  const normalized = _normalize(await _fdcFetch(context, `/food/${encodeURIComponent(fdcId)}`));
-  await _foodCache?.set(String(fdcId), normalized);
-  return normalized;
-};
-
-const _local = async (term) => {
-  try {
-    const hit = await localTable.lookup(term);
-    return hit ? _normalize(hit) : null;
-  } catch (err) {
-    console.debug(`[${NS}] food table unavailable: ${err?.message || err}`);
-    return null;
-  }
-};
-
-const _lookup = async (context, term) => {
-  const cached = await _searchCache?.get(term);
-  if (cached) return cached;
-  const local = await _local(term);
-  if (local) return local;
-  if (!_apiKey) return null;
-  const params = `query=${encodeURIComponent(term)}&dataType=${encodeURIComponent(DATA_TYPES)}&pageSize=${PAGE_SIZE}`;
-  const data = await _fdcFetch(context, `/foods/search?${params}`);
-  const hit = pickFood(data?.foods, term);
-  if (!hit) return null;
-  let food = _normalize(hit);
-  if (!food.portions.length) {
-    try {
-      food = { ...food, portions: (await _detail(context, food.id)).portions };
-    } catch (err) {
-      console.debug(`[${NS}] portions unavailable: ${err?.message || err}`);
-    }
-  }
-  await _searchCache?.set(term, food);
-  return food;
-};
+export { parseQuery, sanitizeKey };
 
 const _digits = (value, kind) => (kind === "kcal" || value >= 10 ? 0 : 1);
 
@@ -144,7 +78,7 @@ ${table}`;
     body,
     src: source({
       names: ["USDA FoodData Central"],
-      actionHtml: link(`https://fdc.nal.usda.gov/food-details/${food.id}/nutrients`, tKey(NS, "view")),
+      actionHtml: link(foodUrl(food.id), tKey(NS, "view")),
     }),
   });
 };
@@ -167,13 +101,12 @@ export const slot = {
   ],
 
   init(ctx) {
-    const id = ctx?.pluginId || "trankil-nutrition";
-    _searchCache = ctx?.useCache?.(`ext:${id}:search`, SEARCH_TTL_MS) ?? null;
-    _foodCache = ctx?.useCache?.(`ext:${id}:food`, FOOD_TTL_MS) ?? null;
+    initFoods(ctx);
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   configure(settings) {
-    _apiKey = sanitizeKey(settings?.apiKey);
+    setApiKey(settings?.apiKey);
   },
 
   trigger(query) {
@@ -185,7 +118,7 @@ export const slot = {
     if (!parsed) return { html: "" };
     const locale = queryLocale(parsed.lang, context?.locale);
     try {
-      const food = await _lookup(context, parsed.term);
+      const food = await lookupFood(parsed.term, context);
       if (!food || food.per100.kcal === null) return { html: "" };
       return { html: localize(this, _render(this, makeT(this, NS), food, parsed, locale), locale) };
     } catch (err) {

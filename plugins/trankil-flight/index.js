@@ -1,21 +1,19 @@
-import { SLOT_POSITIONS, esc, localize, makeT, queryLocale, source, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, localize, makeT, offerAiTools, queryLocale, source, widget } from "./_kit/kit.js";
 import { DEFAULT_GATEWAY, GATEWAYS, fetchFlights, pickLeg } from "./lib/adb.js";
+import { toolsFor } from "./lib/ai.js";
 import { parseQuery } from "./lib/parse.js";
+import { AIRBORNE, DELAY_MIN, PRE_DEPARTURE, TRACK_URL, minutes, statusOf } from "./lib/status.js";
 
 export { parseQuery } from "./lib/parse.js";
 
 const NS = "trankil-flight-slot";
 const KIND = "flight";
 const CACHE_TTL_MS = 2 * 60 * 1000;
-const DELAY_MIN = 5;
-const TRACK_URL = "https://www.flightradar24.com/data/flights/";
-const PRE_DEPARTURE = new Set(["Unknown", "Expected", "CheckIn", "Boarding", "GateClosed", "Delayed"]);
-const AIRBORNE = new Set(["Departed", "EnRoute", "Approaching"]);
-const STOPPED = new Set(["Canceled", "CanceledUncertain"]);
 
 let _apiKey = "";
 let _gateway = DEFAULT_GATEWAY;
 let _cache = null;
+let _ctx = null;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -23,8 +21,6 @@ const _configured = () => Boolean(_apiKey);
 
 export const dayFrom = (offset, now = Date.now()) =>
   offset ? new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(now + offset * DAY_MS) : "";
-
-const _minutes = (a, b) => (a !== null && b !== null ? Math.round((a - b) / 60000) : 0);
 
 const _clock = (end, which, locale) => {
   const ms = which === "scheduled" ? end.scheduled : end.at;
@@ -34,22 +30,9 @@ const _clock = (end, which, locale) => {
 };
 
 const _status = (tr, leg, locale) => {
-  const depDelay = _minutes(leg.dep.at, leg.dep.scheduled);
-  const arrDelay = _minutes(leg.arr.at, leg.arr.scheduled);
-  const warm = (key, vars) => `<span class="tk-tag tk-warm">${tr(key, vars, locale)}</span>`;
-  const calm = (key, vars) => `<span class="tk-tag">${tr(key, vars, locale)}</span>`;
-  if (STOPPED.has(leg.status)) return warm("status.cancelled");
-  if (leg.status === "Diverted") return warm("status.diverted");
-  if (leg.status === "Arrived") return arrDelay >= 15 ? warm("status.landedLate", { min: arrDelay }) : calm("status.landed");
-  if (leg.status === "Approaching") return calm("status.approaching");
-  if (AIRBORNE.has(leg.status)) return calm("status.inFlight");
-  if (depDelay >= DELAY_MIN) return warm("status.delayedBy", { min: depDelay });
-  if (leg.status === "Delayed") return warm("status.delayed");
-  if (leg.status === "Boarding") return calm("status.boarding");
-  if (leg.status === "GateClosed") return calm("status.gateClosed");
-  if (leg.status === "CheckIn") return calm("status.checkIn");
-  if (leg.dep.live) return calm("status.onTime");
-  return `<span class="tk-tag tk-fl-plain">${tr("status.scheduled", {}, locale)}</span>`;
+  const { key, vars = {}, warm, plain } = statusOf(leg);
+  const cls = warm ? "tk-tag tk-warm" : plain ? "tk-tag tk-fl-plain" : "tk-tag";
+  return `<span class="${cls}">${tr(`status.${key}`, vars, locale)}</span>`;
 };
 
 const _progress = (leg, now) => {
@@ -61,7 +44,7 @@ const _progress = (leg, now) => {
 const _terminal = (value) => (/^\d/.test(value) ? `T${value}` : value);
 
 const _end = (end, locale, align) => {
-  const moved = end.scheduled !== null && end.at !== null && Math.abs(_minutes(end.at, end.scheduled)) >= DELAY_MIN;
+  const moved = end.scheduled !== null && end.at !== null && Math.abs(minutes(end.at, end.scheduled)) >= DELAY_MIN;
   const time = moved
     ? `<s>${esc(_clock(end, "scheduled", locale))}</s> ${esc(_clock(end, "best", locale))}`
     : esc(_clock(end, "best", locale));
@@ -83,6 +66,15 @@ const _note = (tr, leg, now, locale) => {
     parts.push(ago < 1 ? tr("note.updatedNow", {}, locale) : tr("note.updatedAgo", { min: ago }, locale));
   }
   return parts.length ? `<p class="tk-m">${parts.join(" ")}</p>` : "";
+};
+
+const _legs = async (context, flightId, date) => {
+  const key = `${_gateway}|${flightId}|${date}`;
+  const hit = await _cache?.get(key);
+  if (hit) return hit;
+  const legs = await fetchFlights(context, _gateway, _apiKey, flightId, date);
+  await _cache?.set(key, legs);
+  return legs;
 };
 
 const _render = (tr, parsed, leg, locale, now) => {
@@ -147,6 +139,13 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-flight"}:flights`, CACHE_TTL_MS) ?? null;
+    _ctx = ctx;
+    offerAiTools(slot, {
+      tools: toolsFor(slot, {
+        configured: _configured,
+        legs: (flightId, date) => _legs(_ctx, flightId, date),
+      }),
+    });
   },
 
   trigger(query) {
@@ -159,13 +158,7 @@ export const slot = {
     const locale = queryLocale(parsed.lang, context?.locale);
     const flightId = `${parsed.iata}${parsed.number}`;
     try {
-      const date = dayFrom(parsed.day);
-      const key = `${_gateway}|${flightId}|${date}`;
-      let legs = await _cache?.get(key);
-      if (!legs) {
-        legs = await fetchFlights(context, _gateway, _apiKey, flightId, date);
-        await _cache?.set(key, legs);
-      }
+      const legs = await _legs(context, flightId, dayFrom(parsed.day));
       const now = Date.now();
       const leg = pickLeg(legs, now);
       if (!leg) return { html: "" };

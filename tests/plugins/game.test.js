@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-game");
 const { parseQuery, storeRegion } = mod;
@@ -360,5 +360,98 @@ describe("trankil-game in French", () => {
     const fetch = steam();
     expect((await slot.execute("jeux de fromsoftware", fakeContext({ fetch, results: STEAM_RESULT }))).html).toBe("");
     expect(fetch.calls).toHaveLength(0);
+  });
+});
+
+describe("trankil-game: the game_info tool for AI mode", () => {
+  const SEARCH_SILKSONG = [/storesearch\/\?term=Hollow%20Knight%3A%20Silksong&cc=US&l=english/, { items: [{ type: "app", name: "Hollow Knight: Silksong", id: 1030300 }] }];
+  const tool = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.game_info;
+  beforeEach(() => slot.configure({}));
+
+  test("offers game_info in the games group, with no key to set", async () => {
+    const { tools } = await aiToolsOf(slot, fakePluginContext());
+    expect(Object.keys(tools)).toEqual(["game_info"]);
+    expect(tools.game_info.group).toBe("games");
+    expect(tools.game_info.available).toBeUndefined();
+    expect(tools.game_info.call({ title: "Celeste", country: "be" })).toBe('steam.app("Celeste", BE)');
+  });
+
+  test("reads the studio, release date, platforms and Steam price from the store", async () => {
+    const fetch = steam([[/storesearch\/\?term=Celeste&cc=US&l=english/, SEARCH_CELESTE]]);
+    const out = await (await tool(fetch)).run({ title: "Celeste" }, aiContext());
+    expect(out.text).toBe(
+      [
+        "Celeste, video game on Steam (app 504230).",
+        "Developer: Maddy Makes Games Inc.",
+        "Released: Jan 25, 2018.",
+        "Genres: Action, Adventure, Indie, RPG.",
+        "Platforms: Windows, macOS, Linux.",
+        "Steam price in US: $19.99.",
+        "Steam recommendations: 80000.",
+        "Store page: https://store.steampowered.com/app/504230/",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("Celeste · Maddy Makes Games Inc. · $19.99");
+    expect(out.sources).toEqual([{ title: "Celeste on Steam", url: "https://store.steampowered.com/app/504230/", snippet: "", name: "Steam" }]);
+  });
+
+  test("adds the discount, the Steam Deck rating and the GOG price, citing GOG too", async () => {
+    const app = { ...SILKSONG, publishers: ["Team Cherry"], short_description: "Discover a vast, haunted kingdom &amp; sing your way to the top." };
+    const fetch = fakeFetch([SEARCH_SILKSONG, [/appdetails\?appids=1030300/, APP(app)], [/ajaxgetdeck/, DECK_VERIFIED], [/catalog\.gog\.com/, GOG]]);
+    const out = await (await tool(fetch)).run({ title: "Hollow Knight: Silksong" }, aiContext());
+    expect(out.text).toContain("Platforms: Windows, macOS, Linux. Steam Deck: verified.");
+    expect(out.text).toContain("Steam price in US: $14.99 (25% off, normally $19.99).");
+    expect(out.text).toContain("GOG price (DRM-free): $14.99, https://www.gog.com/en/game/hollow_knight_silksong");
+    expect(out.text).toContain("About: Discover a vast, haunted kingdom & sing your way to the top.");
+    expect(out.summary).toBe("Hollow Knight: Silksong · Team Cherry · $14.99 (−25%)");
+    expect(out.sources.map((s) => s.name)).toEqual(["Steam", "GOG"]);
+  });
+
+  test("answers in French with French prices, or in another country when asked", async () => {
+    const saved = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-game", "fr") });
+    try {
+      const french = { ...SILKSONG, price_overview: { currency: "EUR", initial: 1950, final: 1462, discount_percent: 25 } };
+      const fetch = fakeFetch([
+        [/storesearch\/\?term=Hollow%20Knight%3A%20Silksong&cc=(?:FR|BE)&l=french/, { items: [{ type: "app", name: "Hollow Knight: Silksong", id: 1030300 }] }],
+        [/appdetails\?appids=1030300&cc=(?:FR|BE)&l=french/, APP(french)],
+        [/ajaxgetdeck/, DECK_VERIFIED],
+        [/catalog\.gog\.com/, { products: [] }],
+      ]);
+      const run = await tool(fetch);
+      const out = await run.run({ title: "Hollow Knight: Silksong" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(out.summary).toBe("Hollow Knight: Silksong · Team Cherry · 14,62\u00a0€ (−25 %)");
+      expect(out.text).toContain("Steam price in FR: €14.62 (25% off, normally €19.50).");
+      const belgium = await run.run({ title: "Hollow Knight: Silksong", country: "be" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(belgium.text).toContain("Steam price in BE:");
+      const free = fakeFetch([[/storesearch/, { items: [{ type: "app", name: "Hollow Knight: Silksong", id: 1030300 }] }], [/appdetails/, APP({ ...french, is_free: true })], [/ajaxgetdeck|gog/, { products: [] }]]);
+      expect((await (await tool(free)).run({ title: "Hollow Knight: Silksong" }, aiContext({ locale: "fr-FR" }))).summary).toBe("Hollow Knight: Silksong · Team Cherry · Gratuit");
+      const none = fakeFetch([[/storesearch/, { items: [] }]]);
+      expect((await (await tool(none)).run({ title: "Rien" }, aiContext({ locale: "fr-FR" }))).summary).toBe("Aucun jeu « Rien » sur Steam");
+    } finally {
+      slot.t = saved;
+    }
+  });
+
+  test("the store settings switch the extras off", async () => {
+    slot.configure({ gog: "false", deck: "false", country: "de" });
+    const fetch = fakeFetch([
+      [/storesearch\/\?term=Celeste&cc=DE&l=english/, SEARCH_CELESTE],
+      [/appdetails\?appids=504230&cc=DE&l=english/, APP(CELESTE)],
+    ]);
+    const out = await (await tool(fetch)).run({ title: "Celeste" }, aiContext());
+    expect(out.text).toContain("Steam price in DE:");
+    expect(fetch.calls).toHaveLength(2);
+  });
+
+  test("says plainly when Steam has no such game", async () => {
+    const out = await (await tool(steam([[/storesearch/, SEARCH_CELESTE]]))).run({ title: "Celeste Soundtrack Deluxe" }, aiContext());
+    expect(out.text).toBe('The Steam store has no well-known game called "Celeste Soundtrack Deluxe".');
+    expect(out.summary).toBe("No game called “Celeste Soundtrack Deluxe” on Steam");
+  });
+
+  test("throws when the Steam store fails", async () => {
+    const run = await tool(fakeFetch([[/steampowered/, new Response("nope", { status: 502 })]]));
+    await expect(run.run({ title: "Celeste" }, aiContext())).rejects.toThrow("HTTP 502");
   });
 });

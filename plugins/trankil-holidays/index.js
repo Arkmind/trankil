@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, esc, fetchJson, json, link, localize, makeT, queryLocale, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, fetchJson, json, link, localize, makeT, offerAiTools, queryLocale, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { COUNTRIES, COUNTRY_CODES } from "./lib/countries.js";
 import { HOLIDAY_IDS, NAME_LANGS } from "./lib/names.js";
 import { MAX_YEAR, MIN_YEAR, parseQuery } from "./lib/parse.js";
@@ -195,6 +196,14 @@ export const slot = {
     _routeFetch = ctx.fetch ?? null;
     _cache = ctx.useCache?.(`ext:${FOLDER}:holidays`, HOLIDAYS_TTL_MS) ?? null;
     if (typeof ctx.routeUrl === "function") _routeBase = ctx.routeUrl("").replace(/\/+$/, "");
+    offerAiTools(slot, {
+      tools: toolsFor(slot, {
+        holidays: (country, year) => fetchHolidays({ fetch: _routeFetch }, country, year),
+        defaultCountry: (locale) => _countryFor({ country: "" }, locale),
+        nameOf: (h, country, locale) => _name(slot, h, _namesFor(locale, country), locale),
+        bridgeDays,
+      }),
+    });
   },
 
   trigger(query) {

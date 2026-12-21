@@ -53,6 +53,11 @@
       "centuryBce": "{n} siècle av. J.-C.",
       "millennium": "{n} millénaire",
       "millenniumBce": "{n} millénaire av. J.-C."
+    },
+    "ai": {
+      "fact": "{title} : {label} {value}",
+      "plain": "{title} sur Wikidata",
+      "none": "Rien sur Wikidata pour « {name} »"
     }
   }
 }

@@ -19,6 +19,13 @@
         "description": "Instance Lemmy où chercher les publications et ouvrir les liens. Une adresse https, sans chemin ; une adresse invalide désactive Lemmy.",
         "placeholder": "https://lemmy.world"
       }
+    },
+    "ai": {
+      "found": {
+        "one": "{count} fil sur {topic}",
+        "other": "{count} fils sur {topic}"
+      },
+      "none": "Aucun fil sur {topic}"
     }
   }
 }

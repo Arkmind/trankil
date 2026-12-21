@@ -7,6 +7,9 @@
     "synonyms": "Synonyms",
     "more": "More meanings",
     "source": "Wiktionary",
+    "ai": {
+      "none": "No dictionary entry for {word}"
+    },
     "pos": {
       "adjective": "Adjective",
       "adverb": "Adverb",

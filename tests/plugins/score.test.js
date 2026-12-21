@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-score");
 const { parseScoreQuery } = await import("../../plugins/trankil-score/lib/query.js");
@@ -260,6 +260,12 @@ describe("trankil-score data", () => {
     expect(pickTeam([ARSENAL], "lumiere")).toBe(null);
   });
 
+  test("leaves esports teams to the esports widget", () => {
+    const vitality = { idTeam: "140000", strTeam: "Team Vitality", strTeamShort: "VIT", strSport: "ESports", strLeague: "Counter-Strike" };
+    expect(pickTeam([vitality], "vitality")).toBe(null);
+    expect(pickTeam([vitality, { ...ARSENAL, idTeam: "1", strTeam: "Vitality FC", strTeamShort: "VFC" }], "vitality").id).toBe("1");
+  });
+
   test("table slice keeps three rows around the team", () => {
     expect(tableSlice(TABLE.table, "133604").map((r) => r.rank)).toEqual([1, 2, 3]);
     expect(tableSlice(TABLE.table, "133610").map((r) => r.rank)).toEqual([3, 4, 5]);
@@ -444,5 +450,61 @@ describe("trankil-score rendering", () => {
     expect(mod.pickEvent([done], [later], null, now, "next").id).toBe("b");
     expect(mod.pickEvent([done], [soon], null, now, "last").id).toBe("a");
     expect(mod.pickEvent([playing], [later], null, now, "next").id).toBe("d");
+  });
+});
+
+describe("trankil-score: the sports_match tool for AI mode", () => {
+  const toolWith = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.sports_match;
+
+  test("offers sports_match in the sports group, only with an API key", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["sports_match"]);
+    expect(tools.sports_match.group).toBe("sports");
+    expect(tools.sports_match.call({ team: "Arsenal", versus: "Chelsea" })).toBe('sports_match("Arsenal", versus: "Chelsea")');
+    expect(tools.sports_match.available({ authenticated: false })).toBe(true);
+    slot.configure({});
+    expect(tools.sports_match.available({ authenticated: true })).toBe(false);
+  });
+
+  test("gives the latest result with its goals, the next match and the table", async () => {
+    const fetch = sportsdb();
+    const out = await (await toolWith(fetch)).run({ team: "Arsenal" }, aiContext({ now: Date.now() }));
+    expect(out.text).toContain("Arsenal (Soccer), from TheSportsDB. Times are in UTC.");
+    expect(out.text).toContain("Latest result: Arsenal 4 – 1 Bournemouth, full time");
+    expect(out.text).toContain("9' Kai Havertz (Arsenal, penalty); 32' James Hill (Bournemouth); 71' Adam Smith (Arsenal, own goal)");
+    expect(out.text).toContain("Next matches:\n- Arsenal vs Manchester United");
+    expect(out.text).toContain("1. Arsenal 34 pts (15 played)");
+    expect(out.summary).toBe("Arsenal 4 – 1 Bournemouth · Full time");
+    expect(out.sources.map((s) => s.url)).toEqual([
+      "https://www.thesportsdb.com/event/2494142",
+      "https://www.thesportsdb.com/league/4328",
+      "https://www.thesportsdb.com/team/133604",
+    ]);
+    expect(fetch.calls.some((c) => c.url.includes("searchteams.php?t=Arsenal"))).toBe(true);
+  });
+
+  test("the next match on a French conversation, and nicknames", async () => {
+    const original = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const fetch = sportsdb();
+      const out = await (await toolWith(fetch)).run({ team: "Arsenal", which: "next" }, aiContext({ locale: "fr-FR", lang: "fr", now: Date.now() }));
+      expect(out.text).toContain("Next match: Arsenal vs Manchester United");
+      expect(out.summary).toStartWith("Arsenal contre Manchester United · ");
+      const psg = fakeFetch([[/\/searchteams\.php\?t=Paris_SG$/, { teams: null }]]);
+      const none = await (await toolWith(psg)).run({ team: "PSG" }, aiContext({ locale: "fr-FR" }));
+      expect(none.text).toContain('no team called "PSG"');
+      expect(none.summary).toBe("Aucune équipe trouvée pour PSG");
+    } finally {
+      slot.t = original;
+    }
+  });
+
+  test("says when the teams have not met lately, and throws when TheSportsDB fails", async () => {
+    const out = await (await toolWith(sportsdb())).run({ team: "Arsenal", versus: "Chelsea" }, aiContext({ now: Date.now() }));
+    expect(out.text).toContain("no recent or upcoming match against Chelsea");
+    expect(out.summary).toBe("No recent or upcoming match for Arsenal");
+    const down = await toolWith(fakeFetch([[/thesportsdb/, new Response("busy", { status: 429 })]]));
+    await expect(down.run({ team: "Chelsea" }, aiContext())).rejects.toThrow();
   });
 });

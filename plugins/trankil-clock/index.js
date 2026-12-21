@@ -1,12 +1,11 @@
-import { SLOT_POSITIONS, esc, fetchJson, fold, localize, makeT, queryLocale, safeUrl, tKey, widget } from "./_kit/kit.js";
-import { CITIES, COUNTRIES, FR_NAMES, STOP_WORDS, ZONE_WORDS } from "./lib/places.js";
+import { SLOT_POSITIONS, esc, localize, makeT, offerAiTools, queryLocale, safeUrl, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { acceptable, bare, dateText, initZones, known, normalize, offsetMinutes, resolvePlace, stripArticle, timeText, utcLabel } from "./lib/zones.js";
+
+export { normalize, offsetMinutes, resolvePlace, utcLabel };
 
 const NS = "trankil-clock-slot";
 const KIND = "clock";
-const GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search";
-const GEOCODE_TTL_MS = 12 * 60 * 60 * 1000;
-const MAX_PLACE_LENGTH = 60;
-const MAX_PLACE_WORDS = 5;
 const MAX_REF_NAMES = 6;
 const MAX_REFS = 3;
 const VISIBLE_REFS = 2;
@@ -33,31 +32,15 @@ const PATTERNS = [
   [/^(?<place>.+?)\s+(?:heure|fuseau\s+horaire|decalage\s+horaire)(?:\s+(?:actuelle|locale|exacte))?$/, "known", "fr"],
 ];
 
-let _places = null;
 let _refNames = DEFAULT_CITIES;
-
-export const normalize = (value) => fold(value).replace(/[?!.,;:]+$/g, "").trim();
-
-const _stripArticle = (place) => place.replace(/^(?:the\s+|le\s+|la\s+|les\s+|l')/, "").trim();
-
-const _bare = (place) => _stripArticle(place.replace(/^(?:(?:a|au|aux|en|de|du|des|in|at|of|for|with|avec|et|and|vs|-)\s+|d')/, "").trim());
-
-const _known = (key) => Boolean(CITIES[key] || COUNTRIES[key] || ZONE_WORDS[key]);
-
-const _acceptable = (place) => {
-  if (!place || place.length > MAX_PLACE_LENGTH || place.split(" ").length > MAX_PLACE_WORDS) return false;
-  if (/\d/.test(place) || /^(?:a|an|un|une)\s/.test(place)) return false;
-  const bare = _stripArticle(place);
-  return Boolean(bare) && !STOP_WORDS.has(bare) && !STOP_WORDS.has(bare.split(" ")[0]);
-};
 
 const _knownPlace = (raw) => {
   const place = raw.trim();
-  if (_known(_stripArticle(place)) || _known(_bare(place))) return place;
+  if (known(stripArticle(place)) || known(bare(place))) return place;
   const words = place.replace(/^(?:entre|between)\s+/, "").split(" ");
   for (let i = 1; i < words.length; i++) {
     const [a, b] = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
-    if (_known(_bare(a)) && _known(_bare(b))) return _bare(b);
+    if (known(bare(a)) && known(bare(b))) return bare(b);
   }
   return "";
 };
@@ -68,115 +51,12 @@ export const parseQuery = (query) => {
   for (const [pattern, mode, lang] of PATTERNS) {
     const raw = q.match(pattern)?.groups?.place?.trim();
     if (!raw) continue;
-    const known = _knownPlace(raw);
-    if (known) return { place: known, lang };
-    if (mode === "loose" && _acceptable(raw) && !/\s(?:et|and)\s/.test(raw)) return { place: raw, lang };
+    const hit = _knownPlace(raw);
+    if (hit) return { place: hit, lang };
+    if (mode === "loose" && acceptable(raw) && !/\s(?:et|and)\s/.test(raw)) return { place: raw, lang };
   }
   return null;
 };
-
-const _canonicalZone = (tz) => {
-  if (typeof tz !== "string" || !tz) return null;
-  try {
-    return new Intl.DateTimeFormat("en-US", { timeZone: tz }).resolvedOptions().timeZone;
-  } catch {
-    return null;
-  }
-};
-
-const _titleCase = (key) => key.replace(/(^|[\s-])(\p{L})/gu, (_, sep, ch) => sep + ch.toUpperCase());
-
-const _region = (code, locale) => {
-  if (!code) return "";
-  try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(code) || "";
-  } catch {
-    return "";
-  }
-};
-
-const _fromMap = (key, locale) => {
-  if (ZONE_WORDS[key]) return { tz: ZONE_WORDS[key], name: "UTC", country: "" };
-  const city = CITIES[key];
-  const french = locale.toLowerCase().startsWith("fr");
-  if (city) return { tz: city[0], name: (french && FR_NAMES[key]) || city[2] || _titleCase(key), country: _region(city[1], locale) };
-  const country = COUNTRIES[key];
-  if (country) return { tz: country[0], name: _region(country[1], locale) || _titleCase(key), country: "" };
-  return null;
-};
-
-const _fromIana = (place) => {
-  if (!place.includes("/")) return null;
-  const tz = _canonicalZone(place.replace(/\s+/g, "_"));
-  return tz ? { tz, name: tz.split("/").pop().replace(/_/g, " "), country: "" } : null;
-};
-
-const _matches = (hitName, place) => {
-  const name = normalize(hitName);
-  return name === place || (place.length >= 4 && name.startsWith(place));
-};
-
-const _geocode = async (context, place, lang) => {
-  const key = `${lang}:${place}`;
-  const cached = await _places?.get(key);
-  if (cached) return cached.tz ? cached : null;
-  const url = `${GEOCODE_URL}?name=${encodeURIComponent(place)}&count=1&language=${lang}&format=json`;
-  const data = await fetchJson(context, url);
-  const hit = Array.isArray(data?.results) ? data.results[0] : null;
-  const tz = hit && _matches(hit.name, place) ? _canonicalZone(hit.timezone) : null;
-  const country = String(hit?.country || "");
-  const entry = tz
-    ? { tz, name: String(hit.name), country: normalize(country) === normalize(hit.name) ? "" : country, geocoded: true }
-    : { tz: "" };
-  await _places?.set(key, entry);
-  return entry.tz ? entry : null;
-};
-
-export const resolvePlace = async (context, raw, locale) => {
-  const place = normalize(raw);
-  const bare = _bare(place);
-  const known = _fromMap(place, locale) || _fromMap(bare, locale) || _fromIana(place);
-  if (known) return known;
-  if (!_acceptable(place)) return null;
-  return _geocode(context, bare, locale.split("-")[0].toLowerCase());
-};
-
-const _parts = (tz, date) =>
-  Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: tz,
-      hourCycle: "h23",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-      hour: "numeric",
-      minute: "numeric",
-    })
-      .formatToParts(date)
-      .map((p) => [p.type, p.value]),
-  );
-
-export const offsetMinutes = (tz, date) => {
-  const p = _parts(tz, date);
-  const asUtc = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour) % 24, Number(p.minute));
-  return Math.round((asUtc - Math.floor(date.getTime() / 60000) * 60000) / 60000);
-};
-
-export const utcLabel = (tz, date) => {
-  const part = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "shortOffset" })
-    .formatToParts(date)
-    .find((p) => p.type === "timeZoneName");
-  const label = String(part?.value || "GMT").replace(/^GMT/, "UTC");
-  return /^UTC[+-]0$/.test(label) ? "UTC" : label;
-};
-
-const _hour = (locale) => (new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hour12 ? "numeric" : "2-digit");
-
-const _time = (tz, date, locale) =>
-  new Intl.DateTimeFormat(locale, { timeZone: tz, hour: _hour(locale), minute: "2-digit" }).format(date);
-
-const _date = (tz, date, locale) =>
-  new Intl.DateTimeFormat(locale, { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(date);
 
 const _link = (href, label) => {
   const url = safeUrl(href);
@@ -189,15 +69,15 @@ const _footer = (geocoded) => {
 };
 
 const _refPanel = (ref, now, locale, hidden) =>
-  `<div class="tk-panel tk-clock-ref" data-tz="${esc(ref.tz)}"${hidden ? " hidden" : ""}><div class="tk-m">${esc(ref.name)}</div><div class="tk-clock-t" data-tz="${esc(ref.tz)}" data-clock="time">${esc(_time(ref.tz, now, locale))}</div></div>`;
+  `<div class="tk-panel tk-clock-ref" data-tz="${esc(ref.tz)}"${hidden ? " hidden" : ""}><div class="tk-m">${esc(ref.name)}</div><div class="tk-clock-t" data-tz="${esc(ref.tz)}" data-clock="time">${esc(timeText(ref.tz, now, locale))}</div></div>`;
 
 export const render = (tr, target, refs, locale, now) => {
   const place = target.country ? `${target.name}, ${target.country}` : target.name;
   const panels = refs.map((ref, i) => _refPanel(ref, now, locale, i >= VISIBLE_REFS)).join("");
   const body = `<div>
   <p class="tk-m">${tr("zone", { place, offset: utcLabel(target.tz, now) }, locale)}</p>
-  <p class="tk-big tk-clock-main" data-tz="${esc(target.tz)}" data-clock="time">${esc(_time(target.tz, now, locale))}</p>
-  <p class="tk-m"><span data-tz="${esc(target.tz)}" data-clock="date">${esc(_date(target.tz, now, locale))}</span><span class="tk-clock-rel" hidden data-ahead="${tr("ahead", { d: "{d}" }, locale)}" data-behind="${tr("behind", { d: "{d}" }, locale)}" data-same="${tr("same", {}, locale)}"></span></p>
+  <p class="tk-big tk-clock-main" data-tz="${esc(target.tz)}" data-clock="time">${esc(timeText(target.tz, now, locale))}</p>
+  <p class="tk-m"><span data-tz="${esc(target.tz)}" data-clock="date">${esc(dateText(target.tz, now, locale))}</span><span class="tk-clock-rel" hidden data-ahead="${tr("ahead", { d: "{d}" }, locale)}" data-behind="${tr("behind", { d: "{d}" }, locale)}" data-same="${tr("same", {}, locale)}"></span></p>
 </div>
 <div class="tk-clock-grid">${panels}<div class="tk-panel tk-on tk-clock-you" hidden><div class="tk-clock-you-label">${tKey(NS, "you")}</div><div class="tk-clock-t" data-clock="you"></div></div></div>
 <p class="tk-m tk-clock-call" hidden data-tpl="${tr("call", { from: "{from}", to: "{to}" }, locale)}" data-none="${tr("noCall", {}, locale)}"></p>`;
@@ -252,7 +132,8 @@ export const slot = {
   },
 
   init(ctx) {
-    _places = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-clock"}:places`, GEOCODE_TTL_MS) ?? null;
+    initZones(ctx);
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   trigger(query) {

@@ -60,6 +60,10 @@
       "sports": "Sport",
       "supernatural": "Surnaturel",
       "thriller": "Thriller"
+    },
+    "ai": {
+      "noAnime": "Aucun animé « {title} » sur AniList",
+      "score": "{score}/100 sur AniList"
     }
   }
 }

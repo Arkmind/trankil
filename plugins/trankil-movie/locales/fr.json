@@ -24,6 +24,10 @@
       "past": "Sorti le {date}",
       "future": "Sortie le {date}"
     },
-    "noProviders": "Pas disponible en streaming pour le moment ({country})"
+    "noProviders": "Pas disponible en streaming pour le moment ({country})",
+    "ai": {
+      "noFilm": "Aucun film « {title} » sur TMDB",
+      "watch": "{title} · {country} : {list}"
+    }
   }
 }

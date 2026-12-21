@@ -60,6 +60,10 @@
       "sports": "Sports",
       "supernatural": "Supernatural",
       "thriller": "Thriller"
+    },
+    "ai": {
+      "noAnime": "No anime called “{title}” on AniList",
+      "score": "{score}/100 on AniList"
     }
   }
 }

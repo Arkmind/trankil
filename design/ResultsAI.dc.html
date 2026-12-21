@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trankil · Results with AI mode</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{vars}}; background: var(--bg); color: var(--ink); font-family: Figtree, system-ui, sans-serif; min-height: 1450px; box-sizing: border-box">
+
+  <header style="background: var(--bg); border-bottom: 1px solid var(--line)">
+    <div style="display: flex; align-items: center; gap: 24px; padding: 18px 40px 10px; flex-wrap: wrap">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink)">
+        <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 32a19 19 0 0 1 38 0z" style="fill: var(--warm)"></path><path d="M6 36h52" style="stroke: var(--acc); stroke-width: 4.5; stroke-linecap: round"></path><path d="M16 44h32M24 51h16" style="stroke: var(--mist); stroke-width: 3.5; stroke-linecap: round"></path></svg>
+        <span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.045em">trankil</span>
+      </a>
+      <div style="flex: 1 1 480px; max-width: 700px; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 6px 0 20px; border-radius: 26px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 8px 24px -14px var(--shadow)">
+        <label for="aq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</label>
+        <input id="aq" value="movies with charlie cox" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--ink); font: inherit; font-size: 17px">
+        <button aria-label="Search" style="width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--acc); color: var(--onAcc); display: grid; place-items: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4-4"></path></svg></button>
+      </div>
+      <div style="margin-left: auto; display: flex; gap: 8px">
+        <button aria-label="{{toggleLabel}}" onClick="{{toggle}}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer">
+          <sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+          <sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+        </button>
+      </div>
+    </div>
+    <nav style="display: flex; align-items: center; gap: 4px; padding: 0 40px 0 clamp(20px, calc(100vw - 1100px), 190px); flex-wrap: wrap; font-size: 15px">
+      <a href="#" style="padding: 12px 14px; color: var(--acc); font-weight: 600; text-decoration: none; border-bottom: 3px solid var(--acc)">All</a>
+      <a href="#" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">Movies &amp; TV</a>
+      <a href="Images.dc.html" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">Images</a>
+      <a href="#" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">Videos</a>
+      <a href="#" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">News</a>
+      <a href="Maps.dc.html" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">Maps</a>
+      <span style="margin-left: auto; display: flex; align-items: center; gap: 16px">
+        <span style="font-size: 13px; color: var(--mut)">41 results · 9 engines · 0.42 s</span>
+        <a href="Results.dc.html" aria-label="AI mode is on. Turn it off" style="display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 6px; border-radius: 999px; border: 1px solid var(--accLine); background: var(--accSoft); color: var(--accInk); font-size: 13px; font-weight: 600; text-decoration: none">
+          <span style="width: 30px; height: 18px; border-radius: 9px; background: var(--acc); position: relative"><span style="position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--onAcc)"></span></span>AI mode
+        </a>
+      </span>
+    </nav>
+  </header>
+
+  <div style="max-width: 1336px; padding: 28px 40px 80px clamp(20px, calc(100vw - 1100px), 190px); box-sizing: content-box; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 30px">
+
+      <section aria-labelledby="film-h" style="background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 22px 0 16px">
+        <div style="display: flex; align-items: center; gap: 14px; padding: 0 24px">
+          <div style="width: 40px; height: 40px; border-radius: 12px; background: var(--warmSoft); color: var(--warmInk); display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 9h18M7 5l2 4M12 5l2 4M17 5l2 4"></path></svg></div>
+          <div><h2 id="film-h" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 21px; font-weight: 600">Charlie Cox · Movies &amp; shows</h2><p style="margin: 2px 0 0; font-size: 13px; color: var(--mut)">Newest first · from TMDB</p></div>
+        </div>
+        <div style="display: flex; gap: 14px; overflow-x: auto; padding: 18px 24px 6px; scrollbar-width: thin; scrollbar-color: var(--line) transparent">
+          <sc-for list="{{credits}}" as="c" hint-placeholder-count="7">
+            <a href="#" style="flex: 0 0 128px; text-decoration: none; color: var(--ink)">
+              <div style="position: relative; width: 128px; height: 190px; border-radius: 14px; overflow: hidden; background: {{c.bg}}; color: {{c.fg}}; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; justify-content: space-between">
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">{{c.year}}</span>
+                <span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 17px; font-weight: 700; line-height: 1.05">{{c.title}}</span>
+              </div>
+              <div style="margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.25">{{c.title}}</div>
+              <div style="font-size: 12px; color: var(--mut)">{{c.role}}</div>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+
+      <sc-for list="{{results}}" as="r" hint-placeholder-count="3">
+        <article style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 30px; height: 30px; border-radius: 50%; background: var(--raised); border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--mut)">{{r.letter}}</span>
+            <div style="line-height: 1.25"><div style="font-size: 14px; font-weight: 500">{{r.site}} <span style="font-size: 11px; font-weight: 700; color: var(--accInk); background: var(--accSoft); border-radius: 6px; padding: 1px 6px; margin-left: 4px">{{r.n}}</span></div><div style="font-size: 12px; color: var(--mut)">{{r.path}}</div></div>
+          </div>
+          <a href="#" style="font-size: 20px; font-weight: 500; color: var(--accInk); text-decoration: none; line-height: 1.3">{{r.title}}</a>
+          <p style="margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink2)">{{r.snippet}}</p>
+        </article>
+      </sc-for>
+
+      <section aria-labelledby="srv-h" style="background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 18px 22px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+        <div style="width: 96px; aspect-ratio: 16 / 9; border-radius: 12px; background: #1F3557; color: #F4E3A1; font-family: 'Bricolage Grotesque', sans-serif; font-size: 12px; font-weight: 700; display: flex; align-items: flex-end; padding: 7px; box-sizing: border-box; flex: none">Stardust</div>
+        <div style="flex: 1; min-width: 200px">
+          <h2 id="srv-h" style="margin: 0; font-size: 15px; font-weight: 600">On your server <span style="font-size: 11px; font-weight: 700; color: var(--accInk); background: var(--accSoft); border-radius: 6px; padding: 1px 6px; margin-left: 4px">4</span></h2>
+          <p style="margin: 2px 0 0; font-size: 13px; color: var(--mut)">Stardust, paused at 47:12 · also The Theory of Everything, Daredevil seasons 1 to 3</p>
+        </div>
+        <a href="#" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; border-radius: 999px; background: var(--acc); color: var(--onAcc); font-size: 14px; font-weight: 600; text-decoration: none"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"></path></svg>Resume in Seedy</a>
+      </section>
+
+      <section aria-labelledby="paa-h" style="background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 18px 22px 6px">
+        <h2 id="paa-h" style="margin: 0 0 6px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 19px; font-weight: 600">People also ask</h2>
+        <div style="border-top: 1px solid var(--line); padding: 14px 0; font-size: 15px; display: flex; justify-content: space-between"><span>How old is Charlie Cox?</span><span style="color: var(--mut)">+</span></div>
+        <div style="border-top: 1px solid var(--line); padding: 14px 0; font-size: 15px; display: flex; justify-content: space-between"><span>Is Charlie Cox in Spider-Man: No Way Home?</span><span style="color: var(--mut)">+</span></div>
+        <div style="border-top: 1px solid var(--line); padding: 14px 0; font-size: 15px; display: flex; justify-content: space-between"><span>Who did Charlie Cox play in Boardwalk Empire?</span><span style="color: var(--mut)">+</span></div>
+      </section>
+
+      <div style="display: flex; justify-content: center"><button style="min-height: 52px; padding: 0 32px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">More results</button></div>
+    </main>
+
+    <aside style="flex: 1 1 400px; max-width: 480px; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 20px">
+      <section aria-label="AI mode chat" onPointerDown="{{wake}}" style="background: var(--card); border: 1px solid var(--line); border-radius: 28px; height: min(1120px, calc(100vh - 40px)); min-height: 560px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px -30px var(--shadow)">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 16px 16px 14px 20px; border-bottom: 1px solid var(--line)">
+          <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 32a19 19 0 0 1 38 0z" style="fill: var(--warm)"></path><path d="M6 36h52" style="stroke: var(--acc); stroke-width: 5; stroke-linecap: round"></path><path d="M16 44h32M24 51h16" style="stroke: var(--mist); stroke-width: 4; stroke-linecap: round"></path></svg>
+          <div style="flex: 1; min-width: 0">
+            <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 600; line-height: 1.1">Ask trankil</h2>
+            <div style="font-size: 12px; color: var(--mut)">Your model · runs on your server</div>
+          </div>
+          <button onClick="{{reset}}" aria-label="New conversation" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></button>
+          <a href="Results.dc.html" aria-label="Close AI mode" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink); display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></a>
+        </div>
+
+        <div ref="{{setList}}" aria-live="polite" style="flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 22px; scrollbar-width: thin; scrollbar-color: var(--line) transparent">
+          <sc-for list="{{msgs}}" as="m" hint-placeholder-count="2">
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <sc-if value="{{m.user}}" hint-placeholder-val="{{ true }}">
+                <div style="align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 18px 18px 4px 18px; background: var(--raised); font-size: 15px; line-height: 1.45">{{m.text}}</div>
+              </sc-if>
+              <sc-if value="{{m.ai}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 12px">
+
+                  <div style="border: 1px solid var(--line); border-radius: 16px">
+                    <button onClick="{{m.toggleSteps}}" aria-expanded="{{m.openAttr}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 6px 12px; border: 0; border-radius: 16px; background: transparent; color: var(--ink2); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer">
+                      <sc-if value="{{m.running}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><circle cx="13" cy="13" r="10" fill="none" stroke-width="3" style="stroke: var(--line)"></circle><path d="M13 3a10 10 0 0 1 10 10" fill="none" stroke-width="3" stroke-linecap="round" style="stroke: var(--acc)"><animateTransform attributeName="transform" type="rotate" from="0 13 13" to="360 13 13" dur="0.9s" repeatCount="indefinite"></animateTransform></path></svg></sc-if>
+                      <sc-if value="{{m.finished}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; stroke: var(--acc)"><circle cx="12" cy="12" r="9.5"></circle><path d="M8 12.3l2.8 2.7L16.2 9.5"></path></svg></sc-if>
+                      <sc-if value="{{m.stopped}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9.5" fill="none" stroke-width="2.2" style="stroke: var(--warm)"></circle><rect x="8.5" y="8.5" width="7" height="7" rx="1.5" style="fill: var(--warm)"></rect></svg></sc-if>
+                      <span style="flex: 1; min-width: 0">{{m.stepsTitle}}</span>
+                      <span style="display: flex; gap: 3px">
+                        <sc-for list="{{m.used}}" as="u" hint-placeholder-count="4"><span style="width: 22px; height: 22px; border-radius: 50%; background: var(--accSoft); color: var(--accInk); display: grid; place-items: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{u.icon}}"></path></svg></span></sc-for>
+                      </span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--mut); transform: rotate({{m.rot}}deg)"><path d="m6 9 6 6 6-6"></path></svg>
+                    </button>
+                    <sc-if value="{{m.open}}" hint-placeholder-val="{{ true }}">
+                      <div style="padding: 2px 12px 4px">
+                        <sc-for list="{{m.steps}}" as="s" hint-placeholder-count="4">
+                          <div style="display: flex; gap: 10px">
+                            <div style="display: flex; flex-direction: column; align-items: center; flex: none; width: 26px">
+                              <sc-if value="{{s.done}}" hint-placeholder-val="{{ true }}"><span style="width: 26px; height: 26px; border-radius: 50%; background: var(--accSoft); color: var(--accInk); display: grid; place-items: center; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.icon}}"></path></svg></span></sc-if>
+                              <sc-if value="{{s.running}}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><circle cx="13" cy="13" r="10.5" fill="none" stroke-width="2.5" style="stroke: var(--line)"></circle><path d="M13 2.5a10.5 10.5 0 0 1 10.5 10.5" fill="none" stroke-width="2.5" stroke-linecap="round" style="stroke: var(--acc)"><animateTransform attributeName="transform" type="rotate" from="0 13 13" to="360 13 13" dur="0.9s" repeatCount="indefinite"></animateTransform></path></svg></sc-if>
+                              <sc-if value="{{s.skipped}}" hint-placeholder-val="{{ false }}"><span style="width: 26px; height: 26px; border-radius: 50%; border: 1.5px dashed var(--mut); color: var(--mut); display: grid; place-items: center; box-sizing: border-box; flex: none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.icon}}"></path></svg></span></sc-if>
+                              <sc-if value="{{s.notLast}}" hint-placeholder-val="{{ true }}"><span style="flex: 1; width: 2px; min-height: 6px; margin: 3px 0; border-radius: 1px; background: var(--line)"></span></sc-if>
+                            </div>
+                            <div style="flex: 1; min-width: 0; padding: 3px 0 10px">
+                              <sc-if value="{{s.hasBody}}" hint-placeholder-val="{{ false }}">
+                                <button onClick="{{s.toggle}}" aria-expanded="{{s.openAttr}}" style="display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer">
+                                  <span style="flex: 1; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 500">{{s.label}} <span style="font-weight: 400; color: var(--mut)">{{s.detail}}</span></span>
+                                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 20px; color: var(--mut); white-space: nowrap">{{s.time}}</span>
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px; color: var(--mut); transform: rotate({{s.rot}}deg)"><path d="m6 9 6 6 6-6"></path></svg>
+                                </button>
+                              </sc-if>
+                              <sc-if value="{{s.noBody}}" hint-placeholder-val="{{ true }}">
+                                <div style="display: flex; align-items: flex-start; gap: 8px">
+                                  <span style="flex: 1; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 500">{{s.label}} <span style="font-weight: 400; color: var(--mut)">{{s.detail}}</span></span>
+                                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 20px; color: var(--mut); white-space: nowrap; margin-right: 22px">{{s.time}}</span>
+                                </div>
+                              </sc-if>
+                              <sc-if value="{{s.showCall}}" hint-placeholder-val="{{ false }}">
+                                <div style="margin-top: 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); overflow: hidden">
+                                  <div style="padding: 8px 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere">{{s.call}}</div>
+                                  <div style="display: flex; gap: 6px; padding: 7px 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.45; color: var(--ink2)"><span aria-hidden="true" style="color: var(--accInk); font-weight: 700">→</span><span>{{s.result}}</span></div>
+                                </div>
+                              </sc-if>
+                              <sc-if value="{{s.showQueries}}" hint-placeholder-val="{{ false }}">
+                                <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 7px">
+                                  <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                                    <sc-for list="{{s.queries}}" as="q" hint-placeholder-count="2">
+                                      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="color: var(--mut)"><path d="M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM20 20l-4-4"></path></svg>{{q.q}}</span>
+                                    </sc-for>
+                                  </div>
+                                  <div style="font-size: 12px; color: var(--mut)">{{s.engines}}</div>
+                                  <div style="display: flex; gap: 6px; font-size: 12px; color: var(--ink2)"><span aria-hidden="true" style="color: var(--accInk); font-weight: 700">→</span><span>{{s.result}}</span></div>
+                                </div>
+                              </sc-if>
+                              <sc-if value="{{s.showPages}}" hint-placeholder-val="{{ false }}">
+                                <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px">
+                                  <sc-for list="{{s.pages}}" as="p" hint-placeholder-count="2">
+                                    <div style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg)">
+                                      <span style="width: 20px; height: 20px; border-radius: 50%; background: var(--raised); color: var(--mut); display: grid; place-items: center; font-size: 10px; font-weight: 700; flex: none">{{p.l}}</span>
+                                      <span style="flex: 1; min-width: 0; font-size: 12px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{p.url}}</span>
+                                      <span style="font-size: 11px; font-weight: 600; color: var(--accInk); white-space: nowrap">{{p.tag}}</span>
+                                    </div>
+                                  </sc-for>
+                                </div>
+                              </sc-if>
+                            </div>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                  </div>
+
+                  <sc-if value="{{m.showAnswer}}" hint-placeholder-val="{{ true }}">
+                    <div style="display: flex; flex-direction: column; gap: 10px">
+                      <sc-for list="{{m.paras}}" as="p" hint-placeholder-count="1">
+                        <p style="margin: 0; font-size: 15px; line-height: 1.6">
+                          <sc-for list="{{p.segs}}" as="s" hint-placeholder-count="2"><sc-if value="{{s.cite}}" hint-placeholder-val="{{ false }}"><a href="#" aria-label="Source {{s.n}}" style="display: inline-block; min-width: 18px; padding: 0 5px; margin: 0 2px; border-radius: 6px; background: var(--accSoft); color: var(--accInk); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; text-decoration: none; vertical-align: 1px">{{s.n}}</a></sc-if><sc-if value="{{s.plain}}" hint-placeholder-val="{{ true }}">{{s.t}}</sc-if></sc-for>
+                        </p>
+                      </sc-for>
+                      <sc-if value="{{m.hasRecs}}" hint-placeholder-val="{{ false }}">
+                        <div style="display: flex; flex-direction: column; gap: 6px">
+                          <div style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--mut)">{{m.recsTitle}}</div>
+                          <sc-for list="{{m.recs}}" as="r" hint-placeholder-count="3">
+                            <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 14px; background: var(--raised); text-decoration: none; color: var(--ink)">
+                              <span style="width: 30px; height: 44px; border-radius: 6px; background: {{r.bg}}; flex: none"></span>
+                              <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 600">{{r.title}} <span style="font-weight: 400; color: var(--mut)">· {{r.year}}</span></span><span style="display: block; font-size: 13px; color: var(--ink2)">{{r.why}}</span></span>
+                              <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: {{r.tagBg}}; color: {{r.tagFg}}">{{r.tag}}</span>
+                            </a>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{m.hasSources}}" hint-placeholder-val="{{ false }}">
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                          <sc-for list="{{m.sources}}" as="s" hint-placeholder-count="3">
+                            <a href="#" aria-label="Source {{s.n}}, {{s.name}}{{s.note}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); font-size: 12px; text-decoration: none"><b style="color: var(--accInk)">{{s.n}}</b><sc-if value="{{s.found}}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="color: var(--mut)"><path d="M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM20 20l-4-4"></path></svg></sc-if>{{s.name}}</a>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                      <div style="display: flex; gap: 4px">
+                        <button aria-label="Copy answer" style="width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent; color: var(--mut); display: grid; place-items: center; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button>
+                        <button onClick="{{m.retry}}" aria-label="Run again" style="width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent; color: var(--mut); display: grid; place-items: center; cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></button>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{m.stopped}}" hint-placeholder-val="{{ false }}">
+                    <p style="margin: 0; font-size: 14px; color: var(--mut)">Stopped before answering. Ask again, or pick a question below.</p>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="position: relative; padding: 12px 16px 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px">
+          <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+            <div role="dialog" aria-label="Tools" style="position: absolute; left: 12px; right: 12px; bottom: calc(100% + 6px); z-index: 5; display: flex; flex-direction: column; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 60px -20px var(--shadow)">
+              <div style="padding: 14px 14px 12px 16px; border-bottom: 1px solid var(--line)">
+                <div style="display: flex; align-items: flex-start; gap: 10px">
+                  <div style="flex: 1; min-width: 0">
+                    <div style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 17px; font-weight: 600">Tools</div>
+                    <div style="font-size: 12px; color: var(--mut); line-height: 1.4">{{toolsOn}} of {{toolsTotal}} on · each one your model uses shows above its answer</div>
+                  </div>
+                  <button onClick="{{toggleMenu}}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Done</button>
+                </div>
+                <div style="margin-top: 10px; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 19px; border: 1px solid var(--line); background: var(--bg)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="color: var(--mut); flex: none"><path d="M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM20 20l-4-4"></path></svg>
+                  <label for="toolq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Find a tool</label>
+                  <input id="toolq" value="{{toolQuery}}" onChange="{{onToolQuery}}" onKeyDown="{{onToolKey}}" placeholder="Find a tool: weather, trains, books…" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--ink); font: inherit; font-size: 14px">
+                </div>
+              </div>
+              <div style="max-height: min(580px, calc(100vh - 430px)); min-height: 150px; overflow-y: auto; padding: 4px 8px 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent">
+                <sc-if value="{{showPageRow}}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 8px; margin-top: 4px">
+                    <span style="width: 30px; height: 30px; border-radius: 50%; background: var(--accSoft); color: var(--accInk); display: grid; place-items: center; flex: none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg></span>
+                    <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 600">This page</span><span style="display: block; font-size: 12px; color: var(--mut)">The 41 results on the left</span></span>
+                    <span style="font-size: 12px; color: var(--mut)">Always on</span>
+                  </div>
+                </sc-if>
+                <sc-for list="{{toolGroups}}" as="g" hint-placeholder-count="3">
+                  <div style="display: flex; align-items: center; gap: 8px; padding: 12px 4px 2px 8px">
+                    <span style="flex: 1; min-width: 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mut)">{{g.name}} <span style="font-weight: 500; letter-spacing: 0; text-transform: none">· {{g.count}}</span></span>
+                    <button onClick="{{g.toggleAll}}" style="min-height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--accInk); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer">{{g.allLabel}}</button>
+                  </div>
+                  <sc-for list="{{g.items}}" as="tl" hint-placeholder-count="3">
+                    <button role="switch" aria-checked="{{tl.checked}}" onClick="{{tl.flip}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 6px 8px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer">
+                      <span style="width: 30px; height: 30px; border-radius: 50%; background: {{tl.iconBg}}; color: {{tl.iconFg}}; display: grid; place-items: center; flex: none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tl.icon}}"></path></svg></span>
+                      <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 600">{{tl.name}}</span><span style="display: block; font-size: 12px; line-height: 1.35; color: var(--mut)">{{tl.desc}}</span></span>
+                      <span aria-hidden="true" style="position: relative; width: 36px; height: 22px; border-radius: 11px; background: {{tl.track}}; flex: none"><span style="position: absolute; top: 3px; left: {{tl.knob}}px; width: 16px; height: 16px; border-radius: 50%; background: {{tl.knobBg}}"></span></span>
+                    </button>
+                  </sc-for>
+                </sc-for>
+                <sc-if value="{{noToolMatch}}" hint-placeholder-val="{{ false }}">
+                  <p style="margin: 0; padding: 24px 8px; font-size: 14px; color: var(--mut); text-align: center">No tool matches that. Widgets you add to Trankil show up here as tools.</p>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{hasSuggest}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{suggest}}" as="s" hint-placeholder-count="3">
+                <button onClick="{{s.ask}}" style="min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer">{{s.q}}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <div style="display: flex; align-items: flex-end; gap: 4px; padding: 6px; border-radius: 24px; border: 1px solid var(--line); background: var(--bg)">
+            <button onClick="{{toggleMenu}}" aria-expanded="{{menuAttr}}" aria-label="Tools, {{toolsOn}} on" title="Tools" style="position: relative; width: 36px; height: 36px; border-radius: 50%; border: 0; background: {{toolsBg}}; color: {{toolsFg}}; display: grid; place-items: center; cursor: pointer; flex: none">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"></path></svg>
+              <span aria-hidden="true" style="position: absolute; top: -3px; right: -4px; min-width: 18px; height: 18px; padding: 0 3px; box-sizing: border-box; border-radius: 9px; border: 2px solid var(--bg); background: var(--accSoft); color: var(--accInk); font-size: 10px; font-weight: 700; line-height: 14px; text-align: center">{{toolsOn}}</span>
+            </button>
+            <label for="ask" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ask a follow-up</label>
+            <textarea id="ask" rows="{{rows}}" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}" placeholder="{{placeholder}}" style="flex: 1; min-width: 0; box-sizing: border-box; max-height: 146px; padding: 7px 4px 7px 6px; border: 0; outline: none; resize: none; overflow-y: auto; background: transparent; color: var(--ink); font: inherit; font-size: 15px; line-height: 22px; scrollbar-width: thin"></textarea>
+            <sc-if value="{{idle}}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{send}}" aria-label="Send" style="width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--acc); color: var(--onAcc); display: grid; place-items: center; cursor: pointer; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+            </sc-if>
+            <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{stop}}" aria-label="Stop" style="width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); display: grid; place-items: center; cursor: pointer; flex: none"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"></rect></svg></button>
+            </sc-if>
+          </div>
+          <p style="margin: 0; font-size: 12px; color: var(--mut); line-height: 1.45">{{footnote}}</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="kp-h" style="background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 18px 20px; display: flex; gap: 14px; align-items: center">
+        <div style="width: 56px; height: 56px; border-radius: 16px; background: var(--warmSoft); color: var(--warmInk); display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 700; flex: none">CC</div>
+        <div style="flex: 1; min-width: 0"><h2 id="kp-h" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 600">Charlie Cox</h2><p style="margin: 2px 0 0; font-size: 13px; color: var(--mut)">English actor · born 15 December 1982, London</p></div>
+        <a href="#" style="font-size: 13px; color: var(--accInk); text-decoration: none; padding: 10px 0">Wikipedia</a>
+      </section>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"working":{"editor":"boolean","default":false},"menu":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1450}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const thread = [this.startEntry()];
+    this.frozen = false;
+    this.nextId = 1;
+    if (props && props.working) {
+      thread.push({ id: 1, key: 'server', q: 'Which ones are on my server?', shown: 1, done: false, stopped: false, off: {} });
+      this.frozen = true;
+      this.nextId = 2;
+    }
+    this.state = { dark: null, thread, draft: '', open: {}, stepOpen: {}, menu: !!(props && props.menu),
+      tools: this.defaultTools(), toolQuery: '' };
+    this.listEl = null;
+    this.timers = [];
+  }
+  startEntry() { return { id: 0, key: 'start', q: 'movies with charlie cox', shown: 99, done: true, stopped: false, off: {} }; }
+  componentDidMount() { if (this.props.working && this.listEl) this.listEl.scrollTop = this.listEl.scrollHeight; }
+  componentWillUnmount() { this.clear(); }
+  componentDidUpdate(prevProps, prevState) {
+    if (!this.listEl || !prevState) return;
+    const a = prevState.thread, b = this.state.thread;
+    if (a !== b && (a.length !== b.length || a[a.length - 1] !== b[b.length - 1])) this.listEl.scrollTop = this.listEl.scrollHeight;
+  }
+  clear() { this.timers.forEach((t) => clearTimeout(t)); this.timers = []; }
+  busy() { return this.state.thread.some((x) => !x.done); }
+  offNow() { const o = {}; Object.keys(this.state.tools).forEach((k) => { if (!this.state.tools[k]) o[k] = true; }); return o; }
+  dur(s, off) { return off[s.tool] ? 220 : 420 + Math.round(parseFloat(s.time) * 650); }
+  run(id, key, off, from) {
+    const steps = this.answers()[key].steps;
+    const tick = () => {
+      const e = this.state.thread.find((x) => x.id === id);
+      if (!e || e.done) return;
+      const shown = e.shown + 1, done = shown >= steps.length;
+      this.setState({ thread: this.state.thread.map((x) => (x.id === id ? Object.assign({}, x, { shown, done }) : x)) });
+      if (!done) this.timers.push(setTimeout(tick, this.dur(steps[shown], off)));
+    };
+    this.timers.push(setTimeout(tick, this.dur(steps[from], off)));
+  }
+  ask(key, q) {
+    if (this.busy()) return;
+    const id = this.nextId++, off = this.offNow();
+    this.setState({ thread: this.state.thread.concat([{ id, key, q, shown: 0, done: false, stopped: false, off }]), draft: '', menu: false });
+    this.run(id, key, off, 0);
+  }
+  retry(id) {
+    if (this.busy()) return;
+    const e = this.state.thread.find((x) => x.id === id);
+    if (!e) return;
+    const off = this.offNow();
+    const open = Object.assign({}, this.state.open, { [id]: true });
+    this.setState({ thread: this.state.thread.map((x) => (x.id === id ? Object.assign({}, x, { shown: 0, done: false, stopped: false, off }) : x)), open });
+    this.run(id, e.key, off, 0);
+  }
+  stop() {
+    this.clear(); this.frozen = false;
+    this.setState({ thread: this.state.thread.map((x) => (x.done ? x : Object.assign({}, x, { done: true, stopped: true }))) });
+  }
+  wake() {
+    if (!this.frozen) return;
+    this.frozen = false;
+    const e = this.state.thread.find((x) => !x.done);
+    if (e) this.run(e.id, e.key, e.off, e.shown);
+  }
+  icons() {
+    return {
+      page: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+      web: 'M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM20 20l-4-4',
+      read: 'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6',
+      wiki: 'M4 19.5V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2.5zM4 19.5A2 2 0 0 0 6 21h14v-4M9 8h7',
+      forums: 'M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z',
+      seedy: 'M4 11 12 4l8 7v9H4zM10 20v-5h4v5',
+      seerr: 'M12 4v10M8 10l4 4 4-4M4 16v4h16v-4',
+      feeds: 'M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14',
+      translate: 'M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6 7.5M11 5c-.6 3.5-3.2 6.6-6.5 7.5M13 21l4-9 4 9M14.4 18h5.2',
+      speed: 'M4 17a8 8 0 1 1 16 0M12 17l4-5',
+      tmdb: 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 9h18M7 5l2 4M12 5l2 4M17 5l2 4',
+      watch: 'M4 7h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM8 3l4 4 4-4M10 10.5v5l4-2.5z',
+      music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+      books: 'M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14',
+      games: 'M7 8h10a4 4 0 0 1 4 4.5l-.6 3.4a2.4 2.4 0 0 1-4.2 1.1L15 15.5H9L7.8 17a2.4 2.4 0 0 1-4.2-1.1L3 12.5A4 4 0 0 1 7 8zM8 11v3M6.5 12.5h3M15.5 12h.01M17.5 14h.01',
+      anime: 'M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z',
+      weather: 'M7 19a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 9.5a4.5 4.5 0 0 1 .5 9.5z',
+      sports: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4',
+      esports: 'M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM12 3v4M12 17v4M3 12h4M17 12h4M12 12h.01',
+      trains: 'M7 3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM4 11h16M8 21l2-4M16 21l-2-4M8.5 14h.01M15.5 14h.01',
+      flights: 'M21 3 10 14M21 3l-7 18-4-7-7-4z',
+      parcels: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9',
+      markets: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+      holidays: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+      maps: 'M12 21s-6-5.4-6-10a6 6 0 0 1 12 0c0 4.6-6 10-6 10zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+      prices: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',
+      recipes: 'M4 11h16v2a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7zM2 11h20M9 7.5c0-1.5 1.5-1.5 1.5-3M13.5 7.5c0-1.5 1.5-1.5 1.5-3',
+      nutrition: 'M12 8c-2-2.5-8-2-8 4.5C4 17 7 21 9.5 21c1.2 0 1.7-.6 2.5-.6s1.3.6 2.5.6C17 21 20 17 20 12.5 20 6 14 5.5 12 8zM12 8c0-2.5 1-4 3.5-5',
+      calc: 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01',
+      convert: 'M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
+      clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 7v5l3 2',
+      dict: 'M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2zM9 14l3-8 3 8M10.1 11.5h3.8',
+      random: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01',
+      charts: 'M4 4v16h16M7 15l4-5 3 3 5-6',
+      code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16',
+      gh: 'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9',
+      write: 'M4 6h16M4 12h16M4 18h10'
+    };
+  }
+  catalog() {
+    return [
+      { name: 'Search and read', items: [
+        ['web', 'Web search', 'New queries through your 9 engines', true],
+        ['read', 'Open pages', 'Reads a page in full, through your proxy', true],
+        ['wiki', 'Wikipedia & Wikidata', 'Facts, dates and places, with the source', true],
+        ['forums', 'Discussions', 'Reddit via Redlib, Lemmy and Hacker News', false]] },
+      { name: 'Your server', items: [
+        ['seedy', 'Seedy library', 'Movies, shows, music, books, and where you stopped', true],
+        ['seerr', 'Seerr requests', 'What you have asked for', true],
+        ['feeds', 'Your feeds', 'The 24 RSS feeds you follow', true],
+        ['translate', 'LibreTranslate', 'Translations that never leave your server', true],
+        ['speed', 'LibreSpeed', 'Your IP and connection speed', false]] },
+      { name: 'Movies, music and books', items: [
+        ['tmdb', 'TMDB', 'Credits, runtimes and release dates', true],
+        ['watch', 'Where to watch', 'Streaming from JustWatch, showtimes from Allociné', true],
+        ['music', 'MusicBrainz', 'Artists, albums and tracks', true],
+        ['books', 'Open Library', 'Books, authors and editions', true],
+        ['games', 'IGDB', 'Games, platforms and prices', false],
+        ['anime', 'AniList', 'Anime and manga, seasons and episodes', false]] },
+      { name: 'Live', items: [
+        ['weather', 'Weather & air', 'Forecasts and air quality from Open-Meteo', true],
+        ['sports', 'Sports', 'Scores and tables from TheSportsDB', true],
+        ['esports', 'Esports', 'Matches and killfeeds from PandaScore and Liquipedia', false],
+        ['trains', 'Trains', 'Departures from SNCF open data', true],
+        ['flights', 'Flights', 'Status and position from OpenSky', false],
+        ['parcels', 'Parcels', 'La Poste tracking, numbers are not stored', false],
+        ['markets', 'Markets', 'Delayed prices from Stooq', false],
+        ['holidays', 'Holidays', 'Public holidays from Nager.Date', true]] },
+      { name: 'Places, shopping and food', items: [
+        ['maps', 'Maps & routes', 'Places and routes from OpenStreetMap', true],
+        ['prices', 'Prices', 'Only shops you allowed, never sponsored', false],
+        ['recipes', 'Recipes', 'Read from the recipe page, without the pop-ups', true],
+        ['nutrition', 'Nutrition', 'Calories and nutrients from USDA FoodData', false]] },
+      { name: 'Maths and everyday', items: [
+        ['calc', 'Calculator', 'Maths and comparisons', true],
+        ['convert', 'Units & currency', 'Conversions, with ECB rates for money', true],
+        ['clock', 'Time zones', 'Time anywhere, and good hours to call', true],
+        ['dict', 'Dictionary', 'Meanings and synonyms from Wiktionary', true],
+        ['random', 'Random', 'Coins, dice and passwords, made on your device', true],
+        ['charts', 'Charts', 'Plots a function or a set of numbers', true]] },
+      { name: 'Code', items: [
+        ['code', 'Stack Overflow & MDN', 'Accepted answers and web docs', false],
+        ['gh', 'GitHub & npm', 'Repos, releases and packages', false]] }
+    ];
+  }
+  defaultTools() { const o = {}; this.catalog().forEach((g) => g.items.forEach((it) => { o[it[0]] = it[3]; })); return o; }
+  answers() {
+    const T = (t) => ({ t, plain: true, cite: false });
+    const C = (n) => ({ n, plain: false, cite: true });
+    const W = ['write', 'Wrote the answer', 'Writing the answer…'];
+    const S = (a, more) => Object.assign({ tool: a[0], title: a[1], doing: a[2] }, more);
+    return {
+      start: {
+        steps: [
+          S(['page', 'Read this page', 'Reading this page…'], { detail: '41 results, used 3', time: '0.1 s' }),
+          S(['tmdb', 'Looked up TMDB', 'Looking up TMDB…'], { detail: '14 credits', time: '0.3 s', call: 'tmdb.person_credits("Charlie Cox")', result: '14 credits, from 2004 to 2025' }),
+          S(['web', 'Searched the web', 'Searching the web…'], { detail: '2 queries', time: '0.9 s', open: true, queries: ['charlie cox best known role', 'charlie cox first lead'], engines: 'Sent through Google · Brave · DuckDuckGo · Mojeek', result: '36 links, 1 new: imdb.com' }),
+          S(['read', 'Opened 2 pages', 'Opening pages…'], { detail: 'Wikipedia, IMDb', time: '0.6 s', pages: [['W', 'en.wikipedia.org › wiki › Charlie_Cox', 'Result 1'], ['I', 'imdb.com › name › charlie-cox', 'New · 5']] }),
+          S(['seedy', 'Checked your Seedy library', 'Checking your Seedy library…'], { detail: '3 on your server', time: '0.1 s', open: true, call: 'seedy.search(person: "Charlie Cox")', result: 'Stardust (paused at 47:12), The Theory of Everything, Daredevil seasons 1 to 3' }),
+          S(W, { detail: '4 sources', time: '0.4 s' })
+        ],
+        paras: [[T('Charlie Cox has 14 screen credits, from The Merchant of Venice (2004) to Daredevil: Born Again (2025).'), C('2'), T(' He is best known as Matt Murdock, the blind lawyer who is Daredevil, a part he has played since 2015.'), C('1'), C('5')]],
+        recsTitle: 'Where to start',
+        recs: [['Stardust', '2007', 'His first lead, a fairy-tale adventure', 'On your server', '#1F3557', true], ['Daredevil', '2015', 'The role that made him, three seasons', 'On your server', '#8A2A22', true], ['Boardwalk Empire', '2011', 'Owen Slater, an Irish bodyguard, seasons 2 and 3', 'Request', '#5A4632', false]],
+        sources: [['1', 'Wikipedia'], ['2', 'TMDB'], ['4', 'Seedy'], ['5', 'IMDb', true]]
+      },
+      server: {
+        q: 'Which ones are on my server?', needs: 'seedy',
+        steps: [
+          S(['seedy', 'Searched your Seedy library', 'Searching your Seedy library…'], { detail: '3 of 14 credits', time: '0.1 s', open: true, call: 'seedy.search(person: "Charlie Cox")', result: '3 titles · Stardust in progress' }),
+          S(['seerr', 'Checked Seerr requests', 'Checking Seerr requests…'], { detail: 'none pending', time: '0.1 s', call: 'seerr.requests(person: "Charlie Cox")', result: '0 requests' }),
+          S(W, { detail: '1 source', time: '0.2 s' })
+        ],
+        paras: [[T('Three are on Seedy: Stardust, where you stopped at 47:12, The Theory of Everything, and Daredevil seasons 1 to 3.'), C('4'), T(' Casanova, Kin and Boardwalk Empire are not, and none of them is requested in Seerr yet.')]],
+        sources: [['4', 'Seedy']]
+      },
+      short: {
+        q: 'Shortest one for tonight?', needs: 'tmdb',
+        steps: [
+          S(['tmdb', 'Looked up runtimes', 'Looking up runtimes…'], { detail: '6 films', time: '0.3 s', call: 'tmdb.runtimes(person: "Charlie Cox", type: "movie")', result: '6 films, from 108 to 148 min' }),
+          S(['seedy', 'Checked your Seedy library', 'Checking your Seedy library…'], { detail: '2 films', time: '0.1 s', call: 'seedy.items(person: "Charlie Cox", type: "movie")', result: 'Stardust, The Theory of Everything' }),
+          S(['calc', 'Compared runtimes', 'Comparing runtimes…'], { detail: 'shortest 1 h 48', time: '0.0 s', open: true, call: 'min(131, 112, 127, 123, 108, 148)', result: '108 min, King of Thieves' }),
+          S(W, { detail: '2 sources', time: '0.3 s' })
+        ],
+        paras: [[T('King of Thieves, at 1 h 48. He plays Basil, the young alarm expert in a London heist.'), C('2'), T(' It is not on your server.')], [T('On your server, The Theory of Everything is shortest at 2 h 3, just ahead of Stardust at 2 h 7.'), C('4')]],
+        sources: [['2', 'TMDB'], ['4', 'Seedy']]
+      },
+      films: {
+        q: 'Only his films, by year', needs: 'tmdb',
+        steps: [
+          S(['tmdb', 'Looked up TMDB', 'Looking up TMDB…'], { detail: '6 films, series left out', time: '0.2 s', open: true, call: 'tmdb.person_credits("Charlie Cox", type: "movie")', result: '6 films, sorted by release year' }),
+          S(['page', 'Read result 3', 'Reading result 3…'], { detail: 'Letterboxd', time: '0.1 s' }),
+          S(W, { detail: '2 sources', time: '0.3 s' })
+        ],
+        paras: [[T('Leaving the series out, these are his main films:'), C('2')]],
+        recsTitle: 'Films',
+        recs: [['The Merchant of Venice', '2004', 'Lorenzo', 'TMDB', '#4E5A3A', false], ['Casanova', '2005', 'Giovanni Bruni', 'TMDB', '#7A4B5B', false], ['Stardust', '2007', 'Tristan Thorn', 'On your server', '#1F3557', true], ['The Theory of Everything', '2014', 'Jonathan Hellyer Jones', 'On your server', '#2F5363', true], ['King of Thieves', '2018', 'Basil', 'TMDB', '#6B5A2A', false], ['Spider-Man: No Way Home', '2021', 'Matt Murdock, a cameo', 'TMDB', '#2B3A67', false]],
+        sources: [['2', 'TMDB'], ['3', 'Letterboxd']]
+      },
+      other: {
+        steps: [
+          S(['page', 'Read this page', 'Reading this page…'], { detail: '41 results', time: '0.1 s' }),
+          S(W, { detail: 'prototype', time: '0.1 s' })
+        ],
+        paras: [[T('This prototype only has answers for the suggested questions. In Trankil, your model answers anything here from the 41 results on the left, using the tools you allow, and you can keep the conversation going.')]],
+        sources: []
+      }
+    };
+  }
+  renderVals() {
+    const dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
+    const L = { bg:'#F3F1EA', card:'#FFFFFF', raised:'#F1EEE6', ink:'#1F2B25', ink2:'#35423B', mut:'#59645E', line:'#E1DDD1', acc:'#3D6B55', accInk:'#2F5D47', accLine:'#B9CFC1', onAcc:'#FFFFFF', accSoft:'#DCE8DF', warm:'#D98B5F', warmInk:'#9A4C27', warmSoft:'#F6E3D3', mist:'#8DB5A0', shadow:'rgba(40,50,40,.25)' };
+    const D = { bg:'#0F1417', card:'#182025', raised:'#222C32', ink:'#E6EAE5', ink2:'#CBD2CD', mut:'#9DA8A2', line:'#2A353B', acc:'#8FC7A8', accInk:'#9FD3B6', accLine:'#2F5442', onAcc:'#0F1417', accSoft:'#1E362C', warm:'#F0B48A', warmInk:'#F3BE98', warmSoft:'#3A2A20', mist:'#CFE6D8', shadow:'rgba(0,0,0,.6)' };
+    const t = dark ? D : L;
+    const A = this.answers();
+    const I = this.icons();
+    const CAT = this.catalog();
+    const NAMES = { page: 'This page' };
+    CAT.forEach((g) => g.items.forEach((it) => { NAMES[it[0]] = it[1]; }));
+    const th = this.state.thread;
+    const busy = th.some((x) => !x.done);
+    const msgs = [];
+    th.forEach((e, idx) => {
+      const a = A[e.key];
+      const latest = idx === th.length - 1;
+      msgs.push({ user: true, ai: false, text: e.q });
+      const vis = [];
+      a.steps.forEach((s, i) => {
+        let st = '';
+        if (i < e.shown) st = e.off[s.tool] ? 'skipped' : 'done';
+        else if (i === e.shown && !e.done) st = 'running';
+        else if (i === e.shown && e.stopped) st = 'cut';
+        if (st) vis.push({ s, i, st });
+      });
+      const steps = vis.map((v, j) => {
+        const s = v.s, k = e.id + ':' + v.i;
+        const done = v.st === 'done', running = v.st === 'running', cut = v.st === 'cut', skipped = v.st === 'skipped' || cut;
+        const hasBody = done && !!(s.call || s.queries || s.pages);
+        const so = this.state.stepOpen[k];
+        const bodyOpen = hasBody && (so === undefined ? !!s.open : so);
+        return {
+          icon: I[s.tool], label: running ? s.doing : s.title,
+          detail: cut ? '· stopped' : skipped ? '· skipped, ' + NAMES[s.tool] + ' is off' : (running || !s.detail ? '' : '· ' + s.detail),
+          time: done ? s.time : '', done, running, skipped, notLast: j < vis.length - 1,
+          hasBody, noBody: !hasBody, openAttr: bodyOpen ? 'true' : 'false', rot: bodyOpen ? 180 : 0,
+          toggle: () => this.setState({ stepOpen: Object.assign({}, this.state.stepOpen, { [k]: !bodyOpen }) }),
+          showCall: bodyOpen && !!s.call, call: s.call || '', result: s.result || '',
+          showQueries: bodyOpen && !!s.queries, queries: (s.queries || []).map((q) => ({ q })), engines: s.engines || '',
+          showPages: bodyOpen && !!s.pages, pages: (s.pages || []).map((p) => ({ l: p[0], url: p[1], tag: p[2] }))
+        };
+      });
+      const doneSteps = vis.filter((v) => v.st === 'done');
+      const used = doneSteps.filter((v) => v.s.tool !== 'write');
+      const total = doneSteps.reduce((n, v) => n + parseFloat(v.s.time), 0);
+      const n = used.length;
+      const blocked = a.needs && e.off[a.needs];
+      const c = blocked ? { paras: [[{ t: NAMES[a.needs] + ' is off in Tools, so I could not check. Turn it on and ask again.', plain: true, cite: false }]], sources: [] } : a;
+      const recs = (c.recs || []).map((r) => ({ title: r[0], year: r[1], why: r[2], tag: r[3], bg: r[4], tagBg: r[5] ? t.accSoft : t.raised, tagFg: r[5] ? t.accInk : t.ink }));
+      const userOpen = this.state.open[e.id];
+      const open = !e.done || (userOpen === undefined ? latest : userOpen);
+      const title = e.stopped ? 'Stopped at step ' + Math.min(e.shown + 1, a.steps.length) + ' of ' + a.steps.length
+        : !e.done ? 'Working · step ' + Math.min(e.shown + 1, a.steps.length) + ' of ' + a.steps.length
+        : 'Used ' + n + (n === 1 ? ' tool' : ' tools') + ' · ' + total.toFixed(1) + ' s';
+      msgs.push({
+        user: false, ai: true, running: !e.done, finished: e.done && !e.stopped, stopped: !!e.stopped,
+        stepsTitle: title, used: used.slice(0, 5).map((v) => ({ icon: I[v.s.tool] })),
+        open, openAttr: open ? 'true' : 'false', rot: open ? 180 : 0, steps,
+        toggleSteps: () => { if (e.done) this.setState({ open: Object.assign({}, this.state.open, { [e.id]: !open }) }); },
+        showAnswer: e.done && !e.stopped, paras: c.paras.map((segs) => ({ segs })),
+        hasRecs: recs.length > 0, recsTitle: c.recsTitle || '', recs,
+        hasSources: c.sources.length > 0,
+        sources: c.sources.map((s) => ({ n: s[0], name: s[1], found: !!s[2], note: s[2] ? ', found by its own web search' : '' })),
+        retry: () => this.retry(e.id)
+      });
+    });
+    const asked = {};
+    th.forEach((x) => { asked[x.key] = true; });
+    const keys = ['server', 'short', 'films'];
+    const suggest = busy ? [] : keys.filter((k) => !asked[k]).map((k) => ({ q: A[k].q, ask: () => this.ask(k, A[k].q) }));
+    const send = () => {
+      const q = (this.state.draft || '').trim();
+      if (!q || this.busy()) return;
+      const match = keys.find((k) => A[k].q.toLowerCase() === q.toLowerCase());
+      this.ask(match || 'other', q);
+    };
+    const tl = this.state.tools;
+    const tq = (this.state.toolQuery || '').trim().toLowerCase();
+    const hit = (txt) => !tq || txt.toLowerCase().indexOf(tq) >= 0;
+    const row = (it) => {
+      const k = it[0], on = !!tl[k];
+      return { name: it[1], desc: it[2], icon: I[k], checked: on ? 'true' : 'false',
+        iconBg: on ? t.accSoft : t.raised, iconFg: on ? t.accInk : t.mut,
+        track: on ? t.acc : t.mut, knob: on ? 17 : 3, knobBg: on ? t.onAcc : t.card,
+        flip: () => this.setState({ tools: Object.assign({}, this.state.tools, { [k]: !on }) }) };
+    };
+    const toolGroups = CAT.map((g) => {
+      const items = hit(g.name) ? g.items : g.items.filter((it) => hit(it[1] + ' ' + it[2]));
+      const onN = g.items.filter((it) => tl[it[0]]).length, allOn = onN === g.items.length;
+      return { name: g.name, count: onN + ' of ' + g.items.length + ' on', allLabel: allOn ? 'Turn all off' : 'Turn all on',
+        toggleAll: () => { const next = Object.assign({}, this.state.tools); g.items.forEach((it) => { next[it[0]] = !allOn; }); this.setState({ tools: next }); },
+        items: items.map(row) };
+    }).filter((g) => g.items.length > 0);
+    const showPageRow = hit('this page results');
+    const toolsOn = Object.keys(tl).filter((k) => tl[k]).length;
+    const toolsTotal = Object.keys(tl).length;
+    const R = (a) => ({ letter: a[0], site: a[1], path: a[2], title: a[3], snippet: a[4], n: a[5] });
+    const results = [
+      ['W', 'Wikipedia', 'en.wikipedia.org › wiki › Charlie_Cox', 'Charlie Cox - Wikipedia', 'English actor known for playing Matt Murdock in Marvel series, with earlier leads in Stardust and a recurring part in Boardwalk Empire.', '1'],
+      ['T', 'TMDB', 'themoviedb.org › person › charlie-cox', 'Charlie Cox: movies, TV shows and credits', 'Every acting credit for Charlie Cox, from The Merchant of Venice and Casanova to Daredevil: Born Again, with cast photos and release dates.', '2'],
+      ['L', 'Letterboxd', 'letterboxd.com › actor › charlie-cox', 'Films starring Charlie Cox', 'Browse, sort and rate films with Charlie Cox, see which ones friends have logged and build a watchlist.', '3']
+    ].map(R);
+    const credits = [
+      ['Daredevil: Born Again', '2025', 'Matt Murdock', '#6E1F24', '#F3D9C9'], ['Echo', '2024', 'Matt Murdock', '#3B4A5C', '#E8E2D0'],
+      ['Treason', '2022', 'Adam Lawrence', '#2E3440', '#D8DEE9'], ['Spider-Man: No Way Home', '2021', 'Matt Murdock', '#2B3A67', '#F2C9C3'],
+      ['Kin', '2021', 'Michael Kinsella', '#4A3B2E', '#EEDFC8'], ['King of Thieves', '2018', 'Basil', '#6B5A2A', '#F5ECD0'],
+      ['Daredevil', '2015', 'Matt Murdock', '#8A2A22', '#F6D7C3'], ['Stardust', '2007', 'Tristan Thorn', '#1F3557', '#F4E3A1']
+    ].map((c) => ({ title: c[0], year: c[1], role: c[2], bg: c[3], fg: c[4] }));
+    return {
+      vars: Object.keys(t).map((k) => '--' + k + ':' + t[k]).join(';'), dark, light: !dark,
+      msgs, suggest, hasSuggest: suggest.length > 0, results, credits,
+      busy, idle: !busy, stop: () => this.stop(), wake: () => this.wake(),
+      placeholder: busy ? 'Working… you can stop it' : 'Ask a follow-up…',
+      draft: this.state.draft, onDraft: (e) => this.setState({ draft: e.target.value }),
+      onKey: (e) => {
+        const composing = e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing);
+        if (e.key === 'Enter' && !e.shiftKey && !composing) { e.preventDefault(); send(); }
+        else if (e.key === 'Escape' && this.state.menu) this.setState({ menu: false });
+      },
+      rows: Math.min(6, Math.max(1, (this.state.draft || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 40)), 0))),
+      send, reset: () => { this.clear(); this.frozen = false; this.setState({ thread: [this.startEntry()], draft: '', open: {}, stepOpen: {}, menu: false }); },
+      menu: this.state.menu, menuAttr: this.state.menu ? 'true' : 'false', toolsBg: this.state.menu ? t.accSoft : 'transparent', toolsFg: this.state.menu ? t.accInk : t.ink, toggleMenu: () => this.setState({ menu: !this.state.menu, toolQuery: '' }),
+      toolGroups, toolsOn, toolsTotal, showPageRow, noToolMatch: toolGroups.length === 0 && !showPageRow,
+      toolQuery: this.state.toolQuery, onToolQuery: (e) => this.setState({ toolQuery: e.target.value }),
+      onToolKey: (e) => { if (e.key === 'Escape') this.setState({ menu: false, toolQuery: '' }); },
+      footnote: tl.web ? 'Your model runs on your server. Its web searches go out through your engines, like any search. Check facts that matter.' : 'Web search is off, so answers use only this page and your server. Check facts that matter.',
+      setList: (el) => { this.listEl = el; },
+      toggle: () => this.setState({ dark: !dark }),
+      toggleLabel: dark ? 'Switch to light theme' : 'Switch to dark theme'
+    };
+  }
+}
+</script>
+</body>
+</html>

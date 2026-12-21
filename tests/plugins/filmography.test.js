@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-filmography");
 const fr = await readLocale("trankil-filmography", "fr");
@@ -254,5 +254,79 @@ describe("trankil-filmography in French", () => {
     const { html, fetch } = await french("charlie cox movies");
     expect(fetch.calls.map((c) => new URL(c.url).searchParams.get("language"))).toEqual(["en-US", "en-US"]);
     expect(html).toContain("Charlie Cox · Movies &amp; shows");
+  });
+});
+
+describe("trankil-filmography: the filmography tool for AI mode", () => {
+  const tool = async (fetch = tmdbFetch()) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.filmography;
+
+  test("offers filmography in the tmdb group", async () => {
+    const { tools } = await aiToolsOf(slot, fakePluginContext());
+    expect(Object.keys(tools)).toEqual(["filmography"]);
+    expect(tools.filmography.group).toBe("tmdb");
+    expect(tools.filmography.call({ person: "Charlie Cox", type: "tv" })).toBe('tmdb.person_credits("Charlie Cox", type: "tv")');
+    expect(tools.filmography.call({ person: "Greta Gerwig", as: "director", type: "bogus" })).toBe('tmdb.person_credits("Greta Gerwig", as: "director")');
+  });
+
+  test("lists the person's credits newest first with their roles, without talk shows", async () => {
+    const out = await (await tool()).run({ person: "Charlie Cox" }, aiContext());
+    expect(out.text).toBe(
+      [
+        "Charlie Cox on TMDB as an actor, newest first: 4 credits in all. Talk shows and appearances as themselves are left out.",
+        "2025 · Daredevil: Born Again · series · Matt Murdock / Daredevil",
+        "2021 · Spider-Man: No Way Home · film · Matt Murdock",
+        "2007 · Stardust · film · Tristan Thorn",
+        "2005 · Casanova · film · Giovanni Bruni",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("Charlie Cox · 4 credits · 2005–2025");
+    expect(out.sources).toHaveLength(1);
+    expect(out.sources[0]).toMatchObject({ title: "Charlie Cox - TMDB", url: "https://www.themoviedb.org/person/17052", name: "TMDB" });
+  });
+
+  test("filters films or series, and picks the director's credits", async () => {
+    const run = await tool();
+    const series = await run.run({ person: "Charlie Cox", type: "tv" }, aiContext());
+    expect(series.text).toContain(", series only.");
+    expect(series.text).not.toContain("Stardust");
+    expect(series.summary).toBe("Charlie Cox · Shows · 1 credit · 2025");
+    const directed = await run.run({ person: "Greta Gerwig" }, aiContext());
+    expect(directed.text).toContain("Greta Gerwig on TMDB as director, newest first: 2 credits in all.");
+    expect(directed.text).toContain("2023 · Barbie · film · Director\n2017 · Lady Bird · film · Director");
+    expect(directed.text).not.toContain("Second Unit");
+    const acted = await run.run({ person: "Greta Gerwig", as: "actor" }, aiContext());
+    expect(acted.text).toContain("2012 · Frances Ha · film · Frances");
+    const none = await run.run({ person: "Greta Gerwig", type: "tv" }, aiContext());
+    expect(none.text).toBe("TMDB lists no series for Greta Gerwig as director among their 2 latest credits.");
+  });
+
+  test("answers in French on a French conversation", async () => {
+    const saved = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const fetch = tmdbFetch();
+      const run = await tool(fetch);
+      const out = await run.run({ person: "Charlie Cox", type: "movie" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(fetch.calls.map((c) => new URL(c.url).searchParams.get("language"))).toEqual(["fr-FR", "fr-FR"]);
+      expect(out.summary).toBe("Charlie Cox · Films · 3 titres · 2005–2021");
+      expect((await run.run({ person: "Charlie Coxx" }, aiContext({ locale: "fr-FR" }))).summary).toBe("Personne du nom de « Charlie Coxx » sur TMDB");
+    } finally {
+      slot.t = saved;
+    }
+  });
+
+  test("says plainly when TMDB has nobody of that name", async () => {
+    const out = await (await tool()).run({ person: "Charlie Coxx" }, aiContext());
+    expect(out.text).toBe("TMDB has nobody called Charlie Coxx.");
+    expect(out.summary).toBe("Nobody called “Charlie Coxx” on TMDB");
+  });
+
+  test("throws when TMDB fails, and hides without a key", async () => {
+    const run = await tool(fakeFetch([[/themoviedb/, new Response("{}", { status: 500 })]]));
+    await expect(run.run({ person: "Charlie Cox" }, aiContext())).rejects.toThrow("HTTP 500");
+    expect(run.available({ authenticated: false })).toBe(true);
+    slot.configure({});
+    expect(run.available({ authenticated: true })).toBe(false);
+    await expect(run.run({ person: "Charlie Cox" }, aiContext())).rejects.toThrow("TMDB API key");
   });
 });

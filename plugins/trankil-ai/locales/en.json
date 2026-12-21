@@ -1,0 +1,303 @@
+{
+  "trankil-ai-slot": {
+    "name": "Trankil · AI mode",
+    "description": "AI mode: a chat in the right column that answers questions about the current results with your own model.",
+    "label": "AI mode chat",
+    "title": "Ask trankil",
+    "wide": "Expand the chat",
+    "here": {
+      "server": "{model} · runs on your server",
+      "network": "{model} · runs on your network",
+      "remote": "{model} · via {host}"
+    },
+    "close": "Close AI mode",
+    "conversation": "Conversation with your model",
+    "followUp": "Ask a follow-up",
+    "placeholder": "Ask a follow-up…",
+    "send": "Send",
+    "client": {
+      "failed": "Your model didn’t answer. Try again in a moment.",
+      "expired": "These results have expired. Search again to keep asking.",
+      "denied": "AI mode is for signed-in visitors. Sign in to use it.",
+      "busy": "Too many questions at once. Wait a moment, then try again.",
+      "limit": "That’s as long as a conversation goes here. Start a new one.",
+      "working": "Working… you can stop it",
+      "stoppedEmpty": "Stopped before answering. Ask again, or pick a question below.",
+      "copy": "Copy answer",
+      "copied": "Copied",
+      "retry": "Run again",
+      "send": "Send",
+      "stop": "Stop",
+      "source": "Source {n}: {site}",
+      "sourceFound": "Source {n}: {site}, found by its own web search",
+      "result": "Result {n}",
+      "pill": "AI mode",
+      "pillOn": "AI mode is on. Turn it off",
+      "pillOff": "AI mode is off. Turn it on",
+      "wide": "Expand the chat",
+      "narrow": "Back to the normal size",
+      "tag": {
+        "server": "On your server",
+        "request": "Request",
+        "tmdb": "TMDB"
+      },
+      "requested": "Requested",
+      "requestFailed": "Request failed",
+      "requestTitled": "Request {title}",
+      "sec": "{s} s",
+      "run": {
+        "working": "Working · step {n}",
+        "used": {
+          "one": "Used {n} tool · {s} s",
+          "other": "Used {n} tools · {s} s"
+        },
+        "page": "Answered from this page · {s} s",
+        "stopped": "Stopped at step {n}",
+        "failed": "Failed at step {n}"
+      },
+      "step": {
+        "stopped": "stopped",
+        "failed": "failed",
+        "page": {
+          "run": "Reading this page…",
+          "done": "Read this page"
+        },
+        "write": {
+          "run": "Writing the answer…",
+          "done": "Wrote the answer"
+        },
+        "web": {
+          "run": "Searching the web…",
+          "done": "Searched the web"
+        },
+        "read": {
+          "run": {
+            "one": "Opening a page…",
+            "other": "Opening {n} pages…"
+          },
+          "done": {
+            "one": "Opened a page",
+            "other": "Opened {n} pages"
+          }
+        },
+        "tool": {
+          "run": "{name}…"
+        }
+      },
+      "n": {
+        "results": {
+          "one": "{n} result",
+          "other": "{n} results"
+        },
+        "queries": {
+          "one": "{n} query",
+          "other": "{n} queries"
+        },
+        "links": {
+          "one": "{n} link",
+          "other": "{n} links"
+        },
+        "sources": {
+          "one": "{n} source",
+          "other": "{n} sources"
+        }
+      },
+      "page": {
+        "used": {
+          "one": "used {n}",
+          "other": "used {n}"
+        }
+      },
+      "web": {
+        "engines": "Sent through {list}",
+        "fresh": {
+          "one": "{n} new: {hosts}",
+          "other": "{n} new: {hosts}"
+        }
+      },
+      "read": {
+        "new": "New · {n}",
+        "failed": "Could not open"
+      },
+      "tools": {
+        "button": "Tools",
+        "on": {
+          "one": "Tools, {n} on",
+          "other": "Tools, {n} on"
+        },
+        "sub": {
+          "one": "{n} of {total} on · each one your model uses shows above its answer",
+          "other": "{n} of {total} on · each one your model uses shows above its answer"
+        },
+        "done": "Done",
+        "find": "Find a tool",
+        "findHint": "Find a tool: weather, trains, books…",
+        "none": "No tool matches that. Widgets you add to Trankil show up here as tools.",
+        "count": {
+          "one": "{n} of {total} on",
+          "other": "{n} of {total} on"
+        },
+        "allOn": "Turn all on",
+        "allOff": "Turn all off",
+        "page": "This page",
+        "pageDesc": {
+          "one": "The result on the left",
+          "other": "The {n} results on the left"
+        },
+        "always": "Always on"
+      },
+      "section": {
+        "search": "Search and read",
+        "server": "Your server",
+        "media": "Movies, music and books",
+        "live": "Live",
+        "places": "Places, shopping and food",
+        "everyday": "Maths and everyday",
+        "code": "Code",
+        "more": "More"
+      },
+      "tool": {
+        "web": {
+          "name": "Web search",
+          "desc": "New queries through your search engines"
+        },
+        "read": {
+          "name": "Open pages",
+          "desc": "Reads a page in full, from your server"
+        },
+        "wiki": {
+          "name": "Wikipedia & Wikidata",
+          "desc": "Facts, dates and places, with the source"
+        },
+        "forums": {
+          "name": "Discussions",
+          "desc": "Reddit, Lemmy and Hacker News threads"
+        },
+        "seedy": {
+          "name": "Seedy library",
+          "desc": "Movies, shows, music, books, and where you stopped"
+        },
+        "seerr": {
+          "name": "Seerr requests",
+          "desc": "What you have asked for"
+        },
+        "feeds": {
+          "name": "Your feeds",
+          "desc": "The RSS feeds you follow"
+        },
+        "translate": {
+          "name": "LibreTranslate",
+          "desc": "Translations that never leave your server"
+        },
+        "speed": {
+          "name": "My IP",
+          "desc": "The address this server's searches go out from"
+        },
+        "tmdb": {
+          "name": "TMDB",
+          "desc": "Credits, runtimes and release dates"
+        },
+        "watch": {
+          "name": "Where to watch",
+          "desc": "Where it streams, from JustWatch via TMDB"
+        },
+        "music": {
+          "name": "MusicBrainz",
+          "desc": "Artists, albums and tracks"
+        },
+        "books": {
+          "name": "Open Library",
+          "desc": "Books, authors and editions"
+        },
+        "games": {
+          "name": "Games",
+          "desc": "Studios, release dates and prices from Steam"
+        },
+        "anime": {
+          "name": "AniList",
+          "desc": "Anime and manga, seasons and episodes"
+        },
+        "weather": {
+          "name": "Weather & air",
+          "desc": "Forecasts and air quality from Open-Meteo"
+        },
+        "sports": {
+          "name": "Sports",
+          "desc": "Scores and tables from TheSportsDB"
+        },
+        "esports": {
+          "name": "Esports",
+          "desc": "Matches and killfeeds from PandaScore and Liquipedia"
+        },
+        "trains": {
+          "name": "Trains",
+          "desc": "French station departures from the SNCF API"
+        },
+        "flights": {
+          "name": "Flights",
+          "desc": "Status, gates and delays from AeroDataBox"
+        },
+        "parcels": {
+          "name": "Parcels",
+          "desc": "La Poste tracking, numbers are not stored"
+        },
+        "markets": {
+          "name": "Markets",
+          "desc": "Delayed prices from Yahoo Finance"
+        },
+        "holidays": {
+          "name": "Holidays",
+          "desc": "Public holidays from Nager.Date"
+        },
+        "maps": {
+          "name": "Maps & routes",
+          "desc": "Places and routes from OpenStreetMap"
+        },
+        "prices": {
+          "name": "Prices",
+          "desc": "From the shop pages in your results, never sponsored"
+        },
+        "recipes": {
+          "name": "Recipes",
+          "desc": "Read from the recipe page, without the pop-ups"
+        },
+        "nutrition": {
+          "name": "Nutrition",
+          "desc": "Calories and nutrients from USDA FoodData Central"
+        },
+        "calc": {
+          "name": "Calculator",
+          "desc": "Maths and comparisons"
+        },
+        "convert": {
+          "name": "Units & currency",
+          "desc": "Conversions, with ECB rates for money"
+        },
+        "clock": {
+          "name": "Time zones",
+          "desc": "Time anywhere, and good hours to call"
+        },
+        "dict": {
+          "name": "Dictionary",
+          "desc": "Meanings and synonyms from Wiktionary"
+        },
+        "random": {
+          "name": "Random",
+          "desc": "Coins, dice and passwords"
+        },
+        "charts": {
+          "name": "Charts",
+          "desc": "Plots a function or a set of numbers"
+        },
+        "code": {
+          "name": "Stack Overflow & MDN",
+          "desc": "Accepted answers and web docs"
+        },
+        "gh": {
+          "name": "GitHub & npm",
+          "desc": "Repos, releases and packages"
+        }
+      }
+    }
+  }
+}

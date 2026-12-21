@@ -1,0 +1,1403 @@
+/* trankil-kit:start · generated from shared/kit/kit.css by `bun run kit`, edit there */
+:where(:root) {
+  --tk-card: var(--bg-light, #fff);
+  --tk-raised: var(--bg-hover, #f1eee6);
+  --tk-ink: var(--text-primary, #1f2b25);
+  --tk-ink2: var(--text-snippet, var(--text-primary, #35423b));
+  --tk-mut: var(--text-secondary, #59645e);
+  --tk-line: var(--border-light, var(--border, #e1ddd1));
+  --tk-acc: var(--primary, #3d6b55);
+  --tk-acc-ink: var(--text-link, var(--primary, #2f5d47));
+  --tk-acc-soft: color-mix(in srgb, var(--primary, #3d6b55) 16%, var(--tk-card));
+  --tk-acc-line: color-mix(in srgb, var(--primary, #3d6b55) 40%, var(--tk-card));
+  --tk-on-acc: #fff;
+  --tk-mist: color-mix(in srgb, var(--primary, #3d6b55) 55%, var(--tk-card));
+  --tk-warm: #d98b5f;
+  --tk-warm-ink: var(--warning, #9a4c27);
+  --tk-warm-soft: color-mix(in srgb, #d98b5f 22%, var(--tk-card));
+  --tk-code: #1f2b25;
+  --tk-code-ink: #e6eae5;
+  --tk-shadow: rgba(40, 50, 40, 0.18);
+  --tk-radius: 24px;
+  --tk-font-display: inherit;
+  --tk-font-text: inherit;
+  --tk-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+.tk-w {
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--tk-font-text);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.tk-w *,
+.tk-w *::before,
+.tk-w *::after {
+  box-sizing: border-box;
+}
+
+.tk-w [hidden] {
+  display: none !important;
+}
+
+.tk-w :is(h1, h2, h3, h4, p, ol, ul, dl, dd, figure, pre, blockquote) {
+  margin: 0;
+}
+
+.tk-h {
+  font-family: var(--tk-font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.tk-big {
+  font-family: var(--tk-font-display);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-big small {
+  font-size: 18px;
+  color: var(--tk-mut);
+  font-weight: 500;
+}
+
+.tk-m {
+  color: var(--tk-mut);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tk-p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tk-ink2);
+}
+
+.tk-lab {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tk-mut);
+}
+
+.tk-mono {
+  font-family: var(--tk-font-mono);
+}
+
+.tk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tk-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tk-src {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tk-mut);
+  border-top: 1px solid var(--tk-line);
+  padding-top: 10px;
+}
+
+.tk-src a,
+.tk-src-action {
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tk-src a:hover,
+.tk-src-action:hover {
+  color: var(--tk-acc-ink);
+  text-decoration: underline;
+}
+
+.tk-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--tk-line);
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tk-chip.tk-on {
+  background: var(--tk-acc-soft);
+  border-color: var(--tk-acc-line);
+  color: var(--tk-acc-ink);
+  font-weight: 600;
+}
+
+.tk-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-tag.tk-warm {
+  background: var(--tk-warm-soft);
+  color: var(--tk-warm-ink);
+}
+
+.tk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--tk-acc);
+  color: var(--tk-on-acc);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* degoog colours every link in a slot panel (.degoog-panel--slot-body a), which beats one class:
+   restate the colour of the kit's buttons and chips when they are links. */
+.tk-w a.tk-btn {
+  color: var(--tk-on-acc);
+}
+
+.tk-w a.tk-ib,
+.tk-w a.tk-chip {
+  color: var(--tk-ink);
+}
+
+.tk-w a.tk-chip.tk-on {
+  color: var(--tk-acc-ink);
+}
+
+.tk-ib {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tk-fld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-raised);
+  min-width: 0;
+}
+
+.tk-fld input,
+.tk-fld select {
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  width: 100%;
+  min-width: 0;
+}
+
+.tk-panel {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--tk-raised);
+}
+
+.tk-panel.tk-on {
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-code {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--tk-code);
+  color: var(--tk-code-ink);
+  font-family: var(--tk-font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tk-t {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: clip;
+  font-size: 14px;
+}
+
+.tk-t :is(th, td) {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--tk-line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.tk-t thead th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tk-mut);
+  padding: 8px 0;
+}
+
+.tk-t tbody th {
+  font-weight: 500;
+}
+
+.tk-t tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.tk-t .tk-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-av {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.tk-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--tk-warm-soft);
+  color: var(--tk-warm-ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tk-po,
+.tk-th,
+.tk-tile {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10px;
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+  font-family: var(--tk-font-display);
+  font-weight: 700;
+  line-height: 1.05;
+  flex-shrink: 0;
+}
+
+.tk-po {
+  aspect-ratio: 2 / 3;
+  padding: 8px;
+  font-size: 12px;
+}
+
+.tk-th {
+  aspect-ratio: 16 / 9;
+}
+
+.tk-po > img,
+.tk-th > img,
+.tk-tile > img,
+.tk-av > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-av > img {
+  position: static;
+}
+
+.tk-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tk-raised);
+  overflow: hidden;
+}
+
+.tk-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tk-acc);
+}
+
+.tk-scroller {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tk-line) transparent;
+  padding-bottom: 6px;
+}
+
+.tk-spark {
+  width: 100%;
+  height: 68px;
+  display: block;
+}
+
+.tk-spark path {
+  fill: none;
+  stroke: var(--tk-acc);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.tk-w :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--tk-acc);
+  outline-offset: 2px;
+}
+
+.tk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.tk-error {
+  color: var(--tk-mut);
+  font-size: 13px;
+}
+
+.results-slot-panel:has(> .results-slot-panel-body > .tk-w) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+
+.results-slot-panel-body:has(> .tk-w) {
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .sidebar-accordion:has(> .sidebar-accordion-body > .tk-w) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .sidebar-accordion:has(> .sidebar-accordion-body > .tk-w) > .sidebar-accordion-toggle {
+    display: none;
+  }
+
+  .sidebar-accordion-body:has(> .tk-w) {
+    padding: 0;
+  }
+}
+/* trankil-kit:end */
+
+.tk-w[data-tk="esports"] {
+  --tk-es-d0: #4f6bb8;
+  --tk-es-d1: #4e9a6b;
+  --tk-es-logo: #f4f2ec;
+  --tk-es-cs2: #f3ddb0;
+  --tk-es-cs2-ink: #6b4310;
+  --tk-es-valorant: #f6d0d3;
+  --tk-es-valorant-ink: #8a1f2c;
+  --tk-es-rl: #d3e3f6;
+  --tk-es-rl-ink: #1f4f86;
+  --tk-es-lol: #eadfc4;
+  --tk-es-lol-ink: #6b5320;
+  --tk-es-dota2: #f0d2cc;
+  --tk-es-dota2-ink: #7a2a1e;
+  --tk-es-p0: #2b3a67;
+  --tk-es-p0-ink: #f2c9c3;
+  --tk-es-p1: #2f5d47;
+  --tk-es-p1-ink: #f4e3a1;
+  --tk-es-p2: #6e1f24;
+  --tk-es-p2-ink: #f3d9c9;
+  --tk-es-p3: #6b5a2a;
+  --tk-es-p3-ink: #f5ecd0;
+  --tk-es-p4: #2f5363;
+  --tk-es-p4-ink: #f1e7d0;
+  --tk-es-p5: #8a2a22;
+  --tk-es-p5-ink: #f6d7c3;
+  --tk-es-p6: #3a2e4d;
+  --tk-es-p6-ink: #e9ddf5;
+  --tk-es-p7: #3e5b3a;
+  --tk-es-p7-ink: #e8f0d8;
+}
+
+:root[data-theme="dark"] .tk-w[data-tk="esports"] {
+  --tk-es-d0: #8ea6e6;
+  --tk-es-d1: #84c9a0;
+  --tk-es-logo: #e3e7e2;
+  --tk-es-cs2: #3b2e17;
+  --tk-es-cs2-ink: #f3ddb0;
+  --tk-es-valorant: #3d1f24;
+  --tk-es-valorant-ink: #f6d0d3;
+  --tk-es-rl: #1c2c40;
+  --tk-es-rl-ink: #d3e3f6;
+  --tk-es-lol: #352d1c;
+  --tk-es-lol-ink: #eadfc4;
+  --tk-es-dota2: #3b211c;
+  --tk-es-dota2-ink: #f0d2cc;
+  --tk-es-p0: #3a4c82;
+  --tk-es-p1: #3c735a;
+  --tk-es-p2: #873039;
+  --tk-es-p3: #81703a;
+  --tk-es-p4: #3d6a7e;
+  --tk-es-p5: #a3392f;
+  --tk-es-p6: #4d3f66;
+  --tk-es-p7: #507550;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tk-w[data-tk="esports"] {
+    --tk-es-d0: #8ea6e6;
+    --tk-es-d1: #84c9a0;
+    --tk-es-logo: #e3e7e2;
+    --tk-es-cs2: #3b2e17;
+    --tk-es-cs2-ink: #f3ddb0;
+    --tk-es-valorant: #3d1f24;
+    --tk-es-valorant-ink: #f6d0d3;
+    --tk-es-rl: #1c2c40;
+    --tk-es-rl-ink: #d3e3f6;
+    --tk-es-lol: #352d1c;
+    --tk-es-lol-ink: #eadfc4;
+    --tk-es-dota2: #3b211c;
+    --tk-es-dota2-ink: #f0d2cc;
+    --tk-es-p0: #3a4c82;
+    --tk-es-p1: #3c735a;
+    --tk-es-p2: #873039;
+    --tk-es-p3: #81703a;
+    --tk-es-p4: #3d6a7e;
+    --tk-es-p5: #a3392f;
+    --tk-es-p6: #4d3f66;
+    --tk-es-p7: #507550;
+  }
+}
+
+.tk-w[data-tk="esports"] .tk-es-head {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-meta {
+  gap: 8px;
+  min-width: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-es-gb {
+  font-family: var(--tk-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-es-gb-cs2 {
+  background: var(--tk-es-cs2);
+  color: var(--tk-es-cs2-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-gb-valorant {
+  background: var(--tk-es-valorant);
+  color: var(--tk-es-valorant-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-gb-rl {
+  background: var(--tk-es-rl);
+  color: var(--tk-es-rl-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-gb-lol {
+  background: var(--tk-es-lol);
+  color: var(--tk-es-lol-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-gb-dota2 {
+  background: var(--tk-es-dota2);
+  color: var(--tk-es-dota2-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tk-warm);
+  flex-shrink: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-tag.tk-es-final {
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-tag.tk-es-outline {
+  color: var(--tk-mut);
+  border: 1px solid var(--tk-line);
+}
+
+.tk-w[data-tk="esports"] .tk-es-board,
+.tk-w[data-tk="esports"] .tk-es-sb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-board {
+  text-align: center;
+}
+
+.tk-w[data-tk="esports"] .tk-es-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-side .tk-es-tile {
+  margin: 0 auto;
+}
+
+.tk-w[data-tk="esports"] .tk-es-tile.tk-es-logo {
+  background: var(--tk-es-logo);
+  padding: 6px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-tile.tk-es-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tk-w[data-tk="esports"] .tk-es-tile-s {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-tile-l {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  font-size: 18px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-p0 {
+  background: var(--tk-es-p0);
+  color: var(--tk-es-p0-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-p1 {
+  background: var(--tk-es-p1);
+  color: var(--tk-es-p1-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-p2 {
+  background: var(--tk-es-p2);
+  color: var(--tk-es-p2-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-p3 {
+  background: var(--tk-es-p3);
+  color: var(--tk-es-p3-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-p4 {
+  background: var(--tk-es-p4);
+  color: var(--tk-es-p4-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-p5 {
+  background: var(--tk-es-p5);
+  color: var(--tk-es-p5-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-p6 {
+  background: var(--tk-es-p6);
+  color: var(--tk-es-p6-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-p7 {
+  background: var(--tk-es-p7);
+  color: var(--tk-es-p7-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-name {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="esports"] .tk-es-score {
+  font-size: 44px;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="esports"] .tk-es-vs {
+  font-size: 26px;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="esports"] .tk-es-mid .tk-m {
+  margin-top: 4px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-grows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-grow {
+  justify-content: space-between;
+}
+
+.tk-w[data-tk="esports"] .tk-es-now {
+  background: var(--tk-warm-soft);
+}
+
+.tk-w[data-tk="esports"] .tk-es-now .tk-es-ginfo {
+  color: var(--tk-warm-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-gtiles {
+  display: grid;
+  grid-template-columns: repeat(var(--tk-es-n, 5), minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-gtile {
+  padding: 8px 4px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-gtile b {
+  font-size: 14px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-glab {
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="esports"] .tk-es-won {
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-won .tk-es-glab {
+  color: inherit;
+}
+
+.tk-w[data-tk="esports"] .tk-es-cur {
+  text-align: center;
+}
+
+.tk-w[data-tk="esports"] .tk-es-curscore {
+  font-size: 32px;
+  margin-top: 4px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-goldh {
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-goldv {
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-gold {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--tk-raised);
+  margin-top: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.tk-w[data-tk="esports"] .tk-es-gold span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--tk-acc);
+}
+
+.tk-w[data-tk="esports"] .tk-es-gold i {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--tk-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-statblk {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+
+.tk-w[data-tk="esports"] .tk-es-acts {
+  gap: 8px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-wide {
+  flex: 1;
+}
+
+.tk-w[data-tk="esports"] .tk-chip.tk-es-tall {
+  min-height: 44px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-hid,
+.tk-w[data-tk="esports"] .tk-es-hidb,
+.tk-w[data-tk="esports"] .tk-es-veil {
+  display: none;
+}
+
+:root[data-tk-es-spoil] .tk-w[data-tk="esports"]:not([data-shown]) .tk-es-sp {
+  display: none;
+}
+
+:root[data-tk-es-spoil] .tk-w[data-tk="esports"]:not([data-shown]) .tk-es-hid {
+  display: inline-flex;
+}
+
+:root[data-tk-es-spoil] .tk-w[data-tk="esports"]:not([data-shown]) .tk-es-hidb {
+  display: block;
+}
+
+:root[data-tk-es-spoil] .tk-w[data-tk="esports"]:not([data-shown]) .tk-es-veil {
+  display: flex;
+  justify-content: space-between;
+}
+
+:root[data-tk-es-spoil] .tk-w[data-tk="esports"]:not([data-shown]) .tk-es-won {
+  background: var(--tk-raised);
+  color: inherit;
+}
+
+:root[data-tk-es-spoil] .tk-w[data-tk="esports"]:not([data-shown]) :is(.tk-es-win, .tk-es-lose) {
+  font-weight: inherit;
+  color: inherit;
+}
+
+.tk-w[data-tk="esports"] .tk-es-big .tk-es-hid,
+.tk-w[data-tk="esports"] .tk-es-score .tk-es-hid,
+.tk-w[data-tk="esports"] .tk-es-curscore .tk-es-hid,
+.tk-w[data-tk="esports"] .tk-es-sbs .tk-es-hid {
+  font-family: var(--tk-font-text);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tk-mut);
+  letter-spacing: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-es-kfilter .tk-chip {
+  min-height: 32px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-kfl,
+.tk-w[data-tk="esports"] .tk-es-rdl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-kf {
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  align-items: flex-start;
+}
+
+.tk-w[data-tk="esports"] .tk-es-kf.tk-es-new {
+  background: var(--tk-warm-soft);
+}
+
+.tk-w[data-tk="esports"] .tk-es-kt {
+  font-size: 11px;
+  color: var(--tk-mut);
+  width: 38px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-kl {
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.tk-w[data-tk="esports"] .tk-es-kl2 {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-es-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-es-kl2 > .tk-es-dot {
+  margin-right: 6px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-d0 {
+  background: var(--tk-es-d0);
+}
+
+.tk-w[data-tk="esports"] .tk-es-d1 {
+  background: var(--tk-es-d1);
+}
+
+.tk-w[data-tk="esports"] .tk-es-wpn {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--tk-raised);
+  color: var(--tk-ink2);
+}
+
+.tk-w[data-tk="esports"] .tk-es-hs {
+  color: var(--tk-warm-ink);
+  flex-shrink: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-es-victim {
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="esports"] .tk-es-assist {
+  display: block;
+  font-size: 12px;
+  color: var(--tk-mut);
+  margin-left: 14px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-objt {
+  flex: 1;
+  color: var(--tk-acc-ink);
+  font-weight: 600;
+}
+
+.tk-w[data-tk="esports"] .tk-es-rd {
+  gap: 10px;
+  padding: 8px 10px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-rtag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="esports"] .tk-es-rtx {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-es-feedblk {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-sb1 {
+  text-align: right;
+}
+
+.tk-w[data-tk="esports"] .tk-es-sb .tk-es-name {
+  margin-top: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-es-sbs {
+  font-size: 30px;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="esports"] .tk-es-alive {
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-sb1 .tk-es-alive {
+  justify-content: flex-end;
+}
+
+.tk-w[data-tk="esports"] .tk-es-alive i {
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="esports"] .tk-es-sb0 .tk-es-alive i.tk-es-on {
+  background: var(--tk-es-d0);
+}
+
+.tk-w[data-tk="esports"] .tk-es-sb1 .tk-es-alive i.tk-es-on {
+  background: var(--tk-es-d1);
+}
+
+.tk-w[data-tk="esports"] .tk-es-sb .tk-m {
+  margin-top: 4px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-legend {
+  gap: 14px;
+  font-size: 12px;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="esports"] .tk-es-legend .tk-row {
+  gap: 6px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-note {
+  gap: 10px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-notet {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--tk-ink2);
+}
+
+.tk-w[data-tk="esports"] .tk-es-ico {
+  color: var(--tk-mut);
+  flex-shrink: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-es-ico-acc {
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-line {
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="esports"] .tk-es-ls {
+  font-family: var(--tk-font-display);
+  font-size: 20px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-line > .tk-tag {
+  margin-left: auto;
+}
+
+.tk-w[data-tk="esports"] .tk-es-tlist {
+  display: flex;
+  flex-direction: column;
+}
+
+.tk-w[data-tk="esports"] a.tk-es-trow {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tk-line);
+  color: var(--tk-ink);
+  text-decoration: none;
+  gap: 10px;
+}
+
+.tk-w[data-tk="esports"] a.tk-es-trow:last-child {
+  border-bottom: 0;
+}
+
+.tk-w[data-tk="esports"] a.tk-es-trow:hover .tk-es-tteams {
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-trow .tk-es-gb {
+  width: 38px;
+  text-align: center;
+}
+
+.tk-w[data-tk="esports"] .tk-es-tmain {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-es-tteams {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="esports"] .tk-es-follows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-fmain {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-w[data-tk="esports"] .tk-es-fname {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="esports"] .tk-ib.tk-es-unf {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+}
+
+.tk-w[data-tk="esports"]:not([data-editing]) .tk-es-unf {
+  display: none;
+}
+
+.tk-w[data-tk="esports"] .tk-es-next {
+  gap: 10px;
+  font-size: 13px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-thead {
+  gap: 14px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-tname {
+  font-size: 26px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-twhere {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tk-w[data-tk="esports"] .tk-es-form {
+  gap: 6px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-form .tk-es-sp {
+  display: inline-flex;
+  gap: 6px;
+}
+
+:root[data-tk-es-spoil] .tk-w[data-tk="esports"]:not([data-shown]) .tk-es-form .tk-es-sp {
+  display: none;
+}
+
+.tk-w[data-tk="esports"] .tk-es-form .tk-m {
+  margin-right: 4px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+
+.tk-w[data-tk="esports"] .tk-es-ptile {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.tk-w[data-tk="esports"] .tk-es-ptile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-w[data-tk="esports"] .tk-es-pn {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="esports"] .tk-es-pr {
+  font-size: 11px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-tnext {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tk-w[data-tk="esports"] .tk-es-nl {
+  font-size: 14px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-follow {
+  margin-left: auto;
+}
+
+.tk-w[data-tk="esports"] .tk-av.tk-es-pav {
+  width: 56px;
+  height: 56px;
+  font-size: 16px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-pgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-pval {
+  font-family: var(--tk-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="esports"] .tk-es-bracket {
+  display: grid;
+  grid-template-columns: repeat(var(--tk-es-cols, 3), minmax(0, 1fr));
+  gap: 10px;
+  font-size: 12px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-bcol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-bboxes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 8px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-blab {
+  font-size: 10px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-bx {
+  border: 1px solid var(--tk-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.tk-w[data-tk="esports"] .tk-es-bx-live {
+  border-color: var(--tk-warm);
+}
+
+.tk-w[data-tk="esports"] .tk-es-bt {
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-bt + .tk-es-bt {
+  border-top: 1px solid var(--tk-line);
+}
+
+.tk-w[data-tk="esports"] .tk-es-bt span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="esports"] .tk-es-win {
+  font-weight: 600;
+}
+
+.tk-w[data-tk="esports"] .tk-es-lose {
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="esports"] .tk-es-bf {
+  padding: 3px 8px;
+  font-size: 11px;
+  background: var(--tk-raised);
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="esports"] .tk-es-bf-live {
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--tk-warm-soft);
+  color: var(--tk-warm-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-bx-tbd {
+  border-style: dashed;
+  padding: 10px 8px;
+  text-align: center;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="esports"] .tk-es-table .tk-es-plus {
+  color: var(--tk-acc-ink);
+  font-weight: 600;
+}
+
+.tk-w[data-tk="esports"] .tk-es-wlist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tk-w[data-tk="esports"] a.tk-es-wrow {
+  color: var(--tk-ink);
+  text-decoration: none;
+  gap: 10px;
+}
+
+.tk-w[data-tk="esports"] a.tk-es-wrow:hover .tk-es-wl {
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="esports"] .tk-es-wl {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="esports"] .tk-es-maps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tk-w[data-tk="esports"] .tk-es-map {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="esports"] .tk-es-drakes {
+  font-size: 12px;
+}
+
+@media (max-width: 420px) {
+  .tk-w[data-tk="esports"] .tk-es-score {
+    font-size: 36px;
+  }
+
+  .tk-w[data-tk="esports"] .tk-es-gtiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

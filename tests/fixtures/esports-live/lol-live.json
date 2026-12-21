@@ -1,0 +1,137 @@
+{
+ "data": {
+  "schedule": {
+   "events": [
+    {
+     "id": "110000000000000001",
+     "startTime": "2026-10-25T19:00:00Z",
+     "state": "inProgress",
+     "type": "show",
+     "blockName": "Pre-show",
+     "league": {
+      "id": "98767975604431411",
+      "slug": "worlds",
+      "name": "Worlds",
+      "image": "http://static.lolesports.com/leagues/1592594612171_WorldsDarkBG.png",
+      "priority": 1
+     },
+     "streams": []
+    },
+    {
+     "id": "115660540726095037",
+     "startTime": "2026-10-25T19:00:00Z",
+     "state": "inProgress",
+     "type": "match",
+     "blockName": "Swiss",
+     "league": {
+      "id": "98767975604431411",
+      "slug": "worlds",
+      "name": "Worlds",
+      "image": "http://static.lolesports.com/leagues/1592594612171_WorldsDarkBG.png",
+      "priority": 1
+     },
+     "tournament": {
+      "id": "115660540725177488"
+     },
+     "match": {
+      "id": "115660540726095037",
+      "teams": [
+       {
+        "id": "105398204081929025",
+        "name": "Movistar KOI",
+        "slug": "movistar-koi",
+        "code": "MKOI",
+        "image": "http://static.lolesports.com/teams/1734012609283_MKOI_FullColor_Blue.png",
+        "result": {
+         "outcome": null,
+         "gameWins": 0
+        },
+        "record": {
+         "wins": 2,
+         "losses": 1
+        }
+       },
+       {
+        "id": "100725845018863243",
+        "name": "Dplus KIA",
+        "slug": "dplus-kia",
+        "code": "DK",
+        "image": "http://static.lolesports.com/teams/DK.png",
+        "result": {
+         "outcome": null,
+         "gameWins": 1
+        },
+        "record": {
+         "wins": 2,
+         "losses": 1
+        }
+       }
+      ],
+      "strategy": {
+       "type": "bestOf",
+       "count": 3
+      }
+     },
+     "streams": []
+    },
+    {
+     "id": "115660540726095041",
+     "startTime": "2026-10-25T21:00:00Z",
+     "state": "inProgress",
+     "type": "match",
+     "blockName": "Swiss",
+     "league": {
+      "id": "98767975604431411",
+      "slug": "worlds",
+      "name": "Worlds",
+      "image": "http://static.lolesports.com/leagues/1592594612171_WorldsDarkBG.png",
+      "priority": 1
+     },
+     "tournament": {
+      "id": "115660540725177488"
+     },
+     "match": {
+      "id": "115660540726095041",
+      "teams": [
+       {
+        "id": "99566405941863385",
+        "name": "LYON",
+        "slug": "lyon",
+        "code": "LYON",
+        "image": "http://static.lolesports.com/teams/1743717443673_isotypelyon-03.png",
+        "result": {
+         "outcome": null,
+         "gameWins": 0
+        },
+        "record": {
+         "wins": 2,
+         "losses": 1
+        }
+       },
+       {
+        "id": "100205573495116443",
+        "name": "Gen.G Esports",
+        "slug": "geng",
+        "code": "GEN",
+        "image": "http://static.lolesports.com/teams/1773829250929_GENGLOGO_GOLD.png",
+        "result": {
+         "outcome": null,
+         "gameWins": 0
+        },
+        "record": {
+         "wins": 2,
+         "losses": 1
+        }
+       }
+      ],
+      "strategy": {
+       "type": "bestOf",
+       "count": 3
+      }
+     },
+     "streams": []
+    }
+   ]
+  }
+ }
+}

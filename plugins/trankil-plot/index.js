@@ -1,10 +1,10 @@
-import { SLOT_POSITIONS, fold, json, localize, makeT, queryLocale, tKey, widget } from "./_kit/kit.js";
-import { compile } from "./lib/expr.js";
-import { HEIGHT, WIDTH, fmt, rangeText, renderInner, validRange } from "./lib/plot.js";
+import { SLOT_POSITIONS, fold, json, localize, makeT, offerAiTools, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { compile, constantOf } from "./lib/expr.js";
+import { DEFAULT_RANGE, HEIGHT, WIDTH, fmt, rangeText, renderInner, validRange } from "./lib/plot.js";
 
 const NS = "trankil-plot-slot";
 const KIND = "plot";
-const DEFAULT_RANGE = [-10, 10];
 const MAX_QUERY = 200;
 const LIB_FILES = { "/plot.js": "lib/plot.js", "/expr.js": "lib/expr.js" };
 
@@ -54,23 +54,12 @@ const _french = (source) => {
   return out === folded ? null : out;
 };
 
-const _constant = (source) => {
-  try {
-    const c = compile(source);
-    if (c.usesX) return NaN;
-    const v = c.fn(0);
-    return Number.isFinite(v) ? v : NaN;
-  } catch {
-    return NaN;
-  }
-};
-
 const _split = (rest) => {
   for (const pattern of RANGES) {
     const m = rest.match(pattern);
     if (!m) continue;
-    const from = _constant(m[2]);
-    const to = _constant(m[3]);
+    const from = constantOf(m[2]);
+    const to = constantOf(m[3]);
     if (Number.isFinite(from) && Number.isFinite(to)) return { source: m[1], from, to };
   }
   return { source: rest, from: DEFAULT_RANGE[0], to: DEFAULT_RANGE[1] };
@@ -163,6 +152,7 @@ export const slot = {
   init(ctx) {
     _readFile = typeof ctx?.readFile === "function" ? ctx.readFile : null;
     _sources.clear();
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   trigger(query) {

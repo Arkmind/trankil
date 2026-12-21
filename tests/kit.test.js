@@ -33,3 +33,38 @@ describe("kit localize", () => {
   });
   test("without a translator, nothing changes", () => expect(localize({}, "{{ t:ns.sunset }}", "fr")).toBe("{{ t:ns.sunset }}"));
 });
+
+describe("kit AI tools registry", () => {
+  const REGISTRY = Symbol.for("trankil.ai.tools");
+  const tool = (name, group = "weather") => ({ name, group, description: "d", parameters: { type: "object", properties: {} }, run: async () => ({ text: "ok" }) });
+
+  test("a widget offers tools from init, and switching it off in settings hides them", async () => {
+    const saved = globalThis[REGISTRY];
+    delete globalThis[REGISTRY];
+    try {
+      const { offerAiTools, aiTools, aiService } = await import("../shared/kit/kit.js");
+      const seen = [];
+      const slot = { configure: (settings) => seen.push(settings.unit) };
+      offerAiTools(slot, { tools: [tool("weather"), tool("Bad Name"), { ...tool("no_run"), run: null }, tool("x", "Bad Group")], services: { "weather.city": () => "Lyon" } });
+      expect(aiTools().map((t) => t.name)).toEqual(["weather"]);
+      expect(aiService("weather.city")()).toBe("Lyon");
+      slot.configure({ disabled: "true", unit: "c" });
+      expect(aiTools()).toEqual([]);
+      expect(aiService("weather.city")).toBe(null);
+      slot.configure({ disabled: "false", unit: "f" });
+      expect(aiTools()).toHaveLength(1);
+      expect(seen).toEqual(["c", "f"]);
+      offerAiTools(slot, { tools: [tool("weather"), tool("air_quality")] });
+      slot.configure({ unit: "k" });
+      expect(seen).toEqual(["c", "f", "k"]);
+      expect(aiTools().map((t) => t.name)).toEqual(["weather", "air_quality"]);
+      const bare = {};
+      offerAiTools(bare, { tools: [tool("plot", "charts")] });
+      bare.configure({ disabled: true });
+      expect(aiTools().map((t) => t.name)).toEqual(["weather", "air_quality"]);
+    } finally {
+      if (saved) globalThis[REGISTRY] = saved;
+      else delete globalThis[REGISTRY];
+    }
+  });
+});

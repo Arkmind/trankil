@@ -1,7 +1,8 @@
-import { SLOT_POSITIONS, chip, esc, fold, localize, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, chip, esc, fold, localize, offerAiTools, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import {
-  ALIASES,
   CATEGORIES,
+  FOLDED_ALIASES,
   TEMPERATURE_FORMULAS,
   UNITS,
   convert,
@@ -9,6 +10,7 @@ import {
   formatFactor,
   formatValue,
   isExact,
+  unitOf,
 } from "./lib/units.js";
 
 const NS = "trankil-units-slot";
@@ -23,9 +25,7 @@ const ACCENTED = /[àâäçéèêëîïôöùûüÿœæ]/i;
 
 const _escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
-const FOLDED = Object.fromEntries(Object.entries(ALIASES).map(([alias, id]) => [fold(alias), id]));
-
-const UNIT_TOKEN = Object.keys(FOLDED)
+const UNIT_TOKEN = Object.keys(FOLDED_ALIASES)
   .sort((a, b) => b.length - a.length)
   .map((alias) => _escapeRe(alias).replace(/ /g, "\\s*"))
   .join("|");
@@ -52,8 +52,6 @@ const PATTERNS = [
 
 const PREFIX = /^(?:(?<fr>convertir|convertis|convertissez|convertisseur|convertion|transformer|calculer)|convert|conversion|converter)\s+(?:(?:des|de|du|les|la|le)\s+|(?:d|l)'\s*)?/;
 const QUESTION = /^(?:comment|quelle\s+est\s+la|quel\s+est\s+le)\s+(?=conv)/;
-
-const _unit = (token) => FOLDED[fold(token)] || null;
 
 export const parseAmount = (raw, lang) => {
   if (raw === undefined || raw === null || raw === "") return 1;
@@ -93,8 +91,8 @@ export const parseQuery = (query) => {
     const m = q.match(pattern.re);
     if (!m) continue;
     const { num, from: rawFrom, to: rawTo, sep } = m.groups;
-    const from = _unit(rawFrom);
-    const to = _unit(rawTo);
+    const from = unitOf(rawFrom);
+    const to = unitOf(rawTo);
     if (!from || !to || from === to || UNITS[from].cat !== UNITS[to].cat) return null;
     if (!num && [rawFrom, rawTo].some((t) => t.length < 2 || AMBIGUOUS_ALONE.has(t))) return null;
     const french = asked || ACCENTED.test(original) || _isFrench(q, { pattern, sep, prefix: prefix?.groups.fr, rawFrom, rawTo });
@@ -177,6 +175,10 @@ export const slot = {
   name: "Trankil · Units",
   description: "Converts length, weight, temperature, speed, data and volume, and keeps converting as you type.",
   position: SLOT_POSITIONS.ABOVE_RESULTS,
+
+  init() {
+    offerAiTools(slot, { tools: toolsFor(slot) });
+  },
 
   trigger(query) {
     return parseQuery(query) !== null;

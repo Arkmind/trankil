@@ -21,6 +21,9 @@
       "verified": "Steam Deck verified",
       "playable": "Steam Deck playable",
       "unsupported": "Not for Steam Deck"
+    },
+    "ai": {
+      "noGame": "No game called “{title}” on Steam"
     }
   }
 }

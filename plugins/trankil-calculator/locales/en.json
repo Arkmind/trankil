@@ -21,6 +21,9 @@
       "point": "Decimal point",
       "back": "Delete last character",
       "equals": "Equals"
+    },
+    "ai": {
+      "failed": "This expression could not be worked out"
     }
   }
 }

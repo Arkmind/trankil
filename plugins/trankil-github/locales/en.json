@@ -11,6 +11,9 @@
     "source": "GitHub API",
     "issues": "Issues",
     "releases": "Releases",
+    "ai": {
+      "none": "No GitHub repository {repo}"
+    },
     "settings": {
       "token": {
         "label": "GitHub token",

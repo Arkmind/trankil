@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, esc, fetchJson, localize, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, fetchJson, localize, offerAiTools, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { extractDoc } from "./lib/doc.js";
 import { matches, parseQuery } from "./lib/query.js";
 
@@ -85,6 +86,7 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-mdn"}:docs`, CACHE_TTL_MS) ?? null;
+    offerAiTools(slot, { tools: toolsFor(slot, { fetch: ctx.fetch, load: _load }) });
   },
 
   trigger(query) {

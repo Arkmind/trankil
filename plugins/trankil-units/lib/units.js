@@ -1,3 +1,5 @@
+import { fold } from "../_kit/kit.js";
+
 export const CATEGORIES = Object.freeze({
   length: { def: ["mi", "km"], units: ["mm", "cm", "m", "km", "in", "ft", "yd", "mi", "nmi"] },
   weight: { def: ["kg", "lb"], units: ["mg", "g", "kg", "t", "oz", "lb", "st", "ton"] },
@@ -81,6 +83,10 @@ export const TEMPERATURE_FORMULAS = Object.freeze({
 export const ALIASES = Object.freeze(
   Object.fromEntries(Object.entries(UNITS).flatMap(([id, unit]) => unit.aliases.map((alias) => [alias, id]))),
 );
+
+export const FOLDED_ALIASES = Object.freeze(Object.fromEntries(Object.entries(ALIASES).map(([alias, id]) => [fold(alias), id])));
+
+export const unitOf = (token) => FOLDED_ALIASES[fold(token)] || null;
 
 export const convert = (value, from, to) => {
   const a = UNITS[from];

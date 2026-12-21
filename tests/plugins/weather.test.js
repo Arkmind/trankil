@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-weather");
 const BANKS = { en: bank, fr: await readLocale("trankil-weather", "fr") };
@@ -295,5 +295,59 @@ describe("trankil-weather rendering", () => {
     const empty = await render("weather in lyon", { fetch: nowhere });
     expect(empty.html).toBe("");
     expect(empty.fetch.calls).toHaveLength(1);
+  });
+});
+
+describe("trankil-weather: the weather tool for AI mode", () => {
+  const toolWith = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.weather;
+
+  test("offers weather in the weather group, with now, the next hours and the week", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["weather"]);
+    expect(tools.weather.group).toBe("weather");
+    expect(tools.weather.call({ place: "Lyon" })).toBe('weather("Lyon")');
+    expect(tools.weather.call({})).toBe("weather()");
+    const out = await (await toolWith(routes())).run({ place: "Lyon" }, aiContext({ locale: "en-GB" }));
+    expect(out.text).toContain("Weather for Lyon, Auvergne-Rhône-Alpes, France, from Open-Meteo.");
+    expect(out.text).toContain("time zone Europe/Paris");
+    expect(out.text).toContain("Now (2026-12-20 11:30): 6 °C, feels like 3 °C, cloudy.");
+    expect(out.text).toContain("18:00 6 °C, rain, 60% chance of rain; 19:00");
+    expect(out.text).toContain("- Mon 2026-12-21: 4 °C to 9 °C, rain, 80% chance of rain");
+    expect(out.summary).toBe("6 °C, cloudy in Lyon");
+    expect(out.sources).toEqual([expect.objectContaining({ url: "https://open-meteo.com/", name: "Open-Meteo" })]);
+  });
+
+  test("answers in °F for en-US and in French on a French conversation", async () => {
+    slot.t = makeLocaleTranslate(BANKS);
+    try {
+      const tool = await toolWith(routes());
+      const us = await tool.run({ place: "Lyon" }, aiContext({ locale: "en-US" }));
+      expect(us.text).toContain("temperatures in °F");
+      expect(us.summary).toBe("43 °F, cloudy in Lyon");
+      const fr = await tool.run({ place: "Lyon" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(fr.summary).toBe("6 °C, nuageux à Lyon");
+      expect(fr.text).toContain("cloudy");
+    } finally {
+      slot.t = makeTranslate(bank);
+    }
+  });
+
+  test("uses the default place when none is given, and says when there is none or nothing matches", async () => {
+    slot.configure({ location: "Lyon" });
+    const tool = await toolWith(routes());
+    expect((await tool.run({}, aiContext())).summary).toBe("43 °F, cloudy in Lyon");
+    slot.configure({ location: "off" });
+    const none = await tool.run({}, aiContext());
+    expect(none.text).toContain("no default place");
+    expect(none.summary).toBe("No place given");
+    const nowhere = await toolWith(fakeFetch([[/geocoding/, { generationtime_ms: 0.1 }]]));
+    const out = await nowhere.run({ place: "Atlantis" }, aiContext());
+    expect(out.text).toContain('No place called "Atlantis" was found');
+    expect(out.summary).toBe("No place found for Atlantis");
+  });
+
+  test("throws when Open-Meteo fails", async () => {
+    const tool = await toolWith(fakeFetch([[/geocoding/, LYON], [/forecast/, new Response("busy", { status: 503 })]]));
+    await expect(tool.run({ place: "Lyon" }, aiContext())).rejects.toThrow();
   });
 });

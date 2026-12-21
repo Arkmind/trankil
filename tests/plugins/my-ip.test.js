@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, routes, bank, mod } = await loadPlugin("trankil-my-ip");
 const { parseQuery } = mod;
@@ -240,5 +240,58 @@ describe("trankil-my-ip speed routes", () => {
   test("heavy routes are rate limited by degoog", () => {
     expect(route("get", "/down").rateLimit).toBe(true);
     expect(route("post", "/up").rateLimit).toBe(true);
+  });
+});
+
+describe("trankil-my-ip tools for AI mode", () => {
+  const tools = async (fetch, settings = {}) => {
+    slot.configure(settings);
+    return (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools;
+  };
+
+  test("offers instance_ip in the speed group, only while the egress lookup is on", async () => {
+    const offered = await tools(ipinfo());
+    expect(Object.keys(offered)).toEqual(["instance_ip"]);
+    expect(offered.instance_ip.group).toBe("speed");
+    expect(offered.instance_ip.call({})).toBe("ipinfo.instance()");
+    expect(offered.instance_ip.available({ authenticated: false })).toBe(true);
+    slot.configure({ egress: "false" });
+    expect(offered.instance_ip.available({ authenticated: true })).toBe(false);
+  });
+
+  test("tells where searches leave from, says it cannot see the visitor's own address or speed, and fakes no numbers", async () => {
+    const fetch = ipinfo();
+    const { instance_ip } = await tools(fetch);
+    const out = await instance_ip.run({}, aiContext());
+    expect(fetch.calls.map((c) => c.url)).toEqual(["https://ipinfo.io/json"]);
+    expect(out.text).toBe(
+      [
+        "This instance's searches leave from 203.0.113.42 (Example VPN BV, Amsterdam, NL), as ipinfo.io sees it: websites see this address, never the user's.",
+        'The tools cannot see the user\'s own IP address or measure their connection. The My IP card shows the address this instance sees them as and runs a speed test between their browser and this instance: search "my ip" or "speed test".',
+      ].join("\n"),
+    );
+    expect(out.text).not.toMatch(/Mb\/s|\bms\b/);
+    expect(out.summary).toBe("Searches leave from 203.0.113.42 · Example VPN BV, Amsterdam, NL");
+    expect(out.sources).toEqual([{ title: "203.0.113.42 - ipinfo.io", url: "https://ipinfo.io/203.0.113.42", snippet: "Example VPN BV, Amsterdam, NL", name: "ipinfo.io" }]);
+  });
+
+  test("points at the user's LibreSpeed when the speed test is off, and sums up in French", async () => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate(BANKS);
+    try {
+      const { instance_ip } = await tools(fakeFetch([[/^https:\/\/ipinfo\.io\/json$/, { ip: "203.0.113.42" }]]), { speedTest: "false", librespeedUrl: "https://speed.example.home" });
+      const out = await instance_ip.run({}, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(out.text).toContain('The My IP card shows the address this instance sees them as: search "my ip".');
+      expect(out.text).toContain("The user also has their own LibreSpeed for a full speed test.");
+      expect(out.summary).toBe("Les recherches partent de 203.0.113.42");
+      expect(out.sources[1]).toEqual({ title: "LibreSpeed", url: "https://speed.example.home/", snippet: "The user's own speed test.", name: "LibreSpeed" });
+    } finally {
+      slot.t = t;
+    }
+  });
+
+  test("throws when ipinfo.io fails", async () => {
+    const { instance_ip } = await tools(fakeFetch([[/ipinfo/, new Response("rate limited", { status: 429 })]]));
+    await expect(instance_ip.run({}, aiContext())).rejects.toThrow();
   });
 });

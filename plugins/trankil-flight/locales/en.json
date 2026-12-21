@@ -28,6 +28,10 @@
       "scheduleOnly": "Timetable only, no live data for these airports.",
       "updatedNow": "Updated just now.",
       "updatedAgo": "Updated {min} min ago."
+    },
+    "ai": {
+      "summary": "{number}: {status}, {from} → {to}",
+      "notFound": "No flight found for {number}"
     }
   }
 }

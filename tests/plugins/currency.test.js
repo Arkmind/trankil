@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, routes, bank, mod } = await loadPlugin("trankil-currency");
 const { parseQuery, parseAmount } = mod;
@@ -156,5 +156,67 @@ describe("trankil-currency rendering", () => {
     expect(body.d.startsWith("M")).toBe(true);
     expect(body.min).toBe(159.58);
     expect(body.max).toBe(162.71);
+  });
+});
+
+describe("trankil-currency: the convert_currency tool for AI mode", () => {
+  const ECB = "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html";
+  const toolWith = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.convert_currency;
+
+  test("offers convert_currency in the convert group and converts at the ECB rate, with the ECB page as source", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["convert_currency"]);
+    expect(tools.convert_currency.group).toBe("convert");
+    expect(tools.convert_currency.available).toBeUndefined();
+    expect(tools.convert_currency.call({ amount: 12, from: "eur", to: "jpy" })).toBe('ecb.convert(12, "EUR", "JPY")');
+
+    const fetch = frankfurter();
+    const out = await (await toolWith(fetch)).run({ amount: 12, from: "eur", to: "JPY" }, aiContext());
+    expect(fetch.calls).toHaveLength(1);
+    expect(out.text).toBe(
+      "12 EUR = 1932.96 JPY at the ECB reference rate of 2026-12-18 (1 EUR = 161.08 JPY). Over the last month, 1 EUR was worth between 159.58 and 162.71 JPY.",
+    );
+    expect(out.summary).toBe("€12.00 = ¥1,933 (ECB, Dec 18)");
+    expect(out.sources).toEqual([
+      { title: "ECB euro reference rates: EUR to JPY, 2026-12-18", url: ECB, snippet: "12 EUR = 1932.96 JPY at the ECB reference rate of 2026-12-18 (1 EUR = 161.08 JPY).", name: "ECB" },
+    ]);
+  });
+
+  test("shares the widget's series cache", async () => {
+    const fetch = frankfurter();
+    const tool = await toolWith(fetch);
+    await tool.run({ amount: 1, from: "EUR", to: "JPY" }, aiContext());
+    await tool.run({ amount: 50, from: "EUR", to: "JPY" }, aiContext());
+    expect(fetch.calls).toHaveLength(1);
+  });
+
+  test("a French conversation gets a French summary", async () => {
+    const saved = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-currency", "fr") });
+    try {
+      const tool = await toolWith(frankfurter());
+      const out = await tool.run({ amount: 12, from: "EUR", to: "JPY" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(out.summary).toBe("12,00\u00a0€ = 1\u202f933\u00a0JPY (BCE, 18 déc.)");
+      expect((await tool.run({ amount: 1, from: "EUR", to: "BTC" }, aiContext({ locale: "fr-FR", lang: "fr" }))).summary).toBe("Pas de taux BCE pour BTC");
+    } finally {
+      slot.t = saved;
+    }
+  });
+
+  test("unknown currencies and bad amounts are explained without a request", async () => {
+    const fetch = frankfurter();
+    const tool = await toolWith(fetch);
+    const btc = await tool.run({ amount: 1, from: "BTC", to: "EUR" }, aiContext());
+    expect(btc.text).toContain("The ECB publishes no reference rate for BTC. It has rates for AUD, BGN");
+    expect(btc.summary).toBe("No ECB rate for BTC");
+    expect((await tool.run({ amount: "lots", from: "EUR", to: "USD" }, aiContext())).text).toContain("two three-letter currency codes");
+    expect((await tool.run({ amount: 1, from: "euro", to: "USD" }, aiContext())).text).toContain("two three-letter currency codes");
+    expect(await tool.run({ amount: 5, from: "EUR", to: "EUR" }, aiContext())).toEqual({ text: "5 EUR = 5 EUR.", summary: "€5.00 = €5.00" });
+    expect(fetch.calls).toHaveLength(0);
+  });
+
+  test("throws when the rate service fails", async () => {
+    const tool = await toolWith(fakeFetch([[/frankfurter/, new Response("nope", { status: 503 })]]));
+    await expect(tool.run({ amount: 12, from: "EUR", to: "JPY" }, aiContext())).rejects.toThrow("HTTP 503");
   });
 });

@@ -19,6 +19,12 @@
     "played": "Played",
     "points": "Pts",
     "fullTable": "Full table",
-    "matchPage": "Match details"
+    "matchPage": "Match details",
+    "ai": {
+      "score": "{home} {score} {away} · {status}",
+      "upcoming": "{match} · {when}",
+      "notFound": "No team found for {team}",
+      "noMatch": "No recent or upcoming match for {team}"
+    }
   }
 }

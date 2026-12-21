@@ -35,6 +35,9 @@
       "crew": "Équipe technique",
       "lighting": "Éclairage",
       "creator": "Création"
+    },
+    "ai": {
+      "noPerson": "Personne du nom de « {name} » sur TMDB"
     }
   }
 }

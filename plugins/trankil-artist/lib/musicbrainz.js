@@ -139,3 +139,13 @@ export const lookupArtist = (context, cache, mbid) =>
       wikidata: _wikidata(a.relations),
     };
   });
+
+export const lifeSpan = (tr, artist, locale) => {
+  if (!artist.begin) return "";
+  if (artist.end) return tr("span", { from: artist.begin, to: artist.end }, locale);
+  if (artist.ended) return "";
+  if (artist.type !== "Person") return tr("since", { from: artist.begin }, locale);
+  if (artist.gender === "Female") return tr("bornFemale", { year: artist.begin }, locale);
+  if (artist.gender === "Male") return tr("bornMale", { year: artist.begin }, locale);
+  return tr("born", { year: artist.begin }, locale);
+};

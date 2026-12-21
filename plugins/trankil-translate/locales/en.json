@@ -27,6 +27,11 @@
         "placeholder": "en",
         "description": "Language code to translate into when the text is already in the visitor's language. Empty means English, or French for English speakers."
       }
+    },
+    "ai": {
+      "done": "{from} → {to}: {text}",
+      "into": "{to}: {text}",
+      "unsupported": "No translation into “{lang}”"
     }
   }
 }

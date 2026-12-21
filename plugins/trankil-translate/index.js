@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, esc, fetchJson, json, link, localize, makeT, queryLocale, safeUrl, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, fetchJson, json, link, localize, makeT, offerAiTools, queryLocale, safeUrl, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { htmlToText } from "./lib/text.js";
 import { parseQuery } from "./lib/query.js";
 
@@ -173,6 +174,12 @@ ${view.also.length ? `<p class="tk-p tk-tr-also">${tr("also", { list: view.also.
   });
 };
 
+const _aiLanguages = () => _languages({ fetch: _routeFetch });
+
+const _aiSignal = (signal) => (signal ? AbortSignal.any([signal, AbortSignal.timeout(timing.routeTimeoutMs)]) : AbortSignal.timeout(timing.routeTimeoutMs));
+
+const _aiTranslate = (q, source, target, signal) => _translate({ fetch: _routeFetch }, q, source, target, 0, _aiSignal(signal));
+
 const _otherLanguage = (target, codes) => {
   const pick = _fallback && _fallback !== target ? _fallback : target === "en" ? "fr" : "en";
   return !codes || codes.has(pick) ? pick : [...codes].find((c) => c !== target) || pick;
@@ -216,6 +223,7 @@ export const slot = {
   init(ctx) {
     _routeFetch = ctx.fetch;
     _langCache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-translate"}:languages`, LANG_TTL_MS) ?? null;
+    offerAiTools(slot, { tools: toolsFor(slot, { ready: () => Boolean(_url), languages: _aiLanguages, translate: _aiTranslate, displayName: _displayName }) });
   },
 
   trigger(query) {

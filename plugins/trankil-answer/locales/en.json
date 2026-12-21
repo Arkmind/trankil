@@ -4,6 +4,10 @@
     "description": "Answers “what is”, “who is” and “why” questions with the opening lines of the matching Wikipedia article.",
     "label": "Quick answer",
     "quick": "Quick answer",
-    "more": "Read more"
+    "more": "Read more",
+    "ai": {
+      "found": "Wikipedia: {title}",
+      "none": "No Wikipedia article for “{topic}”"
+    }
   }
 }

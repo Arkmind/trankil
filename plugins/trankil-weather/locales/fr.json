@@ -43,6 +43,11 @@
       "snowShowers": "Averses de neige",
       "storm": "Orages",
       "stormHail": "Orages avec grêle"
+    },
+    "ai": {
+      "summary": "{temp}, {cond} à {place}",
+      "notFound": "Aucun lieu trouvé pour {place}",
+      "noPlace": "Aucun lieu indiqué"
     }
   }
 }

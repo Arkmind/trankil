@@ -45,6 +45,10 @@
       "ads": "With ads · {name}",
       "rent": "Rent · {name}",
       "buy": "Buy · {name}"
+    },
+    "ai": {
+      "noSeries": "No series called “{title}” on TMDB",
+      "watch": "{title} · {country}: {list}"
     }
   }
 }

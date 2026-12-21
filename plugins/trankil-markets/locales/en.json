@@ -36,6 +36,10 @@
       "bel20": "Euronext Brussels",
       "ftsemib": "Borsa Italiana",
       "tsx": "Toronto Stock Exchange"
+    },
+    "ai": {
+      "summary": "{name}: {value} ({change}), {state}",
+      "notFound": "{name} is not a covered index"
     }
   }
 }

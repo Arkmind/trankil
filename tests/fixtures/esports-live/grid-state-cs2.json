@@ -1,0 +1,530 @@
+{
+ "data": {
+  "seriesState": {
+   "id": "2900001",
+   "started": true,
+   "finished": false,
+   "teams": [
+    {
+     "id": "81001",
+     "name": "Team Nova",
+     "score": 1
+    },
+    {
+     "id": "81002",
+     "name": "Borealis",
+     "score": 0
+    }
+   ],
+   "games": [
+    {
+     "sequenceNumber": 1,
+     "started": true,
+     "finished": true,
+     "map": {
+      "name": "inferno"
+     },
+     "clock": {
+      "currentSeconds": 0
+     },
+     "teams": [
+      {
+       "id": "81001",
+       "name": "Team Nova",
+       "score": 13,
+       "side": "terrorists",
+       "players": [
+        {
+         "name": "zephyr",
+         "alive": true
+        },
+        {
+         "name": "Orbit",
+         "alive": true
+        },
+        {
+         "name": "nimbus",
+         "alive": true
+        },
+        {
+         "name": "Sable",
+         "alive": true
+        },
+        {
+         "name": "Pike",
+         "alive": true
+        }
+       ]
+      },
+      {
+       "id": "81002",
+       "name": "Borealis",
+       "score": 9,
+       "side": "counter-terrorists",
+       "players": [
+        {
+         "name": "Kestrel",
+         "alive": true
+        },
+        {
+         "name": "Lyra",
+         "alive": true
+        },
+        {
+         "name": "Tarn",
+         "alive": true
+        },
+        {
+         "name": "Finch",
+         "alive": true
+        },
+        {
+         "name": "Wren",
+         "alive": true
+        }
+       ]
+      }
+     ],
+     "segments": [
+      {
+       "sequenceNumber": 22,
+       "type": "round",
+       "finished": true,
+       "teams": [
+        {
+         "id": "81001",
+         "side": "terrorists",
+         "won": true,
+         "winType": "bombExploded",
+         "players": [
+          {
+           "name": "zephyr",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Orbit",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "nimbus",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Sable",
+           "kills": 1,
+           "firstKill": true
+          },
+          {
+           "name": "Pike",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        },
+        {
+         "id": "81002",
+         "side": "counter-terrorists",
+         "won": false,
+         "winType": "",
+         "players": [
+          {
+           "name": "Kestrel",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Lyra",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Tarn",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Finch",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Wren",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "sequenceNumber": 2,
+     "started": true,
+     "finished": false,
+     "map": {
+      "name": "de_mirage"
+     },
+     "clock": {
+      "currentSeconds": 74
+     },
+     "teams": [
+      {
+       "id": "81002",
+       "name": "Borealis",
+       "score": 11,
+       "side": "terrorists",
+       "players": [
+        {
+         "name": "Kestrel",
+         "alive": true
+        },
+        {
+         "name": "Lyra",
+         "alive": true
+        },
+        {
+         "name": "Tarn",
+         "alive": false
+        },
+        {
+         "name": "Finch",
+         "alive": false
+        },
+        {
+         "name": "Wren",
+         "alive": false
+        }
+       ]
+      },
+      {
+       "id": "81001",
+       "name": "Team Nova",
+       "score": 8,
+       "side": "counter-terrorists",
+       "players": [
+        {
+         "name": "zephyr",
+         "alive": true
+        },
+        {
+         "name": "Orbit",
+         "alive": true
+        },
+        {
+         "name": "nimbus",
+         "alive": true
+        },
+        {
+         "name": "Sable",
+         "alive": false
+        },
+        {
+         "name": "Pike",
+         "alive": false
+        }
+       ]
+      }
+     ],
+     "segments": [
+      {
+       "sequenceNumber": 17,
+       "type": "round",
+       "finished": true,
+       "teams": [
+        {
+         "id": "81001",
+         "side": "counter-terrorists",
+         "won": false,
+         "winType": "",
+         "players": [
+          {
+           "name": "zephyr",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Orbit",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "nimbus",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Sable",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Pike",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        },
+        {
+         "id": "81002",
+         "side": "terrorists",
+         "won": true,
+         "winType": "opponentEliminated",
+         "players": [
+          {
+           "name": "Kestrel",
+           "kills": 2,
+           "firstKill": false
+          },
+          {
+           "name": "Lyra",
+           "kills": 1,
+           "firstKill": true
+          },
+          {
+           "name": "Tarn",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Finch",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Wren",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "sequenceNumber": 18,
+       "type": "round",
+       "finished": true,
+       "teams": [
+        {
+         "id": "81001",
+         "side": "counter-terrorists",
+         "won": false,
+         "winType": "",
+         "players": [
+          {
+           "name": "zephyr",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Orbit",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "nimbus",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Sable",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Pike",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        },
+        {
+         "id": "81002",
+         "side": "terrorists",
+         "won": true,
+         "winType": "bombExploded",
+         "players": [
+          {
+           "name": "Kestrel",
+           "kills": 1,
+           "firstKill": true
+          },
+          {
+           "name": "Lyra",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Tarn",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Finch",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Wren",
+           "kills": 1,
+           "firstKill": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "sequenceNumber": 19,
+       "type": "round",
+       "finished": true,
+       "teams": [
+        {
+         "id": "81001",
+         "side": "counter-terrorists",
+         "won": true,
+         "winType": "bombDefused",
+         "players": [
+          {
+           "name": "zephyr",
+           "kills": 3,
+           "firstKill": true
+          },
+          {
+           "name": "Orbit",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "nimbus",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Sable",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Pike",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        },
+        {
+         "id": "81002",
+         "side": "terrorists",
+         "won": false,
+         "winType": "",
+         "players": [
+          {
+           "name": "Kestrel",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Lyra",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Tarn",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Finch",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Wren",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "sequenceNumber": 20,
+       "type": "round",
+       "finished": false,
+       "teams": [
+        {
+         "id": "81001",
+         "side": "counter-terrorists",
+         "won": false,
+         "winType": "",
+         "players": [
+          {
+           "name": "zephyr",
+           "kills": 1,
+           "firstKill": false
+          },
+          {
+           "name": "Orbit",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "nimbus",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Sable",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Pike",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        },
+        {
+         "id": "81002",
+         "side": "terrorists",
+         "won": false,
+         "winType": "",
+         "players": [
+          {
+           "name": "Kestrel",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Lyra",
+           "kills": 2,
+           "firstKill": true
+          },
+          {
+           "name": "Tarn",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Finch",
+           "kills": 0,
+           "firstKill": false
+          },
+          {
+           "name": "Wren",
+           "kills": 0,
+           "firstKill": false
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

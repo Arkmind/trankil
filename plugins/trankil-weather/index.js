@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, esc, fetchJson, link, localize, makeT, queryLocale, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, fetchJson, link, localize, makeT, offerAiTools, queryLocale, safeLocale, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { bigIcon, condition, isWet, smallIcon } from "./lib/icons.js";
 import { dayIndex, parseQuery } from "./lib/parse.js";
 import { geoLang, AUTO_PLACE, locationSetting, resolvePlace } from "./lib/place.js";
@@ -24,6 +25,7 @@ let _location = AUTO_PLACE;
 let _units = "auto";
 let _forecasts = null;
 let _places = null;
+let _ctx = null;
 
 const _plain = (slot, key, vars, locale) => {
   const full = `${NS}.${key}`;
@@ -215,6 +217,14 @@ export const slot = {
   init(ctx) {
     _forecasts = ctx.useCache?.("ext:trankil-weather:forecast", FORECAST_TTL_MS) ?? null;
     _places = ctx.useCache?.("ext:trankil-weather:places", GEO_TTL_MS) ?? null;
+    _ctx = ctx;
+    offerAiTools(slot, {
+      tools: toolsFor(slot, {
+        place: (name, locale) => resolvePlace(_ctx, { place: name, strict: false }, _location, { lang: geoLang(locale), cache: _places }),
+        forecast: (place) => _forecast(_ctx, place),
+        unit: (locale) => _unitFor(safeLocale(locale)),
+      }),
+    });
   },
 
   trigger(query) {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 import { isPrivateIp, resolver } from "../../plugins/trankil-prices/lib/jsonld.js";
 
 const PUBLIC_LOOKUP = async () => [{ address: "93.184.216.34", family: 4 }];
@@ -388,5 +388,95 @@ describe("trankil-prices rendering", () => {
     expect(out.html).toContain('data-tk="prices"');
     expect(fetch.calls.every((c) => /^https:\/\/[a-z0-9.-]+\.[a-z]+\//.test(c.url))).toBe(true);
     expect(out.html).not.toMatch(/href="(?!https?:)/);
+  });
+});
+
+describe("trankil-prices: the compare_prices tool for AI mode", () => {
+  const PAGE_RESULTS = RESULTS.map(({ title, url }, i) => ({ n: i + 1, title, url }));
+  const toolWith = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.compare_prices;
+
+  test("offers compare_prices in the prices group, always available", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["compare_prices"]);
+    expect(tools.compare_prices.group).toBe("prices");
+    expect(tools.compare_prices.available).toBeUndefined();
+    expect(tools.compare_prices.call({ product: "Calmboard 75" })).toBe('prices("Calmboard 75")');
+    expect(tools.compare_prices.call({ product: "Calmboard 75", urls: ["https://a.example/x", 4] })).toBe('prices("Calmboard 75", 1 page)');
+  });
+
+  test("reads the shop pages among the page's results with the widget's extraction, cheapest first, shops as sources", async () => {
+    const fetch = shops();
+    const out = await (await toolWith(fetch)).run({ product: "Calmboard 75" }, aiContext({ results: PAGE_RESULTS }));
+    const hosts = fetch.calls.map((c) => new URL(c.url).hostname).sort();
+    expect(hosts).toEqual(["compact-keys.fr", "kbdshop.eu", "news.example-tech.com", "us-keys.com", "www.clavier-co.fr", "www.lebonmatos.fr"]);
+    expect(out.text.split("\n")).toEqual([
+      'Prices for "Calmboard 75" read from the shop pages\' schema.org data, cheapest first:',
+      '1. lebonmatos.fr: 92 EUR, used - "Clavier Calmboard 75 d\'occasion" https://www.lebonmatos.fr/calmboard-75-occasion',
+      '2. Clavier & Co: 119 EUR, free delivery - "Calmboard 75 Wireless Mechanical Keyboard" https://www.clavier-co.fr/calmboard-75',
+      '3. Kbd Shop: 124 EUR - "Calmboard 75 (ISO FR)" https://kbdshop.eu/products/calmboard-75',
+      "Prices change: tell the user to check the shop.",
+    ]);
+    expect(out.summary).toBe("From €92 at lebonmatos.fr, 3 shops");
+    expect(out.sources).toEqual([
+      { title: "Clavier Calmboard 75 d'occasion - lebonmatos.fr", url: "https://www.lebonmatos.fr/calmboard-75-occasion", snippet: "92 EUR, used at lebonmatos.fr", name: "lebonmatos.fr" },
+      { title: "Calmboard 75 Wireless Mechanical Keyboard - Clavier & Co", url: "https://www.clavier-co.fr/calmboard-75", snippet: "119 EUR, free delivery at Clavier & Co", name: "Clavier & Co" },
+      { title: "Calmboard 75 (ISO FR) - Kbd Shop", url: "https://kbdshop.eu/products/calmboard-75", snippet: "124 EUR at Kbd Shop", name: "Kbd Shop" },
+    ]);
+  });
+
+  test("a French conversation gets a French summary, in euros", async () => {
+    const english = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const tool = await toolWith(shops());
+      const out = await tool.run({ product: "Calmboard 75" }, aiContext({ locale: "fr-FR", lang: "fr", results: PAGE_RESULTS }));
+      expect(out.summary).toBe("Dès 92\u00a0€ chez lebonmatos.fr, 3 boutiques");
+      const none = await tool.run({ product: "Calmboard 99" }, aiContext({ locale: "fr-FR", lang: "fr", results: PAGE_RESULTS }));
+      expect(none.summary).toBe("Aucun prix trouvé pour « Calmboard 99 »");
+    } finally {
+      slot.t = english;
+    }
+  });
+
+  test("reads the URLs the model gives instead of the page's results", async () => {
+    const fetch = shops();
+    const out = await (await toolWith(fetch)).run({ product: "Calmboard 75", urls: ["https://kbdshop.eu/products/calmboard-75"] }, aiContext({ results: PAGE_RESULTS }));
+    expect(fetch.calls.map((c) => c.url)).toEqual(["https://kbdshop.eu/products/calmboard-75"]);
+    expect(out.summary).toBe("€124 at Kbd Shop");
+    expect(out.sources).toHaveLength(1);
+  });
+
+  test("refuses private hosts in the model's URLs, redirects and DNS included", async () => {
+    const fetch = shops();
+    const tool = await toolWith(fetch);
+    const urls = ["http://192.168.1.1/shop", "https://router.local/calmboard", "http://127.0.0.1:8080/admin", "https://[::1]/x", "https://shop.example.com:8443/x", "file:///etc/passwd"];
+    const out = await tool.run({ product: "Calmboard 75", urls }, aiContext());
+    expect(fetch.calls).toHaveLength(0);
+    expect(out.text).toBe('None of the shop pages read had a price for "Calmboard 75" in their schema.org data.');
+    resolver.lookup = async () => [{ address: "10.0.0.4", family: 4 }];
+    await tool.run({ product: "Calmboard 75", urls: ["https://kbdshop.eu/products/calmboard-75"] }, aiContext());
+    expect(fetch.calls).toHaveLength(0);
+
+    resolver.lookup = PUBLIC_LOOKUP;
+    const hop = fakeFetch([["shop-redirect.example-store.com", () => new Response(null, { status: 302, headers: { location: "http://10.0.0.5/calmboard" } })]]);
+    const redirected = await (await toolWith(hop)).run({ product: "Calmboard 75", urls: ["https://shop-redirect.example-store.com/calmboard"] }, aiContext());
+    expect(hop.calls.map((c) => c.url)).toEqual(["https://shop-redirect.example-store.com/calmboard"]);
+    expect(redirected.text).toContain("None of the shop pages read had a price");
+  });
+
+  test("says plainly when nothing is found, and when there is nothing to read", async () => {
+    const tool = await toolWith(shops());
+    const miss = await tool.run({ product: "Calmboard 99" }, aiContext({ results: PAGE_RESULTS }));
+    expect(miss.text).toContain('None of the shop pages read had a price for "Calmboard 99" in their schema.org data. Prices were found for other products only: ');
+    expect(miss.summary).toBe("No price found for “Calmboard 99”");
+    const empty = await tool.run({ product: "Calmboard 75" }, aiContext());
+    expect(empty.text).toBe("There are no shop pages to read: search for the product first, then pass the shop page URLs.");
+    expect((await tool.run({ product: "  " }, aiContext())).text).toContain("Call compare_prices with a product name");
+  });
+
+  test("shop pages that fail are skipped, and all failing reads as nothing found", async () => {
+    const tool = await toolWith(fakeFetch([[/./, () => new Response("down", { status: 503 })]]));
+    const out = await tool.run({ product: "Calmboard 75" }, aiContext({ results: PAGE_RESULTS }));
+    expect(out.text).toBe('None of the shop pages read had a price for "Calmboard 75" in their schema.org data.');
   });
 });

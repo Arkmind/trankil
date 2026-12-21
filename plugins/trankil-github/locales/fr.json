@@ -11,6 +11,9 @@
     "source": "API GitHub",
     "issues": "Tickets",
     "releases": "Versions",
+    "ai": {
+      "none": "Aucun dépôt GitHub {repo}"
+    },
     "settings": {
       "token": {
         "label": "Jeton GitHub",

@@ -14,6 +14,11 @@
       "1m": "1 M",
       "1y": "1 A",
       "5y": "5 A"
+    },
+    "ai": {
+      "summary": "{amount} = {value} (BCE, {date})",
+      "unknown": "Pas de taux BCE pour {code}",
+      "failed": "Cette conversion n’a pas pu être faite"
     }
   }
 }

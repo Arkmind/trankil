@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, json, localize, makeT, queryLocale, safeLocale } from "./_kit/kit.js";
+import { SLOT_POSITIONS, json, localize, makeT, offerAiTools, queryLocale, safeLocale } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { GEOCODERS, SETTINGS_SCHEMA, config, configure } from "./lib/config.js";
 import { MAX_QUERY, PLACES_TTL_MS, fitBounds, geoLang, lookup, lookupArea, parseQuery } from "./lib/geocode.js";
 import { mapIntent } from "./lib/parse.js";
@@ -73,6 +74,7 @@ export const slot = {
 
   init(ctx) {
     _init(ctx);
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   trigger(query) {

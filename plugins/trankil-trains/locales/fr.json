@@ -19,6 +19,13 @@
     "query": {
       "departures": "départs",
       "arrivals": "arrivées"
+    },
+    "ai": {
+      "departures": "Prochain départ de {station} : {time} pour {place}",
+      "arrivals": "Prochaine arrivée à {station} : {time} en provenance de {place}",
+      "noDepartures": "Aucun départ de {station} dans les prochaines heures",
+      "noArrivals": "Aucune arrivée à {station} dans les prochaines heures",
+      "notFound": "Aucune gare trouvée pour {station}"
     }
   }
 }

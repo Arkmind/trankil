@@ -19,6 +19,8 @@ export const instanceUrl = (value) => {
   return url.origin;
 };
 
+export const isRedditThread = (url) => REDDIT_THREAD.test(String(url ?? ""));
+
 const _get = (context, url) =>
   fetchJson(context, url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(TIMEOUT_MS) });
 

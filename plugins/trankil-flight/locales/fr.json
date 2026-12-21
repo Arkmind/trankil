@@ -28,6 +28,10 @@
       "scheduleOnly": "Horaires prévus seulement, pas de données en direct pour ces aéroports.",
       "updatedNow": "Mis à jour à l’instant.",
       "updatedAgo": "Mis à jour il y a {min} min."
+    },
+    "ai": {
+      "summary": "{number} : {status}, {from} → {to}",
+      "notFound": "Aucun vol trouvé pour {number}"
     }
   }
 }

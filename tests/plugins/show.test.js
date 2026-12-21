@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, routes, bank, mod } = await loadPlugin("trankil-show");
 const fr = await readLocale("trankil-show", "fr");
@@ -353,5 +353,123 @@ describe("trankil-show in French", () => {
       slot.t = saved;
       slot.init({});
     }
+  });
+});
+
+describe("trankil-show: tools for AI mode", () => {
+  const DETAILED = {
+    ...SHOW,
+    created_by: [{ id: 1, name: "Dario Scardapane" }],
+    episode_run_time: [],
+    last_episode_to_air: { ...SHOW.last_episode_to_air, runtime: 52 },
+    credits: { cast: [{ name: "Charlie Cox", character: "Matt Murdock" }, { name: "Vincent D'Onofrio", character: "Wilson Fisk" }] },
+  };
+  const WATCH = {
+    ...SHOW,
+    "watch/providers": {
+      results: {
+        FR: {
+          link: "https://www.themoviedb.org/tv/202555/watch?locale=FR",
+          flatrate: [{ provider_id: 337, provider_name: "Disney Plus" }],
+          buy: [{ provider_id: 2, provider_name: "Apple TV" }],
+        },
+      },
+    },
+  };
+  const tools = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools;
+  const inFrench = async (run) => {
+    const saved = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      return await run();
+    } finally {
+      slot.t = saved;
+    }
+  };
+
+  test("offers series_info in tmdb and series_watch in watch", async () => {
+    const found = await tools(tmdbFetch());
+    expect(Object.keys(found)).toEqual(["series_info", "series_watch"]);
+    expect(found.series_info.group).toBe("tmdb");
+    expect(found.series_watch.group).toBe("watch");
+    expect(found.series_info.call({ title: "Severance", year: 2022 })).toBe('tmdb.tv("Severance", 2022)');
+  });
+
+  test("series_info reads seasons, episodes, the next episode, creators and cast from TMDB", async () => {
+    const fetch = tmdbFetch([[/\/3\/tv\/202555\?/, DETAILED]]);
+    const found = await tools(fetch);
+    const out = await found.series_info.run({ title: "Daredevil Born Again" }, aiContext());
+    expect(fetch.calls.map((c) => new URL(c.url).pathname)).toEqual(["/3/search/tv", "/3/tv/202555"]);
+    expect(new URL(fetch.calls[1].url).searchParams.get("append_to_response")).toBe("credits");
+    expect(out.text).toContain("Daredevil: Born Again (2025-), series, TMDB id 202555.");
+    expect(out.text).toContain("Status: Returning Series.");
+    expect(out.text).toContain("Network: Disney+.");
+    expect(out.text).toContain("Created by Dario Scardapane.");
+    expect(out.text).toContain("Genres: Crime, Action & Adventure, Drama.");
+    expect(out.text).toContain("2 seasons, 17 episodes.");
+    expect(out.text).toContain("Seasons: season 1, 9 episodes (2025); season 2, 8 episodes (2025).");
+    expect(out.text).toContain("Episodes run about 52 minutes.");
+    expect(out.text).toContain('Next episode: S2E4 "Upcoming", airs 2099-01-07.');
+    expect(out.text).toContain('Latest episode: S2E3 "Third", aired 2025-10-22.');
+    expect(out.text).toContain("Cast: Charlie Cox (Matt Murdock), Vincent D'Onofrio (Wilson Fisk).");
+    expect(out.summary).toBe("Daredevil: Born Again · 2 seasons · 17 episodes · Next: S2E4 · Airs January 7, 2099");
+    expect(out.sources).toEqual([{ title: "Daredevil: Born Again (2025-) - TMDB", url: "https://www.themoviedb.org/tv/202555", snippet: "", name: "TMDB" }]);
+  });
+
+  test("series_info answers in French on a French conversation", async () => {
+    const fetch = tmdbFetch([[/\/3\/tv\/202555\?/, DETAILED]]);
+    const found = await tools(fetch);
+    const out = await inFrench(() => found.series_info.run({ title: "Daredevil: Born Again" }, aiContext({ locale: "fr-FR", lang: "fr" })));
+    expect(new URL(fetch.calls[0].url).searchParams.get("language")).toBe("fr-FR");
+    expect(out.summary).toBe("Daredevil: Born Again · 2 saisons · 17 épisodes · Prochain : S2E4 · Diffusion le 7 janvier 2099");
+    const ended = await tools(tmdbFetch([[/\/3\/tv\/202555\?/, { ...DETAILED, status: "Ended", next_episode_to_air: null, number_of_seasons: 1 }]]));
+    const done = await inFrench(() => ended.series_info.run({ title: "Daredevil: Born Again" }, aiContext({ locale: "fr-FR", lang: "fr" })));
+    expect(done.summary).toBe("Daredevil: Born Again · 1 saison · 17 épisodes · Terminée");
+  });
+
+  test("series_info says plainly when TMDB has no such series", async () => {
+    const found = await tools(tmdbFetch([[/\/3\/search\/tv\?/, { results: [] }]]));
+    const out = await found.series_info.run({ title: "Nothing Like It", year: 2001 }, aiContext());
+    expect(out.text).toBe('TMDB has no series called "Nothing Like It" that started around 2001.');
+    expect(out.summary).toBe("No series called “Nothing Like It” on TMDB");
+    const french = await inFrench(() => found.series_info.run({ title: "Rien" }, aiContext({ locale: "fr-FR", lang: "fr" })));
+    expect(french.summary).toBe("Aucune série « Rien » sur TMDB");
+  });
+
+  test("the tools throw when TMDB fails, and hide without a key", async () => {
+    const found = await tools(fakeFetch([[/themoviedb/, new Response("{}", { status: 500 })]]));
+    await expect(found.series_info.run({ title: "Severance" }, aiContext())).rejects.toThrow("HTTP 500");
+    await expect(found.series_watch.run({ title: "Severance" }, aiContext())).rejects.toThrow("HTTP 500");
+    expect(found.series_info.available({ authenticated: false })).toBe(true);
+    slot.configure({});
+    expect(found.series_info.available({ authenticated: true })).toBe(false);
+    expect(found.series_watch.available({ authenticated: true })).toBe(false);
+  });
+
+  test("series_watch lists the offers in the configured country", async () => {
+    slot.configure({ apiKey: "test-key", region: "FR" });
+    const fetch = tmdbFetch([[/\/3\/tv\/202555\?/, WATCH]]);
+    const found = await tools(fetch);
+    const out = await found.series_watch.run({ title: "Daredevil: Born Again" }, aiContext());
+    expect(new URL(fetch.calls[1].url).searchParams.get("append_to_response")).toBe("watch/providers");
+    expect(out.text).toBe(
+      [
+        "Where to watch Daredevil: Born Again (2025-) in FR (TMDB, data from JustWatch):",
+        "Streaming with a subscription: Disney Plus",
+        "Buy: Apple TV",
+        "Watch page: https://www.themoviedb.org/tv/202555/watch?locale=FR",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("Daredevil: Born Again · France: Disney Plus, Buy · Apple TV");
+    expect(out.sources[0]).toMatchObject({ url: "https://www.themoviedb.org/tv/202555/watch?locale=FR", name: "JustWatch" });
+    const french = await inFrench(() => found.series_watch.run({ title: "Daredevil: Born Again" }, aiContext({ locale: "fr-FR", lang: "fr" })));
+    expect(french.summary).toBe("Daredevil: Born Again · France : Disney Plus, Achat · Apple TV");
+  });
+
+  test("series_watch says when nothing is offered in the asked country", async () => {
+    const found = await tools(tmdbFetch([[/\/3\/tv\/202555\?/, WATCH]]));
+    const out = await found.series_watch.run({ title: "Daredevil: Born Again", country: "gb" }, aiContext());
+    expect(out.text).toBe("TMDB lists no streaming, rental or purchase offer for Daredevil: Born Again (2025-) in GB right now.");
+    expect(out.summary).toBe("Daredevil: Born Again · Not available to stream in United Kingdom right now");
   });
 });

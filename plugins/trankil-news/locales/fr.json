@@ -9,6 +9,18 @@
     "ago": {
       "min": "{n} min",
       "h": "{n} h"
+    },
+    "ai": {
+      "about": {
+        "one": "{count} titre sur {topic}",
+        "other": "{count} titres sur {topic}"
+      },
+      "latest": {
+        "one": "{count} titre de vos flux",
+        "other": "{count} titres de vos flux"
+      },
+      "none": "Rien sur {topic} dans vos flux",
+      "empty": "Aucun titre dans vos flux"
     }
   }
 }

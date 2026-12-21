@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, esc, localize, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, localize, offerAiTools, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { clip, confidentMatch, fetchSummary, lead, normalize, pageUrl, searchPages, searchTitles, sentences, wikiLang } from "./lib/wiki.js";
 
 const NS = "trankil-answer-slot";
@@ -157,6 +158,7 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-answer"}:summary`, SUMMARY_TTL_MS) ?? null;
+    offerAiTools(slot, { tools: toolsFor(slot, { context: { fetch: ctx.fetch }, loadSummary: _summary }) });
   },
 
   trigger(query) {

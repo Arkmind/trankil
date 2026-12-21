@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, link, esc, fetchJson, localize, makeT, queryLocale, safeUrl, source, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, link, esc, fetchJson, localize, makeT, offerAiTools, queryLocale, safeUrl, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { languageColor } from "./lib/languages.js";
 
 const NS = "trankil-github-slot";
@@ -92,7 +93,10 @@ const _repoFields = (r) => ({
 
 const _findRepo = async (context, parsed) => {
   if (parsed.owner) {
-    const data = await fetchJson(context, `${API}/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}`, { headers: _headers() });
+    const data = await fetchJson(context, `${API}/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}`, { headers: _headers() }).catch((err) => {
+      if (/^HTTP 404\b/.test(err?.message)) return null;
+      throw err;
+    });
     return data?.full_name ? data : null;
   }
   const q = encodeURIComponent(`${parsed.name} in:name`);
@@ -203,6 +207,7 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-github"}:repo`, CACHE_TTL_MS) ?? null;
+    offerAiTools(slot, { tools: toolsFor(slot, { fetch: ctx.fetch, load: _load, parse: parseQuery }) });
   },
 
   trigger(query) {

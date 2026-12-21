@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-anime");
 const { parseQuery, summary, studioName } = mod;
@@ -313,5 +313,94 @@ describe("trankil-anime in French", () => {
     const out = await html("frieren vostfr", { fetch, results });
     expect(out).toContain('data-id="154587"');
     expect(JSON.parse(fetch.calls[0].init.body).variables).toEqual({ search: "frieren" });
+  });
+});
+
+describe("trankil-anime: the anime_info tool for AI mode", () => {
+  const SCORED = { ...FRIEREN, averageScore: 89 };
+  const tool = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.anime_info;
+
+  test("offers anime_info in the anime group, with no key to set", async () => {
+    const { tools } = await aiToolsOf(slot, fakePluginContext());
+    expect(Object.keys(tools)).toEqual(["anime_info"]);
+    expect(tools.anime_info.group).toBe("anime");
+    expect(tools.anime_info.available).toBeUndefined();
+    expect(tools.anime_info.call({ title: "Frieren", season: 2 })).toBe('anilist.anime("Frieren", season: 2)');
+  });
+
+  test("reads the format, studio, episodes, status, sequel and score from AniList", async () => {
+    const fetch = anilist(() => ({ data: { Page: { media: [SCORED, THIRD] } } }));
+    const out = await (await tool(fetch)).run({ title: "Frieren" }, aiContext());
+    expect(JSON.parse(fetch.calls[0].init.body).query).toContain("averageScore");
+    expect(out.text).toBe(
+      [
+        "Frieren: Beyond Journey’s End (Sousou no Frieren; 葬送のフリーレン), TV anime from 2023 by Madhouse. AniList id 154587.",
+        "Status: finished airing (2023-09-29 to 2024-03-22).",
+        "Episodes: 28.",
+        "Genres: Adventure, Drama, Fantasy, Slice of Life.",
+        "AniList average score: 89/100.",
+        "Sequel: Frieren: Beyond Journey’s End Season 2 (finished airing), https://anilist.co/anime/182255",
+        "Summary: The adventure is over but life goes on for an elf mage just beginning to learn what living is all about. Elf mage Frieren and her courageous fellow adventurers have defeated the Demon King & brought peace to the land.",
+        "AniList page: https://anilist.co/anime/154587",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("Frieren: Beyond Journey’s End · TV · 28 episodes · Finished airing · 89/100 on AniList");
+    expect(out.sources).toEqual([{ title: "Frieren: Beyond Journey’s End - AniList", url: "https://anilist.co/anime/154587", snippet: expect.stringContaining("The adventure is over"), name: "AniList" }]);
+  });
+
+  test("answers in French on a French conversation, with the next episode", async () => {
+    const saved = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-anime", "fr") });
+    try {
+      const airing = { ...SCORED, status: "RELEASING", nextAiringEpisode: { episode: 5, airingAt: Date.UTC(2027, 0, 9, 12) / 1000 } };
+      const out = await (await tool(anilist(() => ({ data: { Page: { media: [airing] } } })))).run({ title: "Frieren" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(out.summary).toBe("Frieren: Beyond Journey’s End · Série TV · 28 épisodes · Épisode 5 le sam. 9 janv. · 89/100 sur AniList");
+      expect(out.text).toContain("Status: airing now, episode 5 airs 2027-01-09 12:00 UTC.");
+      const none = await (await tool(anilist(() => ({ data: { Page: { media: [] } } })))).run({ title: "Rien" }, aiContext({ locale: "fr-FR" }));
+      expect(none.summary).toBe("Aucun animé « Rien » sur AniList");
+    } finally {
+      slot.t = saved;
+    }
+  });
+
+  test("a season number picks that season's entry", async () => {
+    const second = {
+      ...FRIEREN,
+      id: 182255,
+      title: { romaji: "Sousou no Frieren 2nd Season", english: "Frieren: Beyond Journey’s End Season 2", native: "葬送のフリーレン 第2期" },
+      synonyms: [],
+      episodes: 10,
+      relations: { edges: [{ relationType: "PREQUEL", node: { id: 154587, type: "ANIME", status: "FINISHED", siteUrl: "https://anilist.co/anime/154587", title: { english: "Frieren: Beyond Journey’s End" } } }] },
+    };
+    const out = await (await tool(anilist(() => ({ data: { Page: { media: [FRIEREN, second, THIRD] } } })))).run({ title: "Frieren", season: 2 }, aiContext());
+    expect(out.text).toContain("AniList id 182255.");
+    expect(out.text).toContain("This entry is season 2 of the series.");
+    expect(out.text).toContain("Prequel: Frieren: Beyond Journey’s End (finished airing), https://anilist.co/anime/154587");
+  });
+
+  test("adds the owner's public list progress when a username is set", async () => {
+    slot.configure({ anilistUser: "calm_viewer" });
+    const fetch = anilist((body) => (body.variables.user ? { data: { MediaList: { status: "CURRENT", progress: 12 } } } : SEARCH));
+    const out = await (await tool(fetch)).run({ title: "Frieren" }, aiContext());
+    expect(out.text).toContain("On the instance owner's public AniList list: watching, 12 of 28 episodes seen.");
+  });
+
+  test("falls back to AniList's closest match when no title matches, and says so", async () => {
+    const titans = { ...FRIEREN, id: 16498, title: { romaji: "Shingeki no Kyojin", english: "Attack on Titan", native: "進撃の巨人" }, synonyms: [], relations: { edges: [] } };
+    const out = await (await tool(anilist(() => ({ data: { Page: { media: [titans] } } })))).run({ title: "L'Attaque des Titans" }, aiContext());
+    expect(out.text.split("\n")[0]).toBe('AniList\'s closest match for "L\'Attaque des Titans":');
+    expect(out.text).toContain("Attack on Titan (Shingeki no Kyojin; 進撃の巨人)");
+  });
+
+  test("says plainly when AniList has no such anime", async () => {
+    const out = await (await tool(anilist(() => ({ data: { Page: { media: [] } } })))).run({ title: "Nothing Like It" }, aiContext());
+    expect(out.text).toBe('AniList has no anime called "Nothing Like It".');
+    expect(out.summary).toBe("No anime called “Nothing Like It” on AniList");
+  });
+
+  test("throws when AniList fails or answers an error", async () => {
+    await expect((await tool(fakeFetch([[/anilist/, new Response("{}", { status: 500 })]]))).run({ title: "Frieren" }, aiContext())).rejects.toThrow("HTTP 500");
+    const errors = anilist(() => ({ errors: [{ message: "Too Many Requests", status: 429 }], data: null }));
+    await expect((await tool(errors)).run({ title: "Frieren" }, aiContext())).rejects.toThrow("AniList: Too Many Requests");
   });
 });

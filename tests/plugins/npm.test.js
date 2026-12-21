@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-npm");
 const { parseQuery, renderPackage } = mod;
@@ -251,5 +251,78 @@ describe("trankil-npm rendering", () => {
   test("French copy exists for every key", async () => {
     const fr = await readLocale("trankil-npm", "fr");
     expect(Object.keys(fr["trankil-npm-slot"]).sort()).toEqual(Object.keys(bank["trankil-npm-slot"]).sort());
+  });
+});
+
+describe("trankil-npm: the npm_package tool for AI mode", () => {
+  const _tool = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.npm_package;
+
+  test("offers npm_package in the gh group", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["npm_package"]);
+    expect(tools.npm_package.group).toBe("gh");
+    expect(tools.npm_package.available).toBeUndefined();
+    expect(tools.npm_package.call({ name: "zod" })).toBe('npm("zod")');
+  });
+
+  test("reads the registry: version, weekly downloads, licence and trust signals, with the npm page to cite", async () => {
+    const fetch = registry();
+    const out = await (await _tool(fetch)).run({ name: "zod" }, aiContext());
+    expect(fetch.calls.map((c) => new URL(c.url).host)).toEqual(["registry.npmjs.org", "api.npmjs.org"]);
+    expect(out.text).toBe(
+      [
+        "zod 4.6.7 (npm package, latest version): TypeScript-first schema declaration and validation library with static type inference",
+        "Weekly downloads: 523,844,903. Licence: MIT. Dependencies: 0. TypeScript types: built in.",
+        "Install: npm i zod",
+        "Install scripts: none. Provenance: published with a provenance statement.",
+        "Page: https://www.npmjs.com/package/zod",
+      ].join("\n"),
+    );
+    expect(out.summary).toBe("zod 4.6.7 · 524M downloads a week · MIT");
+    expect(out.sources).toEqual([{ title: "zod - npm", url: "https://www.npmjs.com/package/zod", snippet: ZOD.description, name: "npm" }]);
+  });
+
+  test("flags deprecation and install scripts, and sums up in French", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-npm", "fr") });
+    const out = await (await _tool(registry())).run({ name: "Request@2.88.2" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+    expect(out.text).toContain("Deprecated: request has been deprecated");
+    expect(out.text).toContain("Licence: none stated.");
+    expect(out.text).toContain("TypeScript types: from DefinitelyTyped");
+    expect(out.text).toContain("Install scripts: runs postinstall. Provenance: no provenance statement.");
+    expect(out.summary).toBe("request 2.88.2 · 15,2\u00a0M téléchargements par semaine · Obsolète");
+  });
+
+  test("takes an npm link or a scoped name", async () => {
+    const fetch = fakeFetch([
+      [/registry\.npmjs\.org\/@tanstack%2freact-query\/latest$/, { name: "@tanstack/react-query", version: "5.0.0", license: { type: "MIT" }, types: "x.d.ts", dist: {} }],
+      [/last-week\/@tanstack\/react-query$/, { downloads: 1000 }],
+    ]);
+    const tool = await _tool(fetch);
+    const out = await tool.run({ name: "https://www.npmjs.com/package/@tanstack/react-query" }, aiContext());
+    expect(out.summary).toBe("@tanstack/react-query 5.0.0 · 1K downloads a week · MIT");
+    expect(out.sources[0].url).toBe("https://www.npmjs.com/package/@tanstack/react-query");
+  });
+
+  test("says plainly when the package does not exist, and remembers it", async () => {
+    const fetch = fakeFetch([
+      [/registry\.npmjs\.org/, new Response('"Not Found"', { status: 404 })],
+      [/downloads/, new Response('{"error":"not found"}', { status: 404 })],
+    ]);
+    const tool = await _tool(fetch);
+    const out = await tool.run({ name: "no-such-pkg-xyz" }, aiContext());
+    expect(out.text).toBe("The npm registry has no package named no-such-pkg-xyz: nothing found.");
+    expect(out.summary).toBe("No npm package no-such-pkg-xyz");
+    expect(out.sources).toBeUndefined();
+    await tool.run({ name: "no-such-pkg-xyz" }, aiContext());
+    expect(fetch.calls).toHaveLength(2);
+    const none = fakeFetch([]);
+    expect((await (await _tool(none)).run({ name: "what is zod" }, aiContext())).text).toBe('"what is zod" is not an npm package name. Nothing was searched.');
+    expect((await (await _tool(none)).run({ name: "x".repeat(300) }, aiContext())).text).toContain("is not an npm package name");
+    expect(none.calls).toHaveLength(0);
+  });
+
+  test("throws when the registry fails", async () => {
+    const down = fakeFetch([[/npmjs\.org/, new Response("busy", { status: 503 })]]);
+    await expect((await _tool(down)).run({ name: "zod" }, aiContext())).rejects.toThrow("HTTP 503");
   });
 });

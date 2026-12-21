@@ -75,6 +75,7 @@ export const fetchBoard = async (context, { baseUrl, apiKey }, stationId, mode, 
   const items = data?.[mode] || [];
   return {
     now: naiveMs(data?.context?.current_datetime),
+    timezone: String(data?.context?.timezone || ""),
     rows: items.map((item) => _row(item, mode, byId, stationName)).filter(Boolean).slice(0, limit),
   };
 };

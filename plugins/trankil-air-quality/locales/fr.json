@@ -46,6 +46,13 @@
       "3": "Mieux vaut éviter les efforts intenses en extérieur.",
       "4": "Limitez le temps passé dehors aujourd’hui.",
       "5": "Évitez les activités en extérieur si possible."
+    },
+    "ai": {
+      "summary": "{place} : {index} {value}, {level}",
+      "eu": "indice européen",
+      "us": "indice US",
+      "notFound": "Aucun lieu trouvé pour {place}",
+      "noPlace": "Aucun lieu indiqué"
     }
   }
 }

@@ -19,6 +19,13 @@
     "query": {
       "departures": "departures",
       "arrivals": "arrivals"
+    },
+    "ai": {
+      "departures": "Next departure from {station}: {time} to {place}",
+      "arrivals": "Next arrival at {station}: {time} from {place}",
+      "noDepartures": "No departures from {station} in the next few hours",
+      "noArrivals": "No arrivals at {station} in the next few hours",
+      "notFound": "No station found for {station}"
     }
   }
 }

@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · AI mode",
+  "description": "An \"AI mode\" toggle next to the results count opens a chat in the right column that answers questions about the current results with your own model (any OpenAI-compatible server: Ollama, llama.cpp, vLLM, LM Studio…), citing them by number. It shows every step it takes. Besides web search through this instance and opening pages, it can use the tools of the Trankil widgets you have installed and switched on (weather, trains, TMDB, Seedy, maps, calculator, dictionary…), and each visitor picks which ones in its Tools menu.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

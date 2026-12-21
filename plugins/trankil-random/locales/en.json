@@ -20,6 +20,11 @@
       "dice": { "one": "Rolled once this session", "other": "Rolled {n} times this session" },
       "number": { "one": "Drawn once this session", "other": "Drawn {n} times this session" }
     },
-    "between": "Between {min} and {max}"
+    "between": "Between {min} and {max}",
+    "ai": {
+      "coins": "{count} coins: {heads} heads, {tails} tails",
+      "number": "{value}, between {min} and {max}",
+      "refused": "Not a draw the widget can do"
+    }
   }
 }

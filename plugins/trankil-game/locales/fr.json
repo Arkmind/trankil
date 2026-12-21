@@ -21,6 +21,9 @@
       "verified": "Vérifié Steam Deck",
       "playable": "Jouable sur Steam Deck",
       "unsupported": "Pas pour le Steam Deck"
+    },
+    "ai": {
+      "noGame": "Aucun jeu « {title} » sur Steam"
     }
   }
 }

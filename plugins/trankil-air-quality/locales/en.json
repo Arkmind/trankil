@@ -46,6 +46,13 @@
       "3": "Consider cutting down on hard exercise outside.",
       "4": "Best to limit time outside today.",
       "5": "Avoid outdoor activity if you can."
+    },
+    "ai": {
+      "summary": "{place}: {index} {value}, {level}",
+      "eu": "European AQI",
+      "us": "US AQI",
+      "notFound": "No place found for {place}",
+      "noPlace": "No place given"
     }
   }
 }

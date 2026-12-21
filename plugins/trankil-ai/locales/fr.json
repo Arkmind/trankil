@@ -1,0 +1,303 @@
+{
+  "trankil-ai-slot": {
+    "name": "Trankil · Mode IA",
+    "description": "Mode IA : une conversation dans la colonne de droite qui répond aux questions sur les résultats avec votre propre modèle.",
+    "label": "Conversation du mode IA",
+    "title": "Demander à trankil",
+    "wide": "Agrandir le chat",
+    "here": {
+      "server": "{model} · tourne sur votre serveur",
+      "network": "{model} · tourne sur votre réseau",
+      "remote": "{model} · via {host}"
+    },
+    "close": "Fermer le mode IA",
+    "conversation": "Conversation avec votre modèle",
+    "followUp": "Poser une autre question",
+    "placeholder": "Une autre question…",
+    "send": "Envoyer",
+    "client": {
+      "failed": "Votre modèle n’a pas répondu. Réessayez dans un instant.",
+      "expired": "Ces résultats ont expiré. Relancez la recherche pour continuer.",
+      "denied": "Le mode IA est réservé aux visiteurs connectés. Connectez-vous pour l’utiliser.",
+      "busy": "Trop de questions d’un coup. Patientez un instant, puis réessayez.",
+      "limit": "La conversation ne peut pas aller plus loin ici. Commencez-en une nouvelle.",
+      "working": "En cours… vous pouvez l’arrêter",
+      "stoppedEmpty": "Arrêté avant de répondre. Reposez la question, ou choisissez-en une ci-dessous.",
+      "copy": "Copier la réponse",
+      "copied": "Copié",
+      "retry": "Relancer",
+      "send": "Envoyer",
+      "stop": "Arrêter",
+      "source": "Source {n} : {site}",
+      "sourceFound": "Source {n} : {site}, trouvée par sa propre recherche web",
+      "result": "Résultat {n}",
+      "pill": "Mode IA",
+      "pillOn": "Le mode IA est activé. Le désactiver",
+      "pillOff": "Le mode IA est désactivé. L’activer",
+      "wide": "Agrandir le chat",
+      "narrow": "Revenir à la taille normale",
+      "tag": {
+        "server": "Sur votre serveur",
+        "request": "Demander",
+        "tmdb": "TMDB"
+      },
+      "requested": "Demandé",
+      "requestFailed": "Échec de la demande",
+      "requestTitled": "Demander {title}",
+      "sec": "{s} s",
+      "run": {
+        "working": "En cours · étape {n}",
+        "used": {
+          "one": "{n} outil utilisé · {s} s",
+          "other": "{n} outils utilisés · {s} s"
+        },
+        "page": "Réponse tirée de cette page · {s} s",
+        "stopped": "Arrêté à l’étape {n}",
+        "failed": "Échec à l’étape {n}"
+      },
+      "step": {
+        "stopped": "arrêt demandé",
+        "failed": "échec",
+        "page": {
+          "run": "Lecture de cette page…",
+          "done": "Page lue"
+        },
+        "write": {
+          "run": "Rédaction de la réponse…",
+          "done": "Réponse rédigée"
+        },
+        "web": {
+          "run": "Recherche sur le web…",
+          "done": "Recherche web effectuée"
+        },
+        "read": {
+          "run": {
+            "one": "Ouverture d’une page…",
+            "other": "Ouverture de {n} pages…"
+          },
+          "done": {
+            "one": "Une page ouverte",
+            "other": "{n} pages ouvertes"
+          }
+        },
+        "tool": {
+          "run": "{name}…"
+        }
+      },
+      "n": {
+        "results": {
+          "one": "{n} résultat",
+          "other": "{n} résultats"
+        },
+        "queries": {
+          "one": "{n} requête",
+          "other": "{n} requêtes"
+        },
+        "links": {
+          "one": "{n} lien",
+          "other": "{n} liens"
+        },
+        "sources": {
+          "one": "{n} source",
+          "other": "{n} sources"
+        }
+      },
+      "page": {
+        "used": {
+          "one": "{n} utilisé",
+          "other": "{n} utilisés"
+        }
+      },
+      "web": {
+        "engines": "Via {list}",
+        "fresh": {
+          "one": "{n} nouveau : {hosts}",
+          "other": "{n} nouveaux : {hosts}"
+        }
+      },
+      "read": {
+        "new": "Nouveau · {n}",
+        "failed": "Inaccessible"
+      },
+      "tools": {
+        "button": "Outils",
+        "on": {
+          "one": "Outils, {n} activé",
+          "other": "Outils, {n} activés"
+        },
+        "sub": {
+          "one": "{n} sur {total} activé · chaque outil utilisé s’affiche au-dessus de la réponse",
+          "other": "{n} sur {total} activés · chaque outil utilisé s’affiche au-dessus de la réponse"
+        },
+        "done": "Terminé",
+        "find": "Chercher un outil",
+        "findHint": "Chercher un outil : météo, trains, livres…",
+        "none": "Aucun outil ne correspond. Les widgets que vous ajoutez à Trankil apparaissent ici comme outils.",
+        "count": {
+          "one": "{n} sur {total} activé",
+          "other": "{n} sur {total} activés"
+        },
+        "allOn": "Tout activer",
+        "allOff": "Tout désactiver",
+        "page": "Cette page",
+        "pageDesc": {
+          "one": "Le résultat à gauche",
+          "other": "Les {n} résultats à gauche"
+        },
+        "always": "Toujours activé"
+      },
+      "section": {
+        "search": "Chercher et lire",
+        "server": "Votre serveur",
+        "media": "Films, musique et livres",
+        "live": "En direct",
+        "places": "Lieux, achats et cuisine",
+        "everyday": "Calculs et quotidien",
+        "code": "Code",
+        "more": "Autres"
+      },
+      "tool": {
+        "web": {
+          "name": "Recherche web",
+          "desc": "De nouvelles requêtes via vos moteurs de recherche"
+        },
+        "read": {
+          "name": "Ouvrir les pages",
+          "desc": "Lit une page en entier, depuis votre serveur"
+        },
+        "wiki": {
+          "name": "Wikipédia et Wikidata",
+          "desc": "Faits, dates et lieux, avec la source"
+        },
+        "forums": {
+          "name": "Discussions",
+          "desc": "Fils Reddit, Lemmy et Hacker News"
+        },
+        "seedy": {
+          "name": "Bibliothèque Seedy",
+          "desc": "Films, séries, musique, livres, et où vous en êtes"
+        },
+        "seerr": {
+          "name": "Demandes Seerr",
+          "desc": "Ce que vous avez demandé"
+        },
+        "feeds": {
+          "name": "Vos flux",
+          "desc": "Les flux RSS que vous suivez"
+        },
+        "translate": {
+          "name": "LibreTranslate",
+          "desc": "Des traductions qui ne quittent pas votre serveur"
+        },
+        "speed": {
+          "name": "Mon IP",
+          "desc": "L’adresse d’où partent les recherches de ce serveur"
+        },
+        "tmdb": {
+          "name": "TMDB",
+          "desc": "Génériques, durées et dates de sortie"
+        },
+        "watch": {
+          "name": "Où regarder",
+          "desc": "Où le voir en streaming, selon JustWatch via TMDB"
+        },
+        "music": {
+          "name": "MusicBrainz",
+          "desc": "Artistes, albums et morceaux"
+        },
+        "books": {
+          "name": "Open Library",
+          "desc": "Livres, auteurs et éditions"
+        },
+        "games": {
+          "name": "Jeux",
+          "desc": "Studios, dates de sortie et prix sur Steam"
+        },
+        "anime": {
+          "name": "AniList",
+          "desc": "Anime et manga, saisons et épisodes"
+        },
+        "weather": {
+          "name": "Météo et air",
+          "desc": "Prévisions et qualité de l’air d’Open-Meteo"
+        },
+        "sports": {
+          "name": "Sport",
+          "desc": "Scores et classements de TheSportsDB"
+        },
+        "esports": {
+          "name": "Esport",
+          "desc": "Matchs et killfeeds de PandaScore et Liquipedia"
+        },
+        "trains": {
+          "name": "Trains",
+          "desc": "Départs des gares françaises, via l’API SNCF"
+        },
+        "flights": {
+          "name": "Vols",
+          "desc": "Statut, portes et retards d’AeroDataBox"
+        },
+        "parcels": {
+          "name": "Colis",
+          "desc": "Suivi La Poste, les numéros ne sont pas conservés"
+        },
+        "markets": {
+          "name": "Marchés",
+          "desc": "Cours différés de Yahoo Finance"
+        },
+        "holidays": {
+          "name": "Jours fériés",
+          "desc": "Les jours fériés de Nager.Date"
+        },
+        "maps": {
+          "name": "Cartes et itinéraires",
+          "desc": "Lieux et itinéraires d’OpenStreetMap"
+        },
+        "prices": {
+          "name": "Prix",
+          "desc": "Lus sur les pages des boutiques de vos résultats, jamais sponsorisés"
+        },
+        "recipes": {
+          "name": "Recettes",
+          "desc": "Lues sur la page de la recette, sans les pop-ups"
+        },
+        "nutrition": {
+          "name": "Nutrition",
+          "desc": "Calories et nutriments de l’USDA FoodData Central"
+        },
+        "calc": {
+          "name": "Calculatrice",
+          "desc": "Calculs et comparaisons"
+        },
+        "convert": {
+          "name": "Unités et devises",
+          "desc": "Conversions, avec les taux de la BCE pour l’argent"
+        },
+        "clock": {
+          "name": "Fuseaux horaires",
+          "desc": "L’heure partout, et les bons moments pour appeler"
+        },
+        "dict": {
+          "name": "Dictionnaire",
+          "desc": "Sens et synonymes du Wiktionnaire"
+        },
+        "random": {
+          "name": "Hasard",
+          "desc": "Pile ou face, dés et mots de passe"
+        },
+        "charts": {
+          "name": "Graphiques",
+          "desc": "Trace une fonction ou une série de nombres"
+        },
+        "code": {
+          "name": "Stack Overflow et MDN",
+          "desc": "Réponses acceptées et docs web"
+        },
+        "gh": {
+          "name": "GitHub et npm",
+          "desc": "Dépôts, versions et paquets"
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-answer");
 const { parseQuery } = mod;
@@ -262,5 +262,79 @@ describe("trankil-answer rendering", () => {
     const again = fakeFetch(routes());
     expect(await run("what is a metasearch engine", again)).toContain("Quick answer");
     expect(again.calls).toHaveLength(1);
+  });
+});
+
+describe("trankil-answer tools for AI mode", () => {
+  const tools = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools;
+
+  test("offers wikipedia in the wiki group", async () => {
+    const offered = await tools(fakeFetch(routes()));
+    expect(Object.keys(offered)).toEqual(["wikipedia"]);
+    expect(offered.wikipedia.group).toBe("wiki");
+    expect(offered.wikipedia.available).toBeUndefined();
+    expect(offered.wikipedia.call({ topic: "Marie Curie", lang: "fr" })).toBe('wikipedia("Marie Curie", lang: "fr")');
+    expect(offered.wikipedia.call({})).toBe('wikipedia("")');
+  });
+
+  test("returns the opening of the article in the question's language, with the article as a source", async () => {
+    const fetch = fakeFetch(routes());
+    const { wikipedia } = await tools(fetch);
+    const out = await wikipedia.run({ topic: "metasearch engine" }, aiContext());
+    expect(fetch.calls[0].url).toStartWith(`${EN}/w/rest.php/v1/search/title?q=metasearch%20engine&`);
+    expect(out.text).toStartWith('Wikipedia (en), article "Metasearch engine":');
+    expect(out.text).toContain("Sufficient data is gathered, ranked, and presented to the users.");
+    expect(out.summary).toBe("Wikipedia: Metasearch engine");
+    expect(out.sources).toEqual([
+      { title: "Metasearch engine - Wikipedia", url: "https://en.wikipedia.org/wiki/Metasearch_engine", snippet: expect.stringContaining("A metasearch engine is"), name: "Wikipedia" },
+    ]);
+  });
+
+  test("reads the French Wikipedia for a French question, or when asked, and sums up in French", async () => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-answer", "fr") });
+    try {
+      const fetch = fakeFetch(routes());
+      const { wikipedia } = await tools(fetch);
+      const out = await wikipedia.run({ topic: "aqueduc" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(fetch.calls[0].url).toStartWith("https://fr.wikipedia.org/");
+      expect(out.text).toContain("Un aqueduc est un canal artificiel");
+      expect(out.summary).toBe("Wikipédia : Aqueduc");
+      expect(out.sources[0].url).toBe("https://fr.wikipedia.org/wiki/Aqueduc");
+      const asked = await wikipedia.run({ topic: "aqueduc", lang: "fr" }, aiContext());
+      expect(asked.summary).toBe("Wikipedia: Aqueduc");
+      expect(fetch.calls.at(-1).url).toStartWith("https://fr.wikipedia.org/");
+    } finally {
+      slot.t = t;
+    }
+  });
+
+  test("says plainly when there is no article, or only a disambiguation page", async () => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-answer", "fr") });
+    try {
+      const { wikipedia } = await tools(
+        fakeFetch([
+          [`${EN}/w/rest.php/v1/search/title?q=degoog&`, { pages: [] }],
+          [`${EN}/w/rest.php/v1/search/title?q=mercury&`, { pages: [{ id: 1, key: "Mercury", title: "Mercury" }] }],
+          [`${EN}/api/rest_v1/page/summary/Mercury`, { type: "disambiguation", title: "Mercury", extract: "Mercury may refer to:" }],
+        ]),
+      );
+      const none = await wikipedia.run({ topic: "degoog" }, aiContext({ locale: "fr-FR" }));
+      expect(none.text).toBe('Wikipedia (en) has no article for "degoog".');
+      expect(none.summary).toBe("Aucun article Wikipédia pour « degoog »");
+      expect(none.sources).toBeUndefined();
+      const list = await wikipedia.run({ topic: "mercury" }, aiContext());
+      expect(list.text).toContain("is not an article");
+      expect(list.sources).toBeUndefined();
+      expect((await wikipedia.run({}, aiContext())).text).toBe("Call wikipedia with a topic.");
+    } finally {
+      slot.t = t;
+    }
+  });
+
+  test("throws when Wikipedia fails, so AI mode says the tool failed", async () => {
+    const { wikipedia } = await tools(fakeFetch([[/wikipedia\.org/, new Response("nope", { status: 503 })]]));
+    await expect(wikipedia.run({ topic: "metasearch engine" }, aiContext())).rejects.toThrow();
   });
 });

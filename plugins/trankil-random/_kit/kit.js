@@ -178,3 +178,46 @@ export const sparkline = (values, { width = 320, height = 68, pad = 4, label = "
   const aria = label ? ` role="img" aria-label="${label}"` : ` aria-hidden="true"`;
   return `<svg class="tk-spark" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none"${aria}><path d="${d}"/></svg>`;
 };
+
+const AI_REGISTRY = Symbol.for("trankil.ai.tools");
+const AI_BASE_CONFIGURE = Symbol.for("trankil.ai.configure");
+const AI_TOOL_NAME = /^[a-z][a-z0-9_]{1,39}$/;
+const AI_GROUP = /^[a-z][a-z0-9-]{1,29}$/;
+
+const _aiRegistry = () => {
+  const found = globalThis[AI_REGISTRY];
+  if (found?.version === 1) return found;
+  const registry = { version: 1, tools: new Map(), services: new Map() };
+  globalThis[AI_REGISTRY] = registry;
+  return registry;
+};
+
+const _aiOff = (settings) => settings?.disabled === true || settings?.disabled === "true";
+
+const _aiTool = (tool) =>
+  Boolean(tool) &&
+  AI_TOOL_NAME.test(String(tool.name)) &&
+  AI_GROUP.test(String(tool.group)) &&
+  typeof tool.description === "string" &&
+  typeof tool.run === "function";
+
+export function offerAiTools(slot, { tools = [], services = {} } = {}) {
+  const registry = _aiRegistry();
+  const owner = { on: true };
+  for (const tool of tools) if (_aiTool(tool)) registry.tools.set(tool.name, { ...tool, owner });
+  for (const [name, fn] of Object.entries(services)) if (typeof fn === "function") registry.services.set(name, { fn, owner });
+  if (!slot || typeof slot !== "object") return;
+  if (!Object.hasOwn(slot, AI_BASE_CONFIGURE)) slot[AI_BASE_CONFIGURE] = typeof slot.configure === "function" ? slot.configure : null;
+  const base = slot[AI_BASE_CONFIGURE];
+  slot.configure = function (settings) {
+    owner.on = !_aiOff(settings);
+    return base?.call(this, settings);
+  };
+}
+
+export const aiTools = () => [..._aiRegistry().tools.values()].filter((tool) => tool.owner.on);
+
+export const aiService = (name) => {
+  const found = _aiRegistry().services.get(name);
+  return found?.owner.on ? found.fn : null;
+};

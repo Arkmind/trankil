@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-trains");
 const { parseQuery, matchesStation } = mod;
@@ -342,5 +342,58 @@ describe("trankil-trains rendering", () => {
     expect(html).toContain("Departures · Lyon Part Dieu");
     expect(html).not.toContain("SNCF open data");
     expect(html).toContain("Navitia");
+  });
+});
+
+describe("trankil-trains: the train_board tool for AI mode", () => {
+  const toolWith = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.train_board;
+
+  beforeEach(() => slot.configure({ apiKey: KEY }));
+
+  test("offers train_board in the trains group, only with an API key", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["train_board"]);
+    expect(tools.train_board.group).toBe("trains");
+    expect(tools.train_board.call({ station: "Lyon Part-Dieu" })).toBe('train_board("Lyon Part-Dieu")');
+    expect(tools.train_board.call({ station: "Lyon Part-Dieu", mode: "arrivals" })).toBe('train_board("Lyon Part-Dieu", arrivals)');
+    expect(tools.train_board.available({ authenticated: false })).toBe(true);
+    slot.configure({ apiKey: "" });
+    expect(tools.train_board.available({ authenticated: true })).toBe(false);
+  });
+
+  test("lists departures with delays, cancellations and the time zone", async () => {
+    const fetch = sncf();
+    const out = await (await toolWith(fetch)).run({ station: "lyon part-dieu" }, aiContext());
+    expect(fetch.calls.every((call) => call.init.headers.Authorization === AUTH)).toBe(true);
+    expect(out.text).toContain("Departures at Lyon Part Dieu station, from SNCF real-time data (Navitia).");
+    expect(out.text).toContain("time zone Europe/Paris");
+    expect(out.text).toContain("board as of 2026-12-20 10:02");
+    expect(out.text).toContain("- 10:34 to Paris Gare de Lyon Hall 1 & 2, TGV INOUI 6604, platform G, on time");
+    expect(out.text).toContain("- 10:41 to Grenoble, TER 17509, 5 min late (expected 10:46)");
+    expect(out.text).toContain("- 11:04 to Marseille Saint-Charles, TGV INOUI 6111, cancelled");
+    expect(out.text).toContain("Saint-Étienne Châteaucreux");
+    expect(out.summary).toBe("Next departure from Lyon Part Dieu: 10:34 to Paris Gare de Lyon Hall 1 & 2");
+  });
+
+  test("arrivals, summed up in French on a French conversation", async () => {
+    const original = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const out = await (await toolWith(sncf())).run({ station: "lyon part-dieu", mode: "arrivals" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(out.text).toContain("Arrivals at Lyon Part Dieu station");
+      expect(out.text).toContain("from Strasbourg, TER 96200, 2 min late");
+      expect(out.summary).toBe("Prochaine arrivée à Lyon Part Dieu : 10:28 en provenance de Ligne");
+    } finally {
+      slot.t = original;
+    }
+  });
+
+  test("says when no station matches, and throws when the API fails", async () => {
+    const none = await toolWith(fakeFetch([[/\/places\?/, { places: [PLACES.places[0]] }]]));
+    const out = await none.run({ station: "Lyon Part-Dieu" }, aiContext());
+    expect(out.text).toContain('No station matching "Lyon Part-Dieu" was found');
+    expect(out.summary).toBe("No station found for Lyon Part-Dieu");
+    const down = await toolWith(sncf([[/\/departures/, new Response('{"message":"no token"}', { status: 401 })]]));
+    await expect(down.run({ station: "lyon part-dieu" }, aiContext())).rejects.toThrow();
   });
 });

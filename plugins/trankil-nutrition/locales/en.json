@@ -282,6 +282,10 @@
       "fl": "fl",
       "quartered": "quartered",
       "cup-slices": "cup slices"
+    },
+    "ai": {
+      "summary": "{food}: {kcal} kcal per {portion}",
+      "notFound": "No food found for “{food}”"
     }
   }
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-nutrition");
 const { localFood, localTable } = await import("../../plugins/trankil-nutrition/lib/local.js");
@@ -438,5 +438,92 @@ describe("trankil-nutrition settings", () => {
     expect(sanitizeKey("bad key with spaces")).toBe("");
     expect(sanitizeKey("x".repeat(65))).toBe("");
     expect(sanitizeKey(undefined)).toBe("");
+  });
+});
+
+describe("trankil-nutrition: the nutrition_facts tool for AI mode", () => {
+  const toolWith = async (fetch = fakeFetch([])) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools.nutrition_facts;
+
+  beforeEach(() => slot.configure({}));
+  afterEach(() => slot.configure({}));
+
+  test("offers nutrition_facts in the nutrition group, always available, answered from the bundled table", async () => {
+    const { tools } = await aiToolsOf(slot);
+    expect(Object.keys(tools)).toEqual(["nutrition_facts"]);
+    expect(tools.nutrition_facts.group).toBe("nutrition");
+    expect(tools.nutrition_facts.available).toBeUndefined();
+    expect(tools.nutrition_facts.call({ food: "banana" })).toBe('usda.food("banana")');
+    expect(tools.nutrition_facts.call({ food: "banana", grams: 150 })).toBe('usda.food("banana", 150 g)');
+
+    const fetch = fakeFetch([]);
+    const out = await (await toolWith(fetch)).run({ food: "Banana" }, aiContext());
+    expect(fetch.calls).toHaveLength(0);
+    const lines = out.text.split("\n");
+    expect(lines[0]).toBe('USDA FoodData Central, "Bananas, raw" (FDC 173944).');
+    expect(lines[1]).toBe("Per 100 g: 89 kcal, carbohydrates 22.8 g, of which sugars 12.2 g, fibre 2.6 g, protein 1.1 g, fat 0.3 g, of which saturated fat 0.1 g.");
+    expect(lines[2]).toBe("Per 1 medium (118 g): 105 kcal, carbohydrates 26.9 g, of which sugars 14.4 g, fibre 3.1 g, protein 1.3 g, fat 0.35 g, of which saturated fat 0.12 g.");
+    expect(lines[3]).toContain("1 medium (118 g)");
+    expect(out.summary).toBe("Bananas, raw: 105 kcal per 1 medium (118 g)");
+    expect(out.sources).toEqual([
+      { title: "Bananas, raw - USDA FoodData Central", url: "https://fdc.nal.usda.gov/food-details/173944/nutrients", snippet: `${lines[1]}`, name: "USDA" },
+    ]);
+  });
+
+  test("gives the values for the grams asked", async () => {
+    const out = await (await toolWith()).run({ food: "banana", grams: 150 }, aiContext());
+    expect(out.text).toContain("Per 150 g: 134 kcal");
+    expect(out.summary).toBe("Bananas, raw: 134 kcal per 150 g");
+  });
+
+  test("a French food in a French conversation gets its French name and French portions", async () => {
+    const english = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const out = await (await toolWith()).run({ food: "oeuf" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(out.text).toContain('"Egg, whole, raw, fresh"');
+      expect(out.summary).toBe("Œuf : 63 kcal pour 1 moyen (44 g)");
+      const none = await (await toolWith()).run({ food: "unobtainium" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(none.summary).toBe("Aucun aliment trouvé pour « unobtainium »");
+    } finally {
+      slot.t = english;
+    }
+  });
+
+  test("says plainly when the food is not found, and asks nothing without a key", async () => {
+    const fetch = fakeFetch([]);
+    const out = await (await toolWith(fetch)).run({ food: "unobtainium" }, aiContext());
+    expect(out.text).toBe('USDA FoodData Central has no food matching "unobtainium" in its bundled table of about 6,800 everyday foods. Try the plain English name of a basic food, like apple, raw.');
+    expect(out.summary).toBe("No food found for “unobtainium”");
+    expect(fetch.calls).toHaveLength(0);
+    expect((await (await toolWith(fetch)).run({ food: " " }, aiContext())).text).toBe("Call nutrition_facts with a food.");
+  });
+
+  describe("with an API key, for foods missing from the table", () => {
+    const realLookup = localTable.lookup;
+    beforeEach(() => {
+      localTable.lookup = async () => null;
+    });
+    afterEach(() => {
+      localTable.lookup = realLookup;
+    });
+
+    test("asks FoodData Central with the key", async () => {
+      const fetch = usda();
+      const tool = await toolWith(fetch);
+      slot.configure({ apiKey: "abcDEF123456" });
+      const out = await tool.run({ food: "apple" }, aiContext());
+      expect(fetch.calls[0].init.headers["X-Api-Key"]).toBe("abcDEF123456");
+      expect(out.text).toContain('"Apples, raw, with skin" (FDC 171688)');
+      expect(out.text).toContain("Per 1 medium (182 g): 95 kcal");
+      expect(out.summary).toBe("Apples, raw, with skin: 95 kcal per 1 medium (182 g)");
+      const miss = await (await toolWith(usda({ foods: [CROISSANT] }))).run({ food: "apple" }, aiContext());
+      expect(miss.text).toBe('USDA FoodData Central has no food matching "apple". Try the plain English name of a basic food, like apple, raw.');
+    });
+
+    test("throws when FoodData Central fails", async () => {
+      const tool = await toolWith(fakeFetch([[/api\.nal\.usda\.gov/, new Response("nope", { status: 503 })]]));
+      slot.configure({ apiKey: "abcDEF123456" });
+      await expect(tool.run({ food: "apple" }, aiContext())).rejects.toThrow("HTTP 503");
+    });
   });
 });

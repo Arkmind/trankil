@@ -279,6 +279,9 @@
         "one": "imperial gallon",
         "sym": "imp gal"
       }
+    },
+    "ai": {
+      "failed": "This conversion could not be done"
     }
   }
 }

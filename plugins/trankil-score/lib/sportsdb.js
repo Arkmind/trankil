@@ -6,6 +6,7 @@ const V2 = "https://www.thesportsdb.com/api/v2/json";
 const SITE = "https://www.thesportsdb.com";
 const FETCH_TIMEOUT_MS = 6000;
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+const ESPORTS = /^e-?sports?$/i;
 
 const LIVE = new Set(["1H", "2H", "HT", "ET", "BT", "P", "LIVE", "INT", "Q1", "Q2", "Q3", "Q4", "OT", "IN PLAY", "IN PROGRESS"]);
 const DONE = new Set(["FT", "AET", "PEN", "AP", "FT_PEN", "AOT", "MATCH FINISHED", "FINISHED", "AWD", "WO"]);
@@ -46,7 +47,7 @@ export const pickTeam = (teams, search) => {
     return want.every((w) => have.some((h) => h.startsWith(w)));
   });
   const male = (t) => !/female|women/i.test(`${t.strGender || ""} ${t.strTeam || ""}`);
-  const ranked = teams.filter((t) => t?.idTeam && covers(t));
+  const ranked = teams.filter((t) => t?.idTeam && !ESPORTS.test(String(t.strSport || "").trim()) && covers(t));
   const team = ranked.find((t) => exact(t) && male(t)) || ranked.find(exact) || ranked.find(male) || ranked[0];
   if (!team) return null;
   return {

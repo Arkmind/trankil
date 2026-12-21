@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-knowledge");
 const { parseQuery } = mod;
@@ -396,5 +396,91 @@ describe("trankil-knowledge rendering", () => {
     expect(first).toBe(4);
     expect(again.calls).toHaveLength(1);
     expect(again.calls[0].url).toContain("/search/title");
+  });
+});
+
+describe("trankil-knowledge tools for AI mode", () => {
+  const tools = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools;
+
+  test("offers wikidata in the wiki group", async () => {
+    const offered = await tools(fakeFetch(routes()));
+    expect(Object.keys(offered)).toEqual(["wikidata"]);
+    expect(offered.wikidata.group).toBe("wiki");
+    expect(offered.wikidata.available).toBeUndefined();
+    expect(offered.wikidata.call({ name: "Pont du Gard" })).toBe('wikidata("Pont du Gard")');
+    expect(offered.wikidata.call({ name: "Lyon", lang: "fr" })).toBe('wikidata("Lyon", lang: "fr")');
+  });
+
+  test("gives a place's facts in English, with the Wikipedia and Wikidata pages as sources", async () => {
+    const { wikidata } = await tools(fakeFetch(routes()));
+    const out = await wikidata.run({ name: "pont du gard" }, aiContext());
+    expect(out.text.split("\n").slice(0, 7)).toEqual([
+      "Pont du Gard (place): Ancient Roman aqueduct bridge · Vers-Pont-du-Gard, France",
+      "Height: 48 m",
+      "Built: 1st century AD",
+      "UNESCO: World Heritage Site since 1985",
+      "Coordinates: 43.94722, 4.53556",
+      "Official site: https://www.pontdugard.fr/",
+      "Wikidata item: Q189764",
+    ]);
+    expect(out.text).toContain("From Wikipedia: The Pont du Gard is an ancient Roman aqueduct bridge");
+    expect(out.summary).toBe("Pont du Gard: Height 48 m");
+    expect(out.sources.map((s) => [s.title, s.url, s.name])).toEqual([
+      ["Pont du Gard - Wikipedia", "https://en.wikipedia.org/wiki/Pont_du_Gard", "Wikipedia"],
+      ["Pont du Gard - Wikidata", "https://www.wikidata.org/wiki/Q189764", "Wikidata"],
+    ]);
+  });
+
+  test("a person's age is taken on the day AI mode asks, and a French question reads the French Wikipedia and sums up in French", async () => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: frBank });
+    try {
+      const fetch = fakeFetch([
+        [/fr\.wikipedia\.org\/w\/rest\.php\/v1\/search\/title\?q=Charlie%20Cox/, SEARCH_CC],
+        [/fr\.wikipedia\.org\/api\/rest_v1\/page\/summary\/Charlie_Cox/, SUMMARY_CC],
+        ["action=wbgetentities&ids=Q454231&props=claims", ENTITY_CC],
+        ["props=labels", LABELS],
+      ]);
+      const { wikidata } = await tools(fetch);
+      const out = await wikidata.run({ name: "Charlie Cox" }, aiContext({ locale: "fr-FR", lang: "fr" }));
+      expect(fetch.calls[0].url).toStartWith("https://fr.wikipedia.org/");
+      expect(fetch.calls.find((c) => c.url.includes("props=labels")).url).toContain("languages=fr|en");
+      expect(out.text).toContain("Charlie Cox (person): British actor");
+      expect(out.text).toContain("Born: December 15, 1982 (age 44), Westminster");
+      expect(out.text).toContain("Spouse: Samantha Thomas (m. 2018)");
+      expect(out.summary).toBe("Charlie Cox : Naissance 15 décembre 1982 (44 ans), Westminster");
+    } finally {
+      slot.t = t;
+    }
+  });
+
+  test("takes the first hit when no title matches exactly, and says plainly when there is nothing", async () => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: frBank });
+    try {
+      const fetch = fakeFetch([
+        [`${WIKI}/w/rest.php/v1/search/title?q=nobody%20atall`, { pages: [] }],
+        [`${WIKI}/w/rest.php/v1/search/title?q=the%20pont%20du%20gard`, SEARCH_PDG],
+        [`${WIKI}/w/rest.php/v1/search/title?q=metasearch`, { pages: [{ id: 1, key: "Metasearch_engine", title: "Metasearch engine" }] }],
+        [`${WIKI}/api/rest_v1/page/summary/Metasearch_engine`, { type: "standard", title: "Metasearch engine", wikibase_item: "Q114106", extract: "A metasearch engine is a tool." }],
+        ["ids=Q114106", CONCEPT],
+        ...routes(),
+      ]);
+      const { wikidata } = await tools(fetch);
+      expect((await wikidata.run({ name: "the pont du gard" }, aiContext())).text).toStartWith("Pont du Gard (place)");
+      const none = await wikidata.run({ name: "nobody atall" }, aiContext({ locale: "fr-FR", lang: "en" }));
+      expect(none.text).toBe('Wikidata has no person, place or thing called "nobody atall" (looked up through Wikipedia, en).');
+      expect(none.summary).toBe("Rien sur Wikidata pour « nobody atall »");
+      expect(none.sources).toBeUndefined();
+      expect((await wikidata.run({ name: "metasearch" }, aiContext())).text).toContain("has no person, place or thing");
+      expect((await wikidata.run({}, aiContext())).text).toBe("Call wikidata with a name.");
+    } finally {
+      slot.t = t;
+    }
+  });
+
+  test("throws when Wikipedia or Wikidata fails", async () => {
+    const { wikidata } = await tools(fakeFetch([[/wikidata\.org/, new Response("nope", { status: 500 })], ...routes()]));
+    await expect(wikidata.run({ name: "pont du gard" }, aiContext())).rejects.toThrow();
   });
 });

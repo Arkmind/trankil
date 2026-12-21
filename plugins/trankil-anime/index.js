@@ -1,15 +1,14 @@
-import { SLOT_POSITIONS, chip, esc, fetchJson, fold, link, localize, makeT, proxyImage, queryLocale, safeUrl, source, tKey, widget } from "./_kit/kit.js";
-import { findEvidence, isBareTitle, norm, titleMatches } from "./lib/match.js";
+import { SLOT_POSITIONS, chip, esc, fold, link, localize, makeT, offerAiTools, proxyImage, queryLocale, safeUrl, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { displayTitle, listEntry, mediaById, mediaByMal, mediaTitles, pickMedia, searchMedia, seasonOf, sequelOf, studioName, summary } from "./lib/anilist.js";
+import { applySettings, config, setRuntime } from "./lib/config.js";
+import { findEvidence, isBareTitle, titleMatches } from "./lib/match.js";
+
+export { studioName, summary } from "./lib/anilist.js";
 
 const NS = "trankil-anime-slot";
 const KIND = "anime";
-const API = "https://graphql.anilist.co";
-const MEDIA_TTL_MS = 6 * 60 * 60 * 1000;
-const LIST_TTL_MS = 10 * 60 * 1000;
 const MAX_GENRES = 3;
-const MAX_SUMMARY = 320;
-const SEARCH_SIZE = 6;
-const USER_PATTERN = /^[A-Za-z0-9_-]{2,20}$/;
 
 const KEYWORD_SUFFIX = /^(?<term>.+?) (?<kw>anime series|anime tv|series? animees?|dessins? animes?|(?:l')?animes?|ova|ona|oav)$/d;
 const KEYWORD_PREFIX = /^(?<art>l'|(?:un|une|le|la|les) )?(?<kw>animes?|series? animees?|dessins? animes?) (?<term>.+)$/d;
@@ -19,7 +18,6 @@ const SEASON_SUFFIX = /^(?<term>.+?) (?:(?<kw>saison|season|s) ?(?<n>\d{1,2})|(?
 const EPISODE_SUFFIX = /^(?<term>.+?) (?<kw>episodes?|ep) ?\d{1,4}$/d;
 const NOT_ANIME = /(?:^|\s)(?:manga|mangas|scans?|webtoons?|light novels?|tome \d+|chapitre \d+|chapter \d+)(?:\s|$)|^(?:lire|lecture) /;
 const FRENCH_WORDS = /animé|s[ée]ries? anim|dessins? anim|saison|épisode|vostfr|\bvf\b|en streaming|regarder|streamer|t[ée]l[ée]charger|int[ée]grale|^(?:l'|un |une |le |la |les )|(?:^|\s)(?:ou|où|comment|voir) /iu;
-const SEASON_IN_TITLE = /(?:season|saison|part)\s*(\d{1,2})\b|\b(\d{1,2})(?:st|nd|rd|th)\s+season|第\s*(\d{1,2})\s*期/i;
 
 const PATTERNS = [
   ["anilist", /anilist\.co\/anime\/(\d+)/i],
@@ -41,24 +39,6 @@ const GENRES = {
   Mystery: "mystery", Psychological: "psychological", Romance: "romance", "Sci-Fi": "sci-fi",
   "Slice of Life": "slice-of-life", Sports: "sports", Supernatural: "supernatural", Thriller: "thriller",
 };
-
-const FIELDS = `id idMal isAdult siteUrl format status episodes seasonYear
-  title { romaji english native } synonyms
-  startDate { year month day } endDate { year month day }
-  genres description(asHtml: false)
-  coverImage { large }
-  studios(isMain: true) { nodes { name } }
-  nextAiringEpisode { episode airingAt }
-  relations { edges { relationType node { id type status siteUrl title { romaji english } } } }`;
-
-const BY_ID = `query ($id: Int) { Media(id: $id, type: ANIME) { ${FIELDS} } }`;
-const BY_MAL = `query ($mal: Int) { Media(idMal: $mal, type: ANIME) { ${FIELDS} } }`;
-const SEARCH = `query ($search: String) { Page(perPage: ${SEARCH_SIZE}) { media(search: $search, type: ANIME, sort: SEARCH_MATCH, isAdult: false) { ${FIELDS} } } }`;
-const LIST = `query ($user: String, $id: Int) { MediaList(userName: $user, mediaId: $id, type: ANIME) { status progress } }`;
-
-let _mediaCache = null;
-let _listCache = null;
-let _user = "";
 
 const _cut = (raw, folded, [from, to]) => (raw.length === folded.length ? raw.slice(from, to) : folded.slice(from, to)).trim();
 
@@ -90,126 +70,21 @@ export const parseQuery = (query) => {
   return { term, keyword: state.keyword, season: state.season, lang: state.lang };
 };
 
-const _gql = async (context, query, variables) => {
-  const data = await fetchJson(context, API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, variables }),
-  });
-  if (data?.errors?.length) throw new Error(`AniList: ${data.errors[0]?.message || "error"}`);
-  return data?.data;
-};
-
-const _cached = async (cache, key, load) => {
-  const hit = await cache?.get(key);
-  if (hit) return hit;
-  const value = await load();
-  if (value) await cache?.set(key, value);
-  return value;
-};
-
-const _byId = (context, id) =>
-  _cached(_mediaCache, `id:${id}`, async () => (await _gql(context, BY_ID, { id: Number(id) }))?.Media ?? null);
-
-const _byMal = (context, mal) =>
-  _cached(_mediaCache, `mal:${mal}`, async () => (await _gql(context, BY_MAL, { mal: Number(mal) }))?.Media ?? null);
-
-const _search = (context, term) =>
-  _cached(_mediaCache, `q:${norm(term)}`, async () => (await _gql(context, SEARCH, { search: term }))?.Page?.media ?? []);
-
-const _titles = (media) =>
-  [media?.title?.english, media?.title?.romaji, media?.title?.native, ...(media?.synonyms || [])].filter(Boolean);
-
-const _exact = (term, media) => _titles(media).some((t) => norm(t) === norm(term));
-
-const _seasonOf = (media) => {
-  for (const title of _titles(media)) {
-    const m = String(title).match(SEASON_IN_TITLE);
-    if (m) return Number(m[1] || m[2] || m[3]);
-  }
-  return 1;
-};
-
-const _sameSeries = (base, media) =>
-  _titles(base).some((b) => {
-    const root = norm(b);
-    return root.length >= 3 && _titles(media).some((t) => norm(t).startsWith(`${root} `));
-  });
-
-const _pick = (term, list, season = null) => {
-  const usable = (list || []).filter((m) => m && !m.isAdult && m.format !== "MUSIC");
-  const candidates = usable.filter((m) => titleMatches(term, _titles(m)));
-  const base = candidates.find((m) => _exact(term, m)) || candidates[0] || null;
-  if (!season || !base || _seasonOf(base) === season) return base;
-  const inSeason = usable.filter(
-    (m) => m.format !== "MOVIE" && _seasonOf(m) === season && (titleMatches(term, _titles(m)) || _sameSeries(base, m)),
-  );
-  return inSeason[0] || base;
-};
-
 const _resolve = async (context, parsed, results) => {
   const ev = findEvidence(results, PATTERNS);
   if (ev?.type === "anilist" || ev?.type === "mal") {
-    const media = ev.type === "anilist" ? await _byId(context, ev.id) : await _byMal(context, ev.id);
-    if (media && !media.isAdult && titleMatches(parsed.term, _titles(media))) {
-      if (!parsed.season || _seasonOf(media) === parsed.season) return media;
-      const other = _pick(parsed.term, await _search(context, parsed.term).catch(() => []), parsed.season);
-      return other && _seasonOf(other) === parsed.season ? other : media;
+    const media = ev.type === "anilist" ? await mediaById(context, ev.id) : await mediaByMal(context, ev.id);
+    if (media && !media.isAdult && titleMatches(parsed.term, mediaTitles(media))) {
+      if (!parsed.season || seasonOf(media) === parsed.season) return media;
+      const other = pickMedia(parsed.term, await searchMedia(context, parsed.term).catch(() => []), parsed.season);
+      return other && seasonOf(other) === parsed.season ? other : media;
     }
   }
   if (!parsed.keyword && ev?.type !== "search") return null;
-  return _pick(parsed.term, await _search(context, parsed.term), parsed.season);
+  return pickMedia(parsed.term, await searchMedia(context, parsed.term), parsed.season);
 };
-
-const _listEntry = async (context, mediaId) => {
-  if (!_user) return null;
-  const key = `${_user.toLowerCase()}:${mediaId}`;
-  const hit = await _listCache?.get(key);
-  if (hit) return hit.entry;
-  const entry = await _gql(context, LIST, { user: _user, id: mediaId })
-    .then((d) => d?.MediaList ?? null)
-    .catch(() => null);
-  await _listCache?.set(key, { entry });
-  return entry;
-};
-
-const _decode = (s) =>
-  s
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;|&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&");
-
-export const summary = (html) => {
-  const text =
-    _decode(String(html || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, ""))
-      .replace(/\((?:source|sources)\s*:[^)]*\)/gi, "")
-      .replace(/\[(?:written by|source)[^\]]*\]/gi, "")
-      .split(/\n+/)
-      .map((p) => p.trim())
-      .filter(Boolean)[0] || "";
-  if (text.length <= MAX_SUMMARY) return text;
-  let out = "";
-  for (const sentence of text.match(/[^.!?…]+[.!?…]+["'”’)]*\s*/g) || []) {
-    if ((out + sentence).length > MAX_SUMMARY) break;
-    out += sentence;
-  }
-  return (out || `${text.slice(0, MAX_SUMMARY - 1).replace(/\s+\S*$/, "")}…`).trim();
-};
-
-export const studioName = (name) =>
-  String(name || "")
-    .split(" ")
-    .map((w) => (w.length >= 6 && w === w.toUpperCase() && /[A-Z]/.test(w) ? w[0] + w.slice(1).toLowerCase() : w))
-    .join(" ");
 
 const _lang = (locale) => String(locale).split("-")[0];
-
-const _displayTitle = (media) => media.title?.english || media.title?.romaji || media.title?.native || "";
 
 const _tileText = (title) => title.split(/[:：]/)[0].trim();
 
@@ -227,16 +102,13 @@ const _seasonLabel = (tr, title, locale) => {
   return m ? tr("seasonN", { n: m[1] || m[2] }, locale) : tr("theSequel", {}, locale);
 };
 
-const _sequel = (media) =>
-  (media.relations?.edges || []).find((e) => e?.relationType === "SEQUEL" && e.node?.type === "ANIME")?.node || null;
-
 const _status = (tr, media, locale) => {
   const next = media.nextAiringEpisode;
   if (next?.episode && next?.airingAt) {
     const date = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }).format(next.airingAt * 1000);
     return { head: tr("nextEpisode", { episode: next.episode, date }, locale), sub: tr("airingNow", {}, locale) };
   }
-  const sequel = _sequel(media);
+  const sequel = sequelOf(media);
   if (sequel && SEQUEL_KEYS[sequel.status]) {
     const sequelTitle = sequel.title?.english || sequel.title?.romaji || "";
     const label = _seasonLabel(tr, sequelTitle, locale);
@@ -273,7 +145,7 @@ const _tracking = (tr, entry, media, locale) => {
 const _genre = (tr, name, locale) => (GENRES[name] ? tr(`genres.${GENRES[name]}`, {}, locale) : esc(name));
 
 const _render = (tr, media, entry, context, locale) => {
-  const title = _displayTitle(media);
+  const title = displayTitle(media);
   const studio = media.studios?.nodes?.[0]?.name;
   const year = media.seasonYear || media.startDate?.year;
   const meta = [
@@ -291,7 +163,7 @@ const _render = (tr, media, entry, context, locale) => {
   const status = _status(tr, media, locale);
   const tracked = _tracking(tr, entry, media, locale);
   const action = tracked
-    ? chip(tKey(NS, "openList"), { on: true, href: `https://anilist.co/user/${encodeURIComponent(_user)}/animelist` })
+    ? chip(tKey(NS, "openList"), { on: true, href: `https://anilist.co/user/${encodeURIComponent(config().user)}/animelist` })
     : status.href
       ? chip(tKey(NS, "openSequel"), { on: true, href: status.href })
       : "";
@@ -336,14 +208,12 @@ export const slot = {
   ],
 
   configure(settings) {
-    const raw = String(settings?.anilistUser ?? "").trim();
-    _user = USER_PATTERN.test(raw) ? raw : "";
+    applySettings(settings);
   },
 
   init(ctx) {
-    const id = ctx?.pluginId || "trankil-anime";
-    _mediaCache = ctx?.useCache?.(`ext:${id}:media`, MEDIA_TTL_MS) ?? null;
-    _listCache = ctx?.useCache?.(`ext:${id}:list`, LIST_TTL_MS) ?? null;
+    setRuntime(ctx);
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   trigger(query) {
@@ -357,7 +227,7 @@ export const slot = {
     try {
       const media = await _resolve(context, parsed, context?.results);
       if (!media) return { html: "" };
-      const entry = await _listEntry(context, media.id);
+      const entry = await listEntry(context, media.id);
       return { html: localize(this, _render(makeT(this, NS), media, entry, context, locale), locale) };
     } catch (err) {
       console.debug(`[${NS}] ${err?.message || err}`);

@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, fetchJson, localize, makeT, queryLocale, safeLocale } from "./_kit/kit.js";
+import { SLOT_POSITIONS, fetchJson, localize, makeT, offerAiTools, queryLocale, safeLocale } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { NS } from "./lib/ns.js";
 import { applySettings, canSee, canWrite, config, hasServer, isConfigured, normalizeId, routeContext, seedyHost, seedyLink, setRuntime, settingsSchema } from "./lib/config.js";
 import { forgetKeyCheck, whoIs } from "./lib/keys.js";
@@ -8,6 +9,7 @@ import { forgetSeedyData } from "./lib/seedy-api.js";
 import { forgetSignIn, quickConnect, say } from "./lib/signin.js";
 import { routePerson, routeQuery } from "./lib/match.js";
 import { personPanel } from "./lib/person.js";
+import { libraryLookup, requestList } from "./lib/assistant.js";
 import { forgetSeerr, seerrLang } from "./lib/seerr.js";
 import { imageUrl, primaryArt, wideArt } from "./lib/ui.js";
 import { progress } from "./lib/format.js";
@@ -134,6 +136,7 @@ export const slot = {
 
   init(ctx) {
     _init(ctx);
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   configure(settings) {
@@ -230,6 +233,10 @@ globalThis[BRIDGE_KEY] = Object.freeze({
     return routePerson(query);
   },
   personPanel: (context, person) => personPanel({ fetch: context?.fetch || config().fetch }, person),
+  lookup: (context, query) => libraryLookup({ fetch: context?.fetch || config().fetch }, query),
+  canRequest: () => canRequestTitles(),
+  requests: (context, options) => requestList({ fetch: context?.fetch || config().fetch }, options),
+  requestPath: () => `${config().apiBase}/request`,
   imageUrl,
   wideArt,
   primaryArt,

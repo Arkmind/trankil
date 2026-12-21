@@ -43,6 +43,14 @@ const _summary = (s) => {
   return stop > MAX_SUMMARY / 2 ? cut.slice(0, stop + 1) : `${cut.trimEnd()}…`;
 };
 
+const _section = (body, id) =>
+  (Array.isArray(body) ? body : []).find((s) => s?.type === "prose" && s.value?.id === id && typeof s.value.content === "string")?.value.content || "";
+
+const _syntax = (body) => {
+  const m = _section(body, "syntax").match(/<pre\b[^>]*>([\s\S]*?)<\/pre>/i);
+  return m ? _cap(_lines(m[1])) : "";
+};
+
 const _baseline = (doc) => {
   const level = doc?.baseline?.baseline ?? doc?.status?.baseline;
   if (level === "high" || level === "low") return level;
@@ -55,5 +63,7 @@ export const extractDoc = (doc) => ({
   baseline: _baseline(doc),
   compat: Array.isArray(doc?.browserCompat) && doc.browserCompat.length > 0,
   code: pickCode(doc?.body),
+  syntax: _syntax(doc?.body),
+  returns: _summary(_section(doc?.body, "return_value")),
   path: String(doc?.mdn_url || ""),
 });

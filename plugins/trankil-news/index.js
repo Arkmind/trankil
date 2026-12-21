@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, esc, localize, makeT, proxyImage, queryLocale, safeUrl, source, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, localize, makeT, offerAiTools, proxyImage, queryLocale, safeUrl, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { parseFeed } from "./lib/feed.js";
 import { parseNewsQuery, topicMatcher } from "./lib/match.js";
 
@@ -84,6 +85,11 @@ const _merge = (feeds) => {
   return items.sort((a, b) => (b.date ?? 0) - (a.date ?? 0));
 };
 
+const _headlines = async (context, topic) => {
+  const feeds = await _readAll(context, _feeds);
+  return { items: _merge(feeds).filter(topicMatcher(topic)), read: feeds.filter(Boolean).length };
+};
+
 const _ago = (tr, ms, now, locale) => {
   if (!ms) return "";
   const diff = Math.max(0, now - ms);
@@ -161,6 +167,7 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-news"}:feeds`, FEED_TTL_MS) ?? null;
+    offerAiTools(slot, { tools: toolsFor(slot, { context: { fetch: ctx.fetch }, feedCount: () => _feeds.length, headlines: _headlines }) });
   },
 
   trigger(query) {
@@ -172,8 +179,7 @@ export const slot = {
     if (!parsed || !_feeds.length || typeof context?.fetch !== "function") return { html: "" };
     try {
       const locale = queryLocale(parsed.lang, context.locale);
-      const feeds = await _readAll(context, _feeds);
-      const items = _merge(feeds).filter(topicMatcher(parsed.topic)).slice(0, _count);
+      const items = (await _headlines(context, parsed.topic)).items.slice(0, _count);
       if (!items.length) return { html: "" };
       return { html: localize(this, _render(this, context, parsed, items, _feeds.length, locale), locale) };
     } catch (err) {

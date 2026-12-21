@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, link, chip, esc, fetchJson, localize, makeT, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, link, chip, esc, fetchJson, localize, makeT, offerAiTools, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 
 const NS = "trankil-npm-slot";
 const KIND = "npm";
@@ -77,10 +78,13 @@ const _githubReleases = (repository) => {
   return match ? `https://github.com/${match[1]}/${match[2]}/releases` : "";
 };
 
+const _license = (license) => String((typeof license === "string" ? license : license?.type) || "").slice(0, 80);
+
 const _summary = (m, downloads, types) => ({
   name: String(m.name),
   version: String(m.version || ""),
   description: m.description ? String(m.description) : "",
+  license: _license(m.license),
   deprecated: m.deprecated ? String(m.deprecated) : "",
   deps: Object.keys(m.dependencies || {}).length,
   downloads: Number.isFinite(downloads) ? downloads : null,
@@ -107,8 +111,9 @@ const _load = async (context, name) => {
     fetchJson(context, `${DOWNLOADS}/${name}`),
   ]);
   if (manifest.status !== "fulfilled" || !manifest.value?.name) {
-    if (/HTTP 404/.test(String(manifest.reason?.message))) await _cache?.set(name, { missing: true });
-    throw manifest.reason || new Error("No manifest");
+    if (!/HTTP 404/.test(String(manifest.reason?.message))) throw manifest.reason || new Error("No manifest");
+    await _cache?.set(name, { missing: true });
+    return null;
   }
   const m = manifest.value;
   const types = _hasTypes(m) || name.startsWith("@types/")
@@ -189,6 +194,7 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-npm"}:pkg`, CACHE_TTL_MS) ?? null;
+    offerAiTools(slot, { tools: toolsFor(slot, { fetch: ctx.fetch, load: _load, parse: parseQuery }) });
   },
 
   trigger(query) {

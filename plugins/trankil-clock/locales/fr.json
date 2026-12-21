@@ -19,6 +19,13 @@
         "placeholder": "New York, Londres, Tokyo",
         "description": "Villes ou fuseaux IANA séparés par des virgules, affichés sous l'horloge. Les deux premiers qui diffèrent du lieu cherché et du fuseau du visiteur sont affichés."
       }
+    },
+    "ai": {
+      "time": "{place} : {time}, {date}",
+      "ahead": "{d} d’avance sur {other}",
+      "behind": "{d} de retard sur {other}",
+      "same": "même heure que {other}",
+      "notFound": "Aucun fuseau horaire pour « {place} »"
     }
   }
 }

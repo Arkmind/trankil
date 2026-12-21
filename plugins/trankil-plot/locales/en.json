@@ -4,6 +4,10 @@
     "description": "Graphs a function of x, with pan and zoom.",
     "label": "Function graph",
     "aria": "Graph of {expr} for x from {from} to {to}",
-    "hint": "Drag to pan · scroll to zoom"
+    "hint": "Drag to pan · scroll to zoom",
+    "ai": {
+      "summary": "{expr} for x from {from} to {to}",
+      "refused": "Not something the plotter can study"
+    }
   }
 }

@@ -21,6 +21,9 @@
       "point": "Virgule",
       "back": "Effacer le dernier caractère",
       "equals": "Égal"
+    },
+    "ai": {
+      "failed": "Ce calcul n’a pas pu être fait"
     }
   }
 }

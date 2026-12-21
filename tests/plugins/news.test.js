@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, bank, mod } = await loadPlugin("trankil-news");
 const { parseNewsQuery, topicMatcher } = await import("../../plugins/trankil-news/lib/match.js");
@@ -309,5 +309,68 @@ describe("trankil-news rendering", () => {
     expect((await slot.execute("news", fakeContext({ fetch: broken }))).html).toBe("");
     slot.configure({});
     expect((await slot.execute("news", fakeContext({ fetch: feedsFetch() }))).html).toBe("");
+  });
+});
+
+describe("trankil-news tools for AI mode", () => {
+  const tools = async (fetch) => (await aiToolsOf(slot, fakePluginContext({ fetch }))).tools;
+
+  test("offers feed_headlines in the feeds group, only once a feed is set", async () => {
+    const offered = await tools(feedsFetch());
+    expect(Object.keys(offered)).toEqual(["feed_headlines"]);
+    expect(offered.feed_headlines.group).toBe("feeds");
+    expect(offered.feed_headlines.available({ authenticated: false })).toBe(true);
+    expect(offered.feed_headlines.call({ topic: "self-hosting" })).toBe('feeds.headlines("self-hosting")');
+    expect(offered.feed_headlines.call({})).toBe("feeds.headlines()");
+    slot.configure({});
+    expect(offered.feed_headlines.available({ authenticated: true })).toBe(false);
+  });
+
+  test("lists the matching headlines, newest first, with each article as a source", async () => {
+    const fetch = feedsFetch();
+    const { feed_headlines } = await tools(fetch);
+    const out = await feed_headlines.run({ topic: "self-hosting" }, aiContext());
+    expect(fetch.calls).toHaveLength(2);
+    const lines = out.text.split("\n");
+    expect(lines[0]).toBe('Headlines from the user\'s feeds about "self-hosting", newest first:');
+    expect(lines[1]).toMatch(/^- Self-Host Weekly: search aggregators are having a moment \(selfh\.st, \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC\): Participation trophies for everyone$/);
+    expect(lines[2]).toStartWith("- A quieter web: why people host their own tools (Le Journal du Libre, ");
+    expect(lines[3]).toStartWith("- Five small servers that pay for themselves (selfh.st, ");
+    expect(out.text).not.toContain("Gardening");
+    expect(out.summary).toBe("3 headlines about self-hosting");
+    expect(out.sources[0]).toEqual({ title: "Self-Host Weekly: search aggregators are having a moment", url: "https://selfh.st/weekly/2026-12-18/", snippet: "Participation trophies for everyone", name: "selfh.st" });
+    expect(out.sources[1].url).toBe("https://journal.example.org/2026/quieter-web");
+    const latest = await feed_headlines.run({}, aiContext());
+    expect(latest.sources.map((s) => s.title)[0]).toBe("Gardening & composting tips");
+    expect(latest.summary).toBe("4 headlines from your feeds");
+  });
+
+  test("sums up in French on a French page, and says plainly when nothing matches", async () => {
+    const original = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const { feed_headlines } = await tools(feedsFetch());
+      expect((await feed_headlines.run({ topic: "jardinage" }, aiContext({ locale: "fr-FR", lang: "fr" }))).summary).toBe("Rien sur jardinage dans vos flux");
+      const none = await feed_headlines.run({ topic: "kubernetes" }, aiContext());
+      expect(none.text).toBe('Nothing about "kubernetes" in the user\'s feeds.');
+      expect(none.sources).toBeUndefined();
+      expect((await feed_headlines.run({ topic: "self-hosting" }, aiContext({ locale: "fr-FR" }))).summary).toBe("3 titres sur self-hosting");
+      expect((await feed_headlines.run({}, aiContext({ locale: "fr-FR" }))).summary).toBe("4 titres de vos flux");
+    } finally {
+      slot.t = original;
+    }
+  });
+
+  test("says when some feeds could not be read, and throws when none could", async () => {
+    const half = fakeFetch([
+      ["selfh.st/rss", new Response("down", { status: 503 })],
+      ["journal.example.org/feed.atom", ATOM],
+    ]);
+    const { feed_headlines } = await tools(half);
+    const out = await feed_headlines.run({}, aiContext());
+    expect(out.text).toContain("1 of the 2 feeds could not be read.");
+    expect(out.sources).toHaveLength(1);
+    const broken = await tools(fakeFetch([[/./, new Response("nope", { status: 500 })]]));
+    await expect(broken.feed_headlines.run({}, aiContext())).rejects.toThrow();
   });
 });

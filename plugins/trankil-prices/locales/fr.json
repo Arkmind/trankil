@@ -11,6 +11,13 @@
     },
     "summary": "Prix lus sur {count} pages marchandes de vos résultats. Jamais de ligne sponsorisée.",
     "source": "Pages marchandes, lues via schema.org",
-    "check": "Les prix bougent, vérifiez sur le site"
+    "check": "Les prix bougent, vérifiez sur le site",
+    "ai": {
+      "summary": {
+        "one": "{price} chez {shop}",
+        "other": "Dès {price} chez {shop}, {count} boutiques"
+      },
+      "none": "Aucun prix trouvé pour « {product} »"
+    }
   }
 }

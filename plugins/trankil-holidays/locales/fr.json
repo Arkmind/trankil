@@ -70,6 +70,13 @@
       "genevaFast": "Jeûne genevois",
       "restoration": "Restauration de la République",
       "francis": "Saint-François d’Assise"
+    },
+    "ai": {
+      "next": "Prochain jour férié ({country}) : {name}, {day}",
+      "count": "{country} {year} : {n} jours fériés",
+      "noCountry": "Pays inconnu : {country}",
+      "askCountry": "Aucun pays indiqué",
+      "badYear": "Aucun jour férié connu pour {year}"
     }
   }
 }

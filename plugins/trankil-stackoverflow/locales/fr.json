@@ -13,6 +13,9 @@
     "votesOne": "{count} vote",
     "source": "API Stack Exchange",
     "thread": "Fil complet",
+    "ai": {
+      "none": "Aucune réponse Stack Overflow correspondante"
+    },
     "settings": {
       "apiKey": {
         "label": "Clé d’API Stack Exchange",

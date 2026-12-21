@@ -31,7 +31,24 @@
       "minDegoogVersion": "1.3.0"
     }
   ],
+  "transports": [
+    {
+      "path": "transports/trankil-warm-tab",
+      "name": "Trankil · Warm tab",
+      "description": "For sites that make you prove you are a browser: keeps one tab per site open in a Chrome you run and sends each request as a fetch() from inside it, so the bot check runs once instead of on every request. Gets Google's results page in 0.3 to 0.7 s instead of FlareSolverr's or CloakBrowser's seconds.",
+      "version": "0.1.0",
+      "minDegoogVersion": "1.3.0"
+    }
+  ],
   "plugins": [
+    {
+      "path": "plugins/trankil-ai",
+      "name": "Trankil · AI mode",
+      "description": "An \"AI mode\" toggle next to the results count opens a chat in the right column that answers questions about the current results with your own model (any OpenAI-compatible server: Ollama, llama.cpp, vLLM, LM Studio…), citing them by number. It shows every step it takes. Besides web search through this instance and opening pages, it can use the tools of the Trankil widgets you have installed and switched on (weather, trains, TMDB, Seedy, maps, calculator, dictionary…), and each visitor picks which ones in its Tools menu.",
+      "version": "0.1.0",
+      "type": "slot",
+      "minDegoogVersion": "1.3.0"
+    },
     {
       "path": "plugins/trankil-air-quality",
       "name": "Trankil · Air quality",
@@ -140,6 +157,14 @@
       "path": "plugins/trankil-element",
       "name": "Trankil · Elements",
       "description": "\"helium\", \"element 26\" or \"boiling point of mercury\" shows the element's tile, family, period and group, boiling and melting points, state and discovery year (PubChem), with a line from Wikipedia.",
+      "version": "0.1.0",
+      "type": "slot",
+      "minDegoogVersion": "1.3.0"
+    },
+    {
+      "path": "plugins/trankil-esports",
+      "name": "Trankil · Esports",
+      "description": "Esports for CS2, Valorant, Rocket League, League of Legends and Dota 2: live scores, killfeeds where a feed exists, brackets, groups, where to watch and the teams you follow, with a spoiler-free mode. Needs a free PandaScore key.",
       "version": "0.1.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"

@@ -35,6 +35,9 @@
       "crew": "Crew",
       "lighting": "Lighting",
       "creator": "Creator"
+    },
+    "ai": {
+      "noPerson": "Nobody called “{name}” on TMDB"
     }
   }
 }

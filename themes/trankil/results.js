@@ -6,6 +6,7 @@ const HOME_SEGMENT = /^(?:[a-z]{2}(?:[-_][a-z]{2,4})?|index\.[a-z]+|home|accueil
 const TITLE_SPLIT = /\s+[-–—|·:]\s+/;
 const SITE_OPERATOR = /(?:^|\s)-?site:/i;
 const RELATED_ID = "tk-related";
+const ENGINES_ID = "tk-engines";
 
 const _compact = (text) =>
   String(text || "")
@@ -227,6 +228,36 @@ function _syncRelated() {
   if (sidebar.querySelector(".skeleton-sidebar") || section.dataset.search !== search) _clearRelated(section);
 }
 
+const _enginesSection = (main) => {
+  const section = document.getElementById(ENGINES_ID) || _el("section", "tk-engines");
+  if (!section.id) {
+    section.id = ENGINES_ID;
+    section.hidden = true;
+  }
+  if (section.parentElement !== main || section.nextElementSibling) main.append(section);
+  return section;
+};
+
+function _syncEngines() {
+  const sidebar = document.getElementById("results-sidebar");
+  const main = document.getElementById("results-main");
+  if (!sidebar || !main) return;
+  const section = _enginesSection(main);
+  const search = _searchId();
+  const panel = sidebar.querySelector(".engine-performance-panel");
+  if (panel) {
+    section.replaceChildren(panel);
+    section.hidden = false;
+    section.dataset.search = search;
+    return;
+  }
+  if (sidebar.querySelector(".skeleton-sidebar") || section.dataset.search !== search) {
+    section.hidden = true;
+    section.replaceChildren();
+    delete section.dataset.search;
+  }
+}
+
 function _onMoreClick(event) {
   const button = event.target.closest?.(".tk-sitelinks-more");
   if (!button?.dataset.query || typeof window.degoog?.search !== "function") return;
@@ -244,6 +275,7 @@ function _schedule() {
     _frame = 0;
     _syncSitelinks();
     _syncRelated();
+    _syncEngines();
   });
 }
 

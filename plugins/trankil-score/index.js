@@ -1,5 +1,6 @@
-import { SLOT_POSITIONS, esc, localize, makeT, proxyImage, queryLocale, source, tKey, widget } from "./_kit/kit.js";
-import { parseScoreQuery, words } from "./lib/query.js";
+import { SLOT_POSITIONS, esc, fold, localize, makeT, offerAiTools, proxyImage, queryLocale, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { ALIASES, parseScoreQuery, words } from "./lib/query.js";
 import {
   firstList,
   getJson,
@@ -26,10 +27,12 @@ const TABLE_TTL_MS = HOUR_MS;
 const UPCOMING_MS = 18 * HOUR_MS;
 const MAX_GOALS = 10;
 const IMAGE_FILE = /\.(?:png|jpe?g|webp)$/i;
+const AI_TABLE_ROWS = 5;
 
 let _apiKey = "";
 let _timeZone = "";
 let _cache = null;
+let _fetch = null;
 
 const _validZone = (tz) => {
   if (!tz) return "";
@@ -84,6 +87,15 @@ const _live = async (doFetch, team) => {
   return entry ? normalizeEvent(entry) : null;
 };
 
+const _events = (doFetch, team, soft) => {
+  const keep = (promise) => (soft ? promise.catch(() => []) : promise);
+  return Promise.all([
+    keep(_list(doFetch, team, "eventslast.php", -1)),
+    keep(_list(doFetch, team, "eventsnext.php", 1)),
+    _live(doFetch, team).catch(() => null),
+  ]);
+};
+
 const _merge = (live, known) => {
   const base = known.find((e) => e.id === live.id);
   if (!base) return live;
@@ -132,12 +144,12 @@ const _timeline = async (doFetch, event) => {
   return goals(firstList(data), event);
 };
 
-const _table = async (doFetch, event, team) => {
+const _table = async (doFetch, event, team, size = 3) => {
   if (!event.leagueId || !event.season) return [];
   const data = await _cached(`table:${event.leagueId}:${event.season}`, TABLE_TTL_MS, () =>
     getJson(doFetch, v1(_apiKey, "lookuptable.php", { l: event.leagueId, s: event.season })),
   );
-  return tableSlice(firstList(data), team.id);
+  return tableSlice(firstList(data), team.id, size);
 };
 
 const _short = (team, side) => (side.id === team.id ? team.short : initials(side.name));
@@ -231,6 +243,23 @@ ${_goals(tr, team, event, goalList, locale)}${_tableHtml(team, rows, locale)}`;
   });
 };
 
+const _aiMatch = async (search, { versus = "", want = "", now = Date.now() } = {}) => {
+  const team = await _team(_fetch, ALIASES[fold(search)] || search);
+  if (team.none) return null;
+  const [allLast, allNext, rawLive] = await _events(_fetch, team, false);
+  const only = versus ? _against(ALIASES[fold(versus)] || versus, team) : () => true;
+  const last = allLast.filter(only);
+  const next = allNext.filter(only);
+  const live = only(rawLive) ? rawLive : null;
+  const event = pickEvent(last, next, live, now, want);
+  if (!event) return { team, last, next, live, event: null, goals: [], table: [] };
+  const [goalList, table] = await Promise.all([
+    _timeline(_fetch, event).catch(() => []),
+    _table(_fetch, event, team, AI_TABLE_ROWS).catch(() => []),
+  ]);
+  return { team, last, next, live, event, goals: goalList, table };
+};
+
 export const slot = {
   name: "Trankil · Score",
   description: "A team's live, latest or next match from TheSportsDB: score, goals and a slice of the league table.",
@@ -261,6 +290,8 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-score"}:sportsdb`, EVENTS_TTL_MS) ?? null;
+    _fetch = ctx.fetch;
+    offerAiTools(slot, { tools: toolsFor(slot, { ready: () => Boolean(_apiKey), zone: _zone, match: _aiMatch }) });
   },
 
   trigger(query) {
@@ -275,11 +306,7 @@ export const slot = {
     try {
       const { team, versus } = await _pickTeam(doFetch, parsed);
       if (team.none) return { html: "" };
-      const [last, next, live] = await Promise.all([
-        _list(doFetch, team, "eventslast.php", -1).catch(() => []),
-        _list(doFetch, team, "eventsnext.php", 1).catch(() => []),
-        _live(doFetch, team).catch(() => null),
-      ]);
+      const [last, next, live] = await _events(doFetch, team, true);
       const only = versus ? _against(versus, team) : () => true;
       const event = pickEvent(last.filter(only), next.filter(only), only(live) ? live : null, Date.now(), parsed.want);
       if (!event) return { html: "" };

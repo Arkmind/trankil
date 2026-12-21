@@ -1,4 +1,5 @@
-import { SLOT_POSITIONS, link, esc, fetchJson, localize, makeT, queryLocale, safeUrl, source, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, link, esc, fetchJson, localize, makeT, offerAiTools, queryLocale, safeUrl, source, tKey, widget } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
 import { decode, pickBlocks } from "./lib/answer.js";
 import { parseQuery } from "./lib/query.js";
 
@@ -91,6 +92,8 @@ const _answer = async (context, id) => {
   return out;
 };
 
+const _threadUrl = (id, frontend = _frontend) => `${frontend || SO}/questions/${encodeURIComponent(id)}`;
+
 const _text = (s) => esc(s).replace(/\{\{/g, "{&#123;");
 
 const _block = (b) =>
@@ -101,8 +104,7 @@ const _block = (b) =>
 
 export const renderAnswer = (slot, a, locale, frontend = _frontend) => {
   const tr = makeT(slot, NS);
-  const base = frontend || SO;
-  const thread = `${base}/questions/${encodeURIComponent(a.questionId)}`;
+  const thread = _threadUrl(a.questionId, frontend);
   const host = frontend ? new URL(frontend).host : "";
   const count = a.score.toLocaleString(locale);
   const votes = new Intl.PluralRules(locale).select(a.score) === "one"
@@ -156,6 +158,7 @@ export const slot = {
 
   init(ctx) {
     _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-stackoverflow"}:answers`, CACHE_TTL_MS) ?? null;
+    offerAiTools(slot, { tools: toolsFor(slot, { fetch: ctx.fetch, search: _searchQuestion, answer: _answer, thread: (id) => _threadUrl(id) }) });
   },
 
   trigger(query) {

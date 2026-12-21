@@ -140,3 +140,47 @@ for (const dir of pluginDirs) {
     });
   });
 }
+
+describe("tools offered to AI mode", async () => {
+  const { CATALOG } = await import("../plugins/trankil-ai/lib/groups.js");
+  const TOOL_NAME = /^[a-z][a-z0-9_]{1,39}$/;
+  const CORE = new Set(["search", "read_page", "show_titles"]);
+  const owners = new Map();
+  for (const dir of pluginDirs) {
+    const folder = basename(dir);
+    const file = join(dir, "lib", "ai.js");
+    if (!(await _exists(file))) continue;
+    const mod = await import(file);
+    const fakeSlot = { t: (key) => key };
+    test(`${folder}: lib/ai.js exports toolsFor, and init registers it`, async () => {
+      expect(typeof mod.toolsFor).toBe("function");
+      const index = await readFile(join(dir, "index.js"), "utf-8");
+      expect(index).toMatch(/offerAiTools\(/);
+      expect(index).toMatch(/toolsFor\(/);
+    });
+    const tools = typeof mod.toolsFor === "function" ? mod.toolsFor(fakeSlot) : [];
+    for (const tool of tools) {
+      test(`${folder}: ${tool?.name} is a well-formed tool`, () => {
+        expect(tool.name).toMatch(TOOL_NAME);
+        expect(CORE.has(tool.name)).toBe(false);
+        expect(owners.get(tool.name) ?? folder).toBe(folder);
+        owners.set(tool.name, folder);
+        expect(CATALOG.includes(tool.group) || (typeof tool.label?.name === "string" && tool.label.name.length > 0)).toBe(true);
+        expect(["web", "read"].includes(tool.group)).toBe(false);
+        expect(typeof tool.use).toBe("string");
+        expect(tool.use.length).toBeGreaterThan(5);
+        expect(tool.use.length).toBeLessThanOrEqual(200);
+        expect(typeof tool.description).toBe("string");
+        expect(tool.description.length).toBeGreaterThan(20);
+        expect(tool.description.length).toBeLessThanOrEqual(1200);
+        expect(tool.parameters?.type).toBe("object");
+        expect(typeof tool.parameters.properties).toBe("object");
+        for (const key of tool.parameters.required ?? []) expect(Object.hasOwn(tool.parameters.properties, key)).toBe(true);
+        expect(typeof tool.call).toBe("function");
+        expect(typeof tool.call({})).toBe("string");
+        expect(typeof tool.run).toBe("function");
+        if (tool.available !== undefined) expect(typeof tool.available).toBe("function");
+      });
+    }
+  }
+});

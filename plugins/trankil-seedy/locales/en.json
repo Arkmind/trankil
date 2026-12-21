@@ -238,6 +238,17 @@
         "label": "Show to everyone",
         "description": "Off: only people signed in to degoog see your library and activity. On: every visitor sees them. Requests and favorites always need a signed-in session."
       }
+    },
+    "ai": {
+      "found": { "one": "{count} title on Seedy", "other": "{count} titles on Seedy" },
+      "missing": { "one": "{count} not on Seedy", "other": "{count} not on Seedy" },
+      "person": { "one": "{count} title with {name} on Seedy", "other": "{count} titles with {name} on Seedy" },
+      "noPerson": "Nobody called {name} on Seedy",
+      "none": "Not on Seedy",
+      "requests": { "one": "{count} request in Seerr", "other": "{count} requests in Seerr" },
+      "pending": "{count} pending",
+      "noRequests": "No requests in Seerr",
+      "notRequested": "Not requested in Seerr"
     }
   },
   "trankil-seedy-command": {

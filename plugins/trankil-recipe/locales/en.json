@@ -22,6 +22,9 @@
     "servings": {
       "one": "{count} serving",
       "other": "{count} servings"
+    },
+    "ai": {
+      "none": "No recipe found"
     }
   }
 }

@@ -70,6 +70,13 @@
       "genevaFast": "Geneva Prayday",
       "restoration": "Restoration Day",
       "francis": "St. Francis of Assisi's Day"
+    },
+    "ai": {
+      "next": "Next holiday ({country}): {name}, {day}",
+      "count": "{country} {year}: {n} public holidays",
+      "noCountry": "Unknown country: {country}",
+      "askCountry": "No country given",
+      "badYear": "No holidays listed for {year}"
     }
   }
 }

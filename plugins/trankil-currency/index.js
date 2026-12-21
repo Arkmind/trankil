@@ -2,11 +2,11 @@ import {
   SLOT_POSITIONS,
   chip,
   esc,
-  fetchJson,
   fold,
   json,
   localize,
   makeT,
+  offerAiTools,
   queryLocale,
   source,
   sparkPath,
@@ -14,22 +14,13 @@ import {
   tKey,
   widget,
 } from "./_kit/kit.js";
+import { toolsFor } from "./lib/ai.js";
+import { CURRENCIES, DEFAULT_RANGE, MAX_AMOUNT, RANGES, fmtDay, fmtMoney, fmtRate, initRates, rateSeries } from "./lib/rates.js";
+
+export { CURRENCIES };
 
 const NS = "trankil-currency-slot";
 const KIND = "currency";
-const API = "https://api.frankfurter.dev/v1";
-const CACHE_TTL_MS = 60 * 60 * 1000;
-const MAX_POINTS = 160;
-const MAX_AMOUNT = 1e12;
-const DAY_MS = 24 * 60 * 60 * 1000;
-const DEFAULT_RANGE = "1m";
-const RANGES = { "7d": 7, "1m": 30, "1y": 365, "5y": 5 * 365 };
-
-export const CURRENCIES = new Set([
-  "AUD", "BGN", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD",
-  "HUF", "IDR", "ILS", "INR", "ISK", "JPY", "KRW", "MXN", "MYR", "NOK", "NZD",
-  "PHP", "PLN", "RON", "SEK", "SGD", "THB", "TRY", "USD", "ZAR",
-]);
 
 const ALIASES = {
   "€": "EUR", euro: "EUR", euros: "EUR",
@@ -155,47 +146,6 @@ export const parseQuery = (query) => {
   return null;
 };
 
-const _isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
-
-const _downsample = (values) => {
-  if (values.length <= MAX_POINTS) return values;
-  const step = (values.length - 1) / (MAX_POINTS - 1);
-  return Array.from({ length: MAX_POINTS }, (_, i) => values[Math.round(i * step)]);
-};
-
-let _cache = null;
-let _routeFetch = null;
-
-const _series = async (context, from, to, range) => {
-  const key = `${from}:${to}:${range}`;
-  const cached = await _cache?.get(key);
-  if (cached) return cached;
-  const start = _isoDay(Date.now() - RANGES[range] * DAY_MS);
-  const data = await fetchJson(context, `${API}/${start}..?base=${from}&symbols=${to}`);
-  const days = Object.keys(data?.rates || {}).sort();
-  const points = days.map((d) => Number(data.rates[d]?.[to])).filter(Number.isFinite);
-  if (!points.length) throw new Error(`No ${from}/${to} rates`);
-  const series = { date: days[days.length - 1], rate: points[points.length - 1], values: _downsample(points) };
-  await _cache?.set(key, series);
-  return series;
-};
-
-const _rateDigits = (n) => (Math.abs(n) < 1 ? 4 : 2);
-
-const _fmtRate = (n, locale) =>
-  new Intl.NumberFormat(locale, { maximumFractionDigits: _rateDigits(n), minimumFractionDigits: _rateDigits(n) }).format(n);
-
-const _fmtMoney = (n, currency, locale, display = "symbol") =>
-  new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-    currencyDisplay: display,
-    ...(Number.isInteger(n) && display === "name" ? { minimumFractionDigits: 0 } : {}),
-  }).format(n);
-
-const _fmtDay = (iso, locale) =>
-  new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(Date.parse(iso));
-
 const _render = (tr, { amount, from, to, lang }, series, locale) => {
   const min = Math.min(...series.values);
   const max = Math.max(...series.values);
@@ -205,12 +155,12 @@ const _render = (tr, { amount, from, to, lang }, series, locale) => {
     .map((r) => chip(tKey(NS, `ranges.${r}`), { on: r === DEFAULT_RANGE, data: { range: r } }))
     .join("");
   const body = `<div>
-  <p class="tk-m">${tr("equals", { amount: _fmtMoney(amount, from, locale, "name") }, locale)}</p>
-  <p class="tk-big">${esc(_fmtMoney(converted, to, locale, "narrowSymbol"))} <small>${esc(to)}</small></p>
-  <p class="tk-m tk-cur-rate">${tr("rate", { from, to, rate: _fmtRate(series.rate, locale), date: _fmtDay(series.date, locale) }, locale)}</p>
+  <p class="tk-m">${tr("equals", { amount: fmtMoney(amount, from, locale, "name") }, locale)}</p>
+  <p class="tk-big">${esc(fmtMoney(converted, to, locale, "narrowSymbol"))} <small>${esc(to)}</small></p>
+  <p class="tk-m tk-cur-rate">${tr("rate", { from, to, rate: fmtRate(series.rate, locale), date: fmtDay(series.date, locale) }, locale)}</p>
 </div>
 ${sparkline(series.values, { label: tr("trend", { from, to }, locale) })}
-<div class="tk-wrap tk-cur-ranges">${ranges}<span class="tk-m tk-cur-span" data-tpl="${tr("span", { min: "{min}", max: "{max}" }, locale)}">${tr("span", { min: _fmtRate(min, locale), max: _fmtRate(max, locale) }, locale)}</span></div>`;
+<div class="tk-wrap tk-cur-ranges">${ranges}<span class="tk-m tk-cur-span" data-tpl="${tr("span", { min: "{min}", max: "{max}" }, locale)}">${tr("span", { min: fmtRate(min, locale), max: fmtRate(max, locale) }, locale)}</span></div>`;
   return widget({
     kind: KIND,
     label: tKey(NS, "label"),
@@ -229,8 +179,8 @@ export const slot = {
   position: SLOT_POSITIONS.ABOVE_RESULTS,
 
   init(ctx) {
-    _routeFetch = ctx.fetch;
-    _cache = ctx.useCache?.(`ext:${ctx.pluginId || "trankil-currency"}:series`, CACHE_TTL_MS) ?? null;
+    initRates(ctx);
+    offerAiTools(slot, { tools: toolsFor(slot) });
   },
 
   trigger(query) {
@@ -242,7 +192,7 @@ export const slot = {
     if (!parsed) return { html: "" };
     const locale = queryLocale(parsed.lang, context?.locale);
     try {
-      const series = await _series(context, parsed.from, parsed.to, DEFAULT_RANGE);
+      const series = await rateSeries(parsed.from, parsed.to, DEFAULT_RANGE, context);
       return { html: localize(this, _render(makeT(this, NS), parsed, series, locale), locale) };
     } catch (err) {
       console.debug(`[${NS}] ${err?.message || err}`);
@@ -264,7 +214,7 @@ export const routes = [
         return json({ ok: false, error: "bad-request" }, 400);
       }
       try {
-        const series = await _series({ fetch: _routeFetch }, from, to, range);
+        const series = await rateSeries(from, to, range);
         return json({
           ok: true,
           d: sparkPath(series.values),

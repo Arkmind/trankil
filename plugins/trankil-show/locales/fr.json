@@ -45,6 +45,10 @@
       "ads": "Avec pub · {name}",
       "rent": "Location · {name}",
       "buy": "Achat · {name}"
+    },
+    "ai": {
+      "noSeries": "Aucune série « {title} » sur TMDB",
+      "watch": "{title} · {country} : {list}"
     }
   }
 }

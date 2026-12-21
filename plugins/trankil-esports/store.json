@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Esports",
+  "description": "Esports for CS2, Valorant, Rocket League, League of Legends and Dota 2: live scores, killfeeds where a feed exists, brackets, groups, where to watch and the teams you follow, with a spoiler-free mode. Needs a free PandaScore key.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}
