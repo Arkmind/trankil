@@ -1,0 +1,19 @@
+{
+  "trankil-currency-slot": {
+    "name": "Trankil · Currency",
+    "description": "Converts amounts between currencies with ECB reference rates, with a trend line.",
+    "label": "Currency conversion",
+    "equals": "{amount} equals",
+    "rate": "1 {from} = {rate} {to} · ECB rate, {date}",
+    "trend": "{from} to {to} over the selected range",
+    "span": "Range {min} to {max}",
+    "swap": "Swap currencies",
+    "ecb": "European Central Bank",
+    "ranges": {
+      "7d": "7 D",
+      "1m": "1 M",
+      "1y": "1 Y",
+      "5y": "5 Y"
+    }
+  }
+}

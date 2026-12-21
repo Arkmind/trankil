@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · MDN",
+  "description": "JavaScript and Web API lookups like \"array.prototype.at\", \"json.parse\", \"fetch api\", \"<dialog>\" or anything ending in \"mdn\" show the MDN Web Docs summary, a short code example and the Baseline status, in your language when MDN has it, with a link to browser support.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

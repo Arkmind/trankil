@@ -1,0 +1,27 @@
+{
+  "trankil-recipe-slot": {
+    "name": "Trankil · Recipes",
+    "description": "Recipe cards read from the schema.org data of the recipe pages in your results.",
+    "label": "Recipes from your results",
+    "title": "Recipes",
+    "filtersLabel": "Filter recipes",
+    "filters": {
+      "quick": "Under 30 min",
+      "veg": "Vegetarian",
+      "nooven": "No oven"
+    },
+    "empty": "No recipe here matches those filters.",
+    "time": {
+      "minutes": "{m} min",
+      "hours": "{h} h",
+      "hoursMinutes": "{h} h {m} min"
+    },
+    "rating": "{value} ★",
+    "source": "Recipe sites, read from schema.org",
+    "more": "More on {host}",
+    "servings": {
+      "one": "{count} serving",
+      "other": "{count} servings"
+    }
+  }
+}

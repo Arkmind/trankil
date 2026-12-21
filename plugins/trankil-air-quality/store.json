@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Air quality",
+  "description": "\"air quality\", \"aqi lyon\" or \"qualité de l'air à Paris\" shows the European (or US) air quality index on its colour scale, PM2.5, PM10, ozone and the pollen in season, from Open-Meteo and Copernicus CAMS. Uses the place you type, else the admin's default place; never your location.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

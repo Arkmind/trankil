@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Sunrise & sunset",
+  "description": "\"sunset today\", \"sunrise tomorrow in Lyon\" or \"coucher du soleil\" draws the sun's arc with where it is now, sunrise, sunset, day length, golden hour and how the days are changing. Computed on the instance (only the place name is geocoded, with Open-Meteo); uses the admin's default place when none is typed.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

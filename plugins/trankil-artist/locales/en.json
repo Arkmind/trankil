@@ -1,0 +1,22 @@
+{
+  "trankil-artist-slot": {
+    "name": "Trankil · Music artist",
+    "description": "Shows a band or musician card when you search for one: bio, studio albums with covers and where to listen.",
+    "label": "Music artist",
+    "albums": "Albums",
+    "latestAlbums": "Latest albums",
+    "listen": "Listen",
+    "discography": "Discography",
+    "span": "{from} to {to}",
+    "since": "since {from}",
+    "born": "born {year}",
+    "bornMale": "born {year}",
+    "bornFemale": "born {year}",
+    "types": {
+      "person": "Musician",
+      "group": "Band",
+      "orchestra": "Orchestra",
+      "choir": "Choir"
+    }
+  }
+}

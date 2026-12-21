@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Trains",
+  "description": "\"trains lyon part-dieu\", \"départs gare de lyon\" or \"arrivals bordeaux\" shows the next trains at that French station: time, destination, train number, delay or cancellation (and platform when SNCF publishes it), from the SNCF API (Navitia). Needs a free SNCF API key.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

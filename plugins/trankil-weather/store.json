@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Weather",
+  "description": "\"weather tomorrow\", \"météo lyon\" or \"weather in Paris\" shows the temperature now, the next 12 hours and the week, from Open-Meteo. Uses the place you type, else the admin's default place; never your location.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

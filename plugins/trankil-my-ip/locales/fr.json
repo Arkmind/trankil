@@ -1,0 +1,33 @@
+{
+  "trankil-my-ip-slot": {
+    "name": "Trankil · Mon IP",
+    "description": "L’adresse sous laquelle cette instance vous voit, celle d’où partent ses recherches, et un test de débit jusqu’à l’instance.",
+    "label": "Votre adresse IP",
+    "seenAs": "Cette instance vous voit comme",
+    "kinds": {
+      "public": "Votre adresse IPv{v} publique, telle que l’instance la reçoit.",
+      "private": "Une adresse IPv{v} locale : vous êtes sur le même réseau que l’instance.",
+      "loopback": "Une adresse de bouclage : vous êtes sur la machine qui fait tourner l’instance.",
+      "linkLocal": "Une adresse IPv{v} lien-local : vous êtes sur le même segment réseau que l’instance.",
+      "shared": "Une adresse partagée (100.64/10), typique d’un réseau VPN comme Tailscale ou d’un NAT d’opérateur."
+    },
+    "egress": "Vos recherches partent de {ip}. Les sites ne voient jamais votre adresse.",
+    "egressWhere": "Vos recherches partent de {ip} · {where}. Les sites ne voient jamais votre adresse.",
+    "down": "Descendant",
+    "up": "Montant",
+    "ping": "Ping",
+    "mbps": "Mbit/s",
+    "ms": "ms",
+    "speedWhat": "Débit entre votre navigateur et cette instance.",
+    "speed": {
+      "run": "Lancer le test",
+      "running": "Test en cours…",
+      "again": "Relancer",
+      "failed": "Échec du test, réessayer"
+    },
+    "instance": "Cette instance",
+    "librespeed": "Votre LibreSpeed",
+    "openLibrespeed": "Ouvrir LibreSpeed",
+    "useLibrespeed": "Lancez un test complet sur votre LibreSpeed."
+  }
+}

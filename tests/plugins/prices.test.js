@@ -1,0 +1,392 @@
+import { beforeEach, describe, expect, test } from "bun:test";
+import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+import { isPrivateIp, resolver } from "../../plugins/trankil-prices/lib/jsonld.js";
+
+const PUBLIC_LOOKUP = async () => [{ address: "93.184.216.34", family: 4 }];
+
+const { slot, bank, mod } = await loadPlugin("trankil-prices");
+const { parseQuery, matchesProduct } = mod;
+const fr = await readLocale("trankil-prices", "fr");
+
+const page = (...blocks) =>
+  `<!doctype html><html><head>${blocks
+    .map((b) => `<script type="application/ld+json">${typeof b === "string" ? b : JSON.stringify(b)}</script>`)
+    .join("\n")}</head><body>Shop</body></html>`;
+
+const html = (body, status = 200) => () =>
+  new Response(body, { status, headers: { "Content-Type": "text/html; charset=utf-8" } });
+
+const CLAVIER = page(
+  { "@context": "https://schema.org", "@type": "WebSite", name: "Clavier & Co - Claviers mécaniques", url: "https://www.clavier-co.fr/" },
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: "Calmboard 75 Wireless Mechanical Keyboard",
+    image: ["https://cdn.clavier-co.fr/img/calmboard-75.jpg"],
+    brand: { "@type": "Brand", name: "Calm" },
+    category: "Informatique > Claviers > Mécaniques",
+    offers: {
+      "@type": "Offer",
+      url: "https://www.clavier-co.fr/calmboard-75",
+      priceCurrency: "EUR",
+      price: "119.00",
+      availability: "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Organization", name: "Clavier & Co" },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "EUR" },
+      },
+    },
+  },
+);
+
+const KBD = page({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "#org", name: "Kbd Shop", url: "https://kbdshop.eu/" },
+    {
+      "@type": "Product",
+      name: "Calmboard 75 (ISO FR)",
+      offers: [
+        { "@type": "Offer", price: "131,90", priceCurrency: "EUR", availability: "https://schema.org/InStock" },
+        { "@type": "Offer", price: "124", priceCurrency: "EUR", availability: "InStock" },
+        { "@type": "Offer", price: "99", priceCurrency: "EUR", availability: "https://schema.org/OutOfStock" },
+      ],
+    },
+  ],
+});
+
+const BON_MATOS = page({
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: "Clavier Calmboard 75 d'occasion",
+  offers: {
+    "@type": "AggregateOffer",
+    lowPrice: 92,
+    highPrice: 110,
+    priceCurrency: "EUR",
+    offers: [{ "@type": "Offer", price: 92, priceCurrency: "EUR", itemCondition: "https://schema.org/UsedCondition" }],
+  },
+});
+
+const US_SHOP = page({
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: "Calmboard 75",
+  offers: { "@type": "Offer", price: "129.99", priceCurrency: "USD" },
+});
+
+const WRONG_MODEL = page({
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: "Calmboard 65 Compact",
+  offers: { "@type": "Offer", price: "89", priceCurrency: "EUR" },
+});
+
+const ARTICLE = page({ "@context": "https://schema.org", "@type": "NewsArticle", headline: "Calmboard 75 review" });
+
+const RESULTS = [
+  { url: "https://www.clavier-co.fr/calmboard-75", title: "Calmboard 75", snippet: "", source: "Brave", sources: ["Brave"], score: 9 },
+  { url: "https://www.reddit.com/r/MechanicalKeyboards/comments/x", title: "Thread", snippet: "", source: "Brave", sources: ["Brave"], score: 8 },
+  { url: "https://kbdshop.eu/products/calmboard-75", title: "Calmboard 75 ISO", snippet: "", source: "Brave", sources: ["Brave"], score: 7 },
+  { url: "https://www.lebonmatos.fr/calmboard-75-occasion", title: "Occasion", snippet: "", source: "Brave", sources: ["Brave"], score: 6 },
+  { url: "https://www.clavier-co.fr/calmboard-75-black", title: "Same shop again", snippet: "", source: "Brave", sources: ["Brave"], score: 5 },
+  { url: "https://us-keys.com/calmboard-75", title: "US shop", snippet: "", source: "Brave", sources: ["Brave"], score: 4 },
+  { url: "https://compact-keys.fr/calmboard-65", title: "65", snippet: "", source: "Brave", sources: ["Brave"], score: 3 },
+  { url: "https://news.example-tech.com/calmboard-75-review", title: "Review", snippet: "", source: "Brave", sources: ["Brave"], score: 2 },
+  { url: "http://10.0.0.5/calmboard", title: "Internal", snippet: "", source: "Brave", sources: ["Brave"], score: 1 },
+];
+
+const shops = () =>
+  fakeFetch([
+    ["clavier-co.fr", html(CLAVIER)],
+    ["kbdshop.eu", html(KBD)],
+    ["lebonmatos.fr", html(BON_MATOS)],
+    ["us-keys.com", html(US_SHOP)],
+    ["compact-keys.fr", html(WRONG_MODEL)],
+    ["example-tech.com", html(ARTICLE)],
+  ]);
+
+beforeEach(() => {
+  resolver.lookup = PUBLIC_LOOKUP;
+  slot.init(fakePluginContext());
+});
+
+describe("trankil-prices page fetch safety", () => {
+  test.each([
+    ["10.0.0.4", true],
+    ["192.168.1.10", true],
+    ["172.20.3.1", true],
+    ["127.0.0.1", true],
+    ["169.254.169.254", true],
+    ["100.100.1.1", true],
+    ["::1", true],
+    ["fd12:3456::1", true],
+    ["fe80::1", true],
+    ["::ffff:192.168.0.2", true],
+    ["93.184.216.34", false],
+    ["2606:4700::6810:84e5", false],
+  ])("isPrivateIp(%p) is %p", (ip, expected) => {
+    expect(isPrivateIp(ip)).toBe(expected);
+  });
+
+  test("never fetches a page whose host resolves to a private address", async () => {
+    resolver.lookup = async () => [{ address: "192.168.1.10", family: 4 }];
+    const fetch = shops();
+    const out = await slot.execute("calmboard 75 price", fakeContext({ fetch, results: RESULTS }));
+    expect(fetch.calls.length).toBe(0);
+    expect(out?.html ?? "").toBe("");
+  });
+
+  test("never fetches when the host does not resolve", async () => {
+    resolver.lookup = async () => {
+      throw new Error("ENOTFOUND");
+    };
+    const fetch = shops();
+    await slot.execute("calmboard 75 price", fakeContext({ fetch, results: RESULTS }));
+    expect(fetch.calls.length).toBe(0);
+  });
+});
+
+describe("trankil-prices triggers", () => {
+  test.each([
+    ["calmboard 75 price", "calmboard 75"],
+    ["Calmboard 75 prices", "Calmboard 75"],
+    ["price of the calmboard 75", "calmboard 75"],
+    ["calmboard 75 prix", "calmboard 75"],
+    ["prix calmboard 75", "calmboard 75"],
+    ["prix du calmboard 75", "calmboard 75"],
+    ["prix de l'iphone 15", "iphone 15"],
+    ["buy sony wh-1000xm5", "sony wh-1000xm5"],
+    ["acheter calmboard 75", "calmboard 75"],
+    ["calmboard 75 meilleur prix", "calmboard 75"],
+    ["calmboard 75 best price", "calmboard 75"],
+    ["where to buy a steam deck", "steam deck"],
+    ["compare prices calmboard 75", "calmboard 75"],
+  ])("%s", (query, product) => {
+    expect(parseQuery(query)?.product).toBe(product);
+    expect(slot.trigger(query)).toBe(true);
+  });
+
+  test.each([
+    ["meilleur prix calmboard 75", "calmboard 75"],
+    ["Meilleur prix pour le Calmboard 75", "Calmboard 75"],
+    ["comparer prix calmboard 75", "calmboard 75"],
+    ["comparer les prix du calmboard 75", "calmboard 75"],
+    ["comparateur de prix calmboard 75", "calmboard 75"],
+    ["comparateur prix calmboard 75", "calmboard 75"],
+    ["prix calmboard 75", "calmboard 75"],
+    ["calmboard 75 prix", "calmboard 75"],
+    ["calmboard 75 pas cher", "calmboard 75"],
+    ["calmboard 75 moins cher", "calmboard 75"],
+    ["calmboard 75 au meilleur prix", "calmboard 75"],
+    ["calmboard 75 en promo", "calmboard 75"],
+    ["acheter calmboard 75", "calmboard 75"],
+    ["où acheter calmboard 75", "calmboard 75"],
+    ["ou acheter le calmboard 75", "calmboard 75"],
+    ["combien coûte calmboard 75", "calmboard 75"],
+    ["combien coute le Calmboard 75 ?", "Calmboard 75"],
+    ["quel est le prix du calmboard 75", "calmboard 75"],
+    ["Prix de l’iPhone 15", "iPhone 15"],
+    ["PRIX DE L'IPHONE 15", "IPHONE 15"],
+    ["Écouteurs Sony WF-1000XM5 prix", "Écouteurs Sony WF-1000XM5"],
+  ])("French: %s", (query, product) => {
+    expect(parseQuery(query)).toMatchObject({ product, lang: "fr" });
+    expect(slot.trigger(query)).toBe(true);
+  });
+
+  test.each([
+    "price",
+    "prix",
+    "prices",
+    "price is right",
+    "the price is right",
+    "oil price",
+    "gold price",
+    "prix de l'or",
+    "bitcoin price",
+    "tesla stock price",
+    "prix essence",
+    "prix du m²",
+    "prix immobilier paris",
+    "nobel prize",
+    "prix nobel",
+    "prix goncourt",
+    "grand prix",
+    "monaco grand prix",
+    "price elasticity",
+    "grand prix de monaco",
+    "prix de l'essence",
+    "prix de l’électricité",
+    "prix du gazole",
+    "code promo amazon",
+    "prix billet avion paris new york",
+    "comparateur assurance auto",
+    "combien coûte un mariage",
+    "comparateur de prix",
+    "meilleur prix",
+    "cheapest flights to paris",
+    "temps de cuisson",
+    "weather tomorrow",
+    "12 € in yen",
+    "pain perdu recipe",
+  ])("ignores %s", (query) => {
+    expect(slot.trigger(query)).toBe(false);
+  });
+
+  test("product matching keeps the model number strict", () => {
+    const tokens = parseQuery("calmboard 75 price").tokens;
+    expect(matchesProduct("Calmboard 75 Wireless", tokens)).toBe(true);
+    expect(matchesProduct("CALMBOARD75 ISO", tokens)).toBe(true);
+    expect(matchesProduct("Calmboard 65", tokens)).toBe(false);
+    expect(matchesProduct("Calmboard 750", tokens)).toBe(false);
+    expect(matchesProduct("Keycaps 75 set", tokens)).toBe(false);
+  });
+});
+
+describe("trankil-prices rendering", () => {
+  test("lists the shops from the results, cheapest first, read from schema.org", async () => {
+    const fetch = shops();
+    const out = await slot.execute("calmboard 75 price", fakeContext({ fetch, results: RESULTS, locale: "fr-FR" }));
+    const html = resolveTemplates(out.html, bank);
+    const fetched = fetch.calls.map((c) => new URL(c.url).hostname).sort();
+    expect(fetched).toEqual(["compact-keys.fr", "kbdshop.eu", "news.example-tech.com", "us-keys.com", "www.clavier-co.fr", "www.lebonmatos.fr"]);
+    expect(fetch.calls.every((c) => c.init.headers["User-Agent"].startsWith("Trankil-degoog"))).toBe(true);
+
+    expect(html).toContain('data-tk="prices"');
+    expect(html).toContain('<h2 class="tk-h">Calmboard 75 Wireless Mechanical Keyboard</h2>');
+    expect(html).toContain("Calm · Mécaniques");
+    expect(html).toContain(`/api/proxy/image?url=${encodeURIComponent("https://cdn.clavier-co.fr/img/calmboard-75.jpg")}`);
+
+    const rows = [...html.matchAll(/<a class="tk-panel([^"]*)" href="([^"]+)"[^>]*>\s*<span class="tk-prc-shop">(.*?)<\/span><span class="tk-prc-price">([^<]+)<\/span>/gs)].map(
+      (m) => ({ cls: m[1], href: m[2], shop: m[3], price: m[4].replace(/\s/g, " ") }),
+    );
+    expect(rows.map((r) => r.href)).toEqual([
+      "https://www.lebonmatos.fr/calmboard-75-occasion",
+      "https://www.clavier-co.fr/calmboard-75",
+      "https://kbdshop.eu/products/calmboard-75",
+    ]);
+    expect(rows[0].shop).toBe('lebonmatos.fr<span class="tk-prc-note"> · used</span>');
+    expect(rows[0].price).toBe("92 €");
+    expect(rows[0].cls).not.toContain("tk-on");
+    expect(rows[1].shop).toBe('Clavier &amp; Co<span class="tk-prc-note"> · free delivery</span>');
+    expect(rows[1].price).toBe("119 €");
+    expect(rows[1].cls).toContain("tk-on");
+    expect(rows[2].shop).toBe("Kbd Shop");
+    expect(rows[2].price).toBe("124 €");
+
+    expect(html).not.toContain("us-keys.com");
+    expect(html).not.toContain("Calmboard 65");
+    expect(html).not.toContain("131,90");
+    expect(html).toContain("Prices read from 3 shop pages in your results. No sponsored rows, ever.");
+    expect(html).toContain("Shop pages, read from schema.org");
+    expect(html).not.toMatch(/90 days|Price alert/i);
+    expect(html).toContain('target="_blank" rel="noopener noreferrer"');
+  });
+
+  test("falls back to the key drawing without a product image", async () => {
+    const fetch = fakeFetch([
+      ["kbdshop.eu", html(KBD)],
+      ["lebonmatos.fr", html(BON_MATOS)],
+    ]);
+    const out = await slot.execute("calmboard 75 price", fakeContext({ fetch, results: RESULTS, locale: "en-US" }));
+    expect(out.html).toContain('class="tk-prc-keys"');
+    expect(out.html).toContain("€92");
+    expect(out.html).not.toContain("/api/proxy/image");
+  });
+
+  test("a French query on an English page answers in French, in euros", async () => {
+    const english = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const fetch = shops();
+      const out = await slot.execute("meilleur prix calmboard 75", fakeContext({ fetch, results: RESULTS, locale: "en-US" }));
+      const html = resolveTemplates(out.html, bank);
+      expect(html).toContain('aria-label="Prix dans vos résultats"');
+      expect(html).toContain('lebonmatos.fr<span class="tk-prc-note"> · occasion</span>');
+      expect(html).toContain('Clavier &amp; Co<span class="tk-prc-note"> · livraison offerte</span>');
+      expect(html).toMatch(/<span class="tk-prc-price">92\u00a0€<\/span>/);
+      expect(html).toMatch(/<span class="tk-prc-price">119\u00a0€<\/span>/);
+      expect(html).toContain("Prix lus sur 3 pages marchandes de vos résultats. Jamais de ligne sponsorisée.");
+      expect(html).toContain("Pages marchandes, lues via schema.org");
+      expect(html).toContain("Les prix bougent, vérifiez sur le site");
+      expect(html).not.toContain("free delivery");
+      expect(html).not.toContain("€92");
+    } finally {
+      slot.t = english;
+    }
+  });
+
+  test("a French query prefers euros on a tie, even on an English page", async () => {
+    const usSecond = page({ "@context": "https://schema.org", "@type": "Product", name: "Calmboard 75 ANSI", offers: { "@type": "Offer", price: "119.5", priceCurrency: "USD" } });
+    const fetch = fakeFetch([
+      ["us-keys.com", html(US_SHOP)],
+      ["ansi-keys.com", html(usSecond)],
+      ["kbdshop.eu", html(KBD)],
+      ["lebonmatos.fr", html(BON_MATOS)],
+    ]);
+    const results = [{ url: "https://us-keys.com/a" }, { url: "https://ansi-keys.com/b" }, { url: "https://kbdshop.eu/c" }, { url: "https://www.lebonmatos.fr/d" }];
+    const out = await slot.execute("calmboard 75 pas cher", fakeContext({ fetch, results, locale: "en-US" }));
+    expect(out.html).toMatch(/92\s€/);
+    expect(out.html).not.toContain("$");
+  });
+
+  test("compares one currency only, preferring the visitor's on a tie", async () => {
+    const usSecond = page({ "@context": "https://schema.org", "@type": "Product", name: "Calmboard 75 ANSI", offers: { "@type": "Offer", price: "119.5", priceCurrency: "USD" } });
+    const fetch = fakeFetch([
+      ["us-keys.com", html(US_SHOP)],
+      ["ansi-keys.com", html(usSecond)],
+      ["kbdshop.eu", html(KBD)],
+      ["lebonmatos.fr", html(BON_MATOS)],
+    ]);
+    const results = [{ url: "https://us-keys.com/a" }, { url: "https://ansi-keys.com/b" }, { url: "https://kbdshop.eu/c" }, { url: "https://www.lebonmatos.fr/d" }];
+    const us = await slot.execute("calmboard 75 price", fakeContext({ fetch, results, locale: "en-US" }));
+    expect(us.html).toContain("$119.50");
+    expect(us.html).toContain("$129.99");
+    expect(us.html).not.toContain("€");
+    slot.init(fakePluginContext());
+    const fr = await slot.execute("calmboard 75 price", fakeContext({ fetch, results, locale: "fr-FR" }));
+    expect(fr.html).toMatch(/92\s€/);
+    expect(fr.html).not.toContain("$");
+  });
+
+  test("a single priced shop, failures and bad JSON render nothing", async () => {
+    const fetch = fakeFetch([
+      ["clavier-co.fr", html(CLAVIER)],
+      ["kbdshop.eu", html("Access denied", 403)],
+      ["lebonmatos.fr", () => Promise.reject(new DOMException("The operation timed out.", "TimeoutError"))],
+      ["us-keys.com", html(page("{ broken"))],
+      ["compact-keys.fr", html(WRONG_MODEL)],
+      ["example-tech.com", html(ARTICLE)],
+    ]);
+    const out = await slot.execute("calmboard 75 price", fakeContext({ fetch, results: RESULTS }));
+    expect(out.html).toBe("");
+    expect(fetch.calls.some((c) => c.url.includes("10.0.0.5"))).toBe(false);
+  });
+
+  test("no results means no request and no card", async () => {
+    const fetch = shops();
+    expect((await slot.execute("calmboard 75 price", fakeContext({ fetch, results: [] }))).html).toBe("");
+    expect((await slot.execute("calmboard 75 price", { fetch })).html).toBe("");
+    expect((await slot.execute("gold price", fakeContext({ fetch, results: RESULTS }))).html).toBe("");
+    expect(fetch.calls).toHaveLength(0);
+  });
+
+  test("only http(s) links and public hosts are used", async () => {
+    const fetch = shops();
+    const results = [
+      { url: "javascript:alert(1)" },
+      { url: "ftp://files.example.org/x" },
+      { url: "https://localhost/shop" },
+      { url: "https://[::1]/shop" },
+      { url: "https://intranet/shop" },
+      { url: "https://shop.example.com:8443/x" },
+      ...RESULTS,
+    ];
+    const out = await slot.execute("calmboard 75 price", fakeContext({ fetch, results }));
+    expect(out.html).toContain('data-tk="prices"');
+    expect(fetch.calls.every((c) => /^https:\/\/[a-z0-9.-]+\.[a-z]+\//.test(c.url))).toBe(true);
+    expect(out.html).not.toMatch(/href="(?!https?:)/);
+  });
+});

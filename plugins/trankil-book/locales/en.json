@@ -1,0 +1,30 @@
+{
+  "trankil-book-slot": {
+    "name": "Trankil · Book",
+    "description": "Shows a book card when you search for one: cover, author, year, summary and links to borrow it, find it in a library or browse editions.",
+    "label": "Book",
+    "originalTitle": "Original title: {title}",
+    "borrow": "Borrow",
+    "read": "Read free",
+    "library": "Find a library",
+    "editions": "{count} editions",
+    "editionsOne": "1 edition",
+    "editionsNone": "Editions",
+    "setIn": "Set in {place}",
+    "openLibrary": "On Open Library",
+    "genres": {
+      "sciencefiction": "Science fiction",
+      "fantasy": "Fantasy",
+      "mystery": "Mystery",
+      "thriller": "Thriller",
+      "horror": "Horror",
+      "romance": "Romance",
+      "historical": "Historical fiction",
+      "poetry": "Poetry",
+      "comics": "Comics",
+      "biography": "Biography",
+      "children": "Children’s book",
+      "drama": "Play"
+    }
+  }
+}

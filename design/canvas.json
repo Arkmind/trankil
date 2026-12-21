@@ -1,0 +1,199 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-20T09:12:00Z"
+  },
+  "title": "Trankil",
+  "launch": {
+    "view": "canvas",
+    "page": "screens"
+  },
+  "pages": [
+    {
+      "id": "screens",
+      "name": "Screens"
+    },
+    {
+      "id": "logo",
+      "name": "Logo"
+    },
+    {
+      "id": "widgets",
+      "name": "Widgets"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Home · light",
+      "page": "screens",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "HomeDark.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Home · dark",
+      "page": "screens",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Results.dc.html": {
+      "x": 0,
+      "y": 1400,
+      "w": 1440,
+      "h": 2760,
+      "title": "Results · light",
+      "page": "screens",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ResultsDark.dc.html": {
+      "x": 1520,
+      "y": 1400,
+      "w": 1440,
+      "h": 2760,
+      "title": "Results · dark",
+      "page": "screens",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Images.dc.html": {
+      "x": 0,
+      "y": 4560,
+      "w": 1440,
+      "h": 1470,
+      "title": "Images tab",
+      "page": "screens",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Maps.dc.html": {
+      "x": 1520,
+      "y": 4560,
+      "w": 1440,
+      "h": 960,
+      "title": "Maps tab",
+      "page": "screens",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "WidgetsMedia.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1410,
+      "title": "Widgets · media",
+      "page": "widgets",
+      "is_interactive": true
+    },
+    "WidgetsTools.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1860,
+      "title": "Widgets · tools",
+      "page": "widgets",
+      "is_interactive": true
+    },
+    "WidgetsLive.dc.html": {
+      "x": 0,
+      "y": 2020,
+      "w": 1440,
+      "h": 1830,
+      "title": "Widgets · live info",
+      "page": "widgets",
+      "is_interactive": true
+    },
+    "WidgetsKnowledge.dc.html": {
+      "x": 1520,
+      "y": 2020,
+      "w": 1440,
+      "h": 1880,
+      "title": "Widgets · knowledge & dev",
+      "page": "widgets",
+      "is_interactive": true
+    },
+    "Logo.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1180,
+      "title": "Logo · low sun",
+      "page": "logo"
+    },
+    "WidgetsSeedy.dc.html": {
+      "x": 0,
+      "y": 4060,
+      "w": 1440,
+      "h": 2200,
+      "title": "Widgets · Seedy",
+      "page": "widgets"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "HomeDark.dc.html",
+    "Results.dc.html",
+    "ResultsDark.dc.html",
+    "Images.dc.html",
+    "Maps.dc.html",
+    "WidgetsMedia.dc.html",
+    "WidgetsTools.dc.html",
+    "WidgetsLive.dc.html",
+    "WidgetsKnowledge.dc.html",
+    "Logo.dc.html",
+    "WidgetsSeedy.dc.html"
+  ],
+  "notes": {
+    "tResults": {
+      "x": 0,
+      "y": 1100,
+      "text": "Results · “movies with charlie cox”",
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "screens"
+    },
+    "tHome": {
+      "x": 0,
+      "y": -300,
+      "text": "Home",
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "screens"
+    },
+    "about": {
+      "x": -620,
+      "y": 0,
+      "w": 520,
+      "size": "m",
+      "fill": "green",
+      "page": "screens",
+      "text": "Trankil — degoog, revisited\n\nSame engine underneath: one query fans out to every engine you enabled, results are merged and ranked by agreement.\n\nWhat changes: a calm surface and widgets. Type \"movies with charlie cox\", \"12 € in yen\" or \"weather tomorrow\" and the answer shows up as a widget above the links, each one naming its source (TMDB, Open-Meteo, OpenStreetMap, Wikipedia…).\n\nEvery screen has a working sun/moon toggle. Type: Bricolage Grotesque + Figtree. Light: sand & sage. Dark: night blue.\n\nAll ratings, prices, scores and timings are sample data until wired to real sources."
+    },
+    "tTabs": {
+      "x": 0,
+      "y": 4260,
+      "text": "Images & Maps tabs",
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "screens"
+    },
+    "how": {
+      "x": -620,
+      "y": 0,
+      "w": 520,
+      "size": "m",
+      "fill": "orange",
+      "page": "widgets",
+      "text": "How widgets show up\n\nA widget is a degoog slot plugin that matches the query (\"<name> movies\", \"<amount> in <currency>\", \"weather …\") and renders above the links, or in the right column for panels about a person, place or thing.\n\nEach card here shows the query that triggers it. One card per answer, always with its source in the footer, and a link out.\n\nWhere you run your own service, the widget asks it first: Seedy for movies, shows, music and books (with Seerr for requests), LibreTranslate, LibreSpeed."
+    }
+  },
+  "designSystems": []
+}

@@ -1,0 +1,19 @@
+{
+  "trankil-currency-slot": {
+    "name": "Trankil · Devises",
+    "description": "Convertit des montants entre devises au taux de référence de la BCE, avec la tendance.",
+    "label": "Conversion de devises",
+    "equals": "{amount}, ça fait",
+    "rate": "1 {from} = {rate} {to} · taux BCE du {date}",
+    "trend": "{from} en {to} sur la période choisie",
+    "span": "Entre {min} et {max}",
+    "swap": "Inverser les devises",
+    "ecb": "Banque centrale européenne",
+    "ranges": {
+      "7d": "7 J",
+      "1m": "1 M",
+      "1y": "1 A",
+      "5y": "5 A"
+    }
+  }
+}

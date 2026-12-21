@@ -1,0 +1,284 @@
+{
+  "trankil-units-slot": {
+    "name": "Trankil · Unités",
+    "description": "Convertit longueurs, poids, températures, vitesses, données et volumes, et continue pendant que vous tapez.",
+    "label": "Conversion d'unités",
+    "category": "Type d'unité",
+    "fromUnit": "Convertir depuis",
+    "toUnit": "Convertir en",
+    "value": "Valeur à convertir",
+    "swap": "Inverser les unités",
+    "noteExact": "1 {one} = {factor} {sym} exactement",
+    "noteApprox": "1 {one} ≈ {factor} {sym}",
+    "categories": {
+      "length": "Longueur",
+      "weight": "Poids",
+      "temperature": "Température",
+      "speed": "Vitesse",
+      "data": "Données",
+      "volume": "Volume"
+    },
+    "units": {
+      "mm": {
+        "label": "Millimètres",
+        "one": "millimètre",
+        "sym": "mm"
+      },
+      "cm": {
+        "label": "Centimètres",
+        "one": "centimètre",
+        "sym": "cm"
+      },
+      "m": {
+        "label": "Mètres",
+        "one": "mètre",
+        "sym": "m"
+      },
+      "km": {
+        "label": "Kilomètres",
+        "one": "kilomètre",
+        "sym": "km"
+      },
+      "in": {
+        "label": "Pouces",
+        "one": "pouce",
+        "sym": "po"
+      },
+      "ft": {
+        "label": "Pieds",
+        "one": "pied",
+        "sym": "pi"
+      },
+      "yd": {
+        "label": "Yards",
+        "one": "yard",
+        "sym": "yd"
+      },
+      "mi": {
+        "label": "Miles",
+        "one": "mile",
+        "sym": "mi"
+      },
+      "nmi": {
+        "label": "Milles marins",
+        "one": "mille marin",
+        "sym": "M"
+      },
+      "mg": {
+        "label": "Milligrammes",
+        "one": "milligramme",
+        "sym": "mg"
+      },
+      "g": {
+        "label": "Grammes",
+        "one": "gramme",
+        "sym": "g"
+      },
+      "kg": {
+        "label": "Kilogrammes",
+        "one": "kilogramme",
+        "sym": "kg"
+      },
+      "t": {
+        "label": "Tonnes",
+        "one": "tonne",
+        "sym": "t"
+      },
+      "oz": {
+        "label": "Onces",
+        "one": "once",
+        "sym": "oz"
+      },
+      "lb": {
+        "label": "Livres",
+        "one": "livre",
+        "sym": "lb"
+      },
+      "st": {
+        "label": "Stones",
+        "one": "stone",
+        "sym": "st"
+      },
+      "ton": {
+        "label": "Tonnes courtes (US)",
+        "one": "tonne courte",
+        "sym": "ton"
+      },
+      "c": {
+        "label": "Celsius",
+        "one": "degré Celsius",
+        "sym": "°C"
+      },
+      "f": {
+        "label": "Fahrenheit",
+        "one": "degré Fahrenheit",
+        "sym": "°F"
+      },
+      "k": {
+        "label": "Kelvins",
+        "one": "kelvin",
+        "sym": "K"
+      },
+      "kmh": {
+        "label": "Kilomètres par heure",
+        "one": "kilomètre par heure",
+        "sym": "km/h"
+      },
+      "mph": {
+        "label": "Miles par heure",
+        "one": "mile par heure",
+        "sym": "mph"
+      },
+      "ms": {
+        "label": "Mètres par seconde",
+        "one": "mètre par seconde",
+        "sym": "m/s"
+      },
+      "kn": {
+        "label": "Nœuds",
+        "one": "nœud",
+        "sym": "nd"
+      },
+      "fts": {
+        "label": "Pieds par seconde",
+        "one": "pied par seconde",
+        "sym": "pi/s"
+      },
+      "bit": {
+        "label": "Bits",
+        "one": "bit",
+        "sym": "bit"
+      },
+      "b": {
+        "label": "Octets",
+        "one": "octet",
+        "sym": "o"
+      },
+      "kb": {
+        "label": "Kilooctets",
+        "one": "kilooctet",
+        "sym": "ko"
+      },
+      "mb": {
+        "label": "Mégaoctets",
+        "one": "mégaoctet",
+        "sym": "Mo"
+      },
+      "gb": {
+        "label": "Gigaoctets",
+        "one": "gigaoctet",
+        "sym": "Go"
+      },
+      "tb": {
+        "label": "Téraoctets",
+        "one": "téraoctet",
+        "sym": "To"
+      },
+      "pb": {
+        "label": "Pétaoctets",
+        "one": "pétaoctet",
+        "sym": "Po"
+      },
+      "kib": {
+        "label": "Kibioctets",
+        "one": "kibioctet",
+        "sym": "Kio"
+      },
+      "mib": {
+        "label": "Mébioctets",
+        "one": "mébioctet",
+        "sym": "Mio"
+      },
+      "gib": {
+        "label": "Gibioctets",
+        "one": "gibioctet",
+        "sym": "Gio"
+      },
+      "tib": {
+        "label": "Tébioctets",
+        "one": "tébioctet",
+        "sym": "Tio"
+      },
+      "kbit": {
+        "label": "Kilobits",
+        "one": "kilobit",
+        "sym": "kbit"
+      },
+      "mbit": {
+        "label": "Mégabits",
+        "one": "mégabit",
+        "sym": "Mbit"
+      },
+      "gbit": {
+        "label": "Gigabits",
+        "one": "gigabit",
+        "sym": "Gbit"
+      },
+      "ml": {
+        "label": "Millilitres",
+        "one": "millilitre",
+        "sym": "ml"
+      },
+      "cl": {
+        "label": "Centilitres",
+        "one": "centilitre",
+        "sym": "cl"
+      },
+      "dl": {
+        "label": "Décilitres",
+        "one": "décilitre",
+        "sym": "dl"
+      },
+      "l": {
+        "label": "Litres",
+        "one": "litre",
+        "sym": "l"
+      },
+      "m3": {
+        "label": "Mètres cubes",
+        "one": "mètre cube",
+        "sym": "m³"
+      },
+      "tsp": {
+        "label": "Cuillères à café",
+        "one": "cuillère à café",
+        "sym": "c. à c."
+      },
+      "tbsp": {
+        "label": "Cuillères à soupe",
+        "one": "cuillère à soupe",
+        "sym": "c. à s."
+      },
+      "floz": {
+        "label": "Onces liquides US",
+        "one": "once liquide US",
+        "sym": "fl oz"
+      },
+      "cup": {
+        "label": "Tasses US",
+        "one": "tasse US",
+        "sym": "tasse"
+      },
+      "pt": {
+        "label": "Pintes US",
+        "one": "pinte US",
+        "sym": "pt"
+      },
+      "qt": {
+        "label": "Quarts US",
+        "one": "quart US",
+        "sym": "qt"
+      },
+      "gal": {
+        "label": "Gallons US",
+        "one": "gallon US",
+        "sym": "gal"
+      },
+      "galimp": {
+        "label": "Gallons impériaux",
+        "one": "gallon impérial",
+        "sym": "gal imp"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Map card",
+  "description": "\"carte de Lyon\", \"bakeries near Croix-Rousse, Lyon\" or \"itinéraire Paris Lyon\" shows a small live map with the places above the results, and Open in Maps leads to the full-screen Maps tab. Needs Trankil · Maps, which holds the settings.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

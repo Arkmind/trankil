@@ -1,0 +1,13 @@
+{
+  "trankil-mdn-slot": {
+    "name": "Trankil · MDN",
+    "description": "MDN Web Docs reference for JavaScript and Web API identifiers, with Baseline support.",
+    "label": "MDN reference",
+    "baselineHigh": "Baseline · widely available",
+    "baselineLow": "Baseline · newly available",
+    "limited": "Limited availability",
+    "source": "MDN Web Docs",
+    "support": "Browser support",
+    "read": "Read on MDN"
+  }
+}

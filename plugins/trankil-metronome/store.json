@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Metronome",
+  "description": "\"metronome\", \"metronome 120\" or \"metronome 3/4\" (also \"tap tempo\") gives a metronome in the page: tempo slider with its Italian marking, beats per bar, tap tempo and an accented first beat, played by your browser.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

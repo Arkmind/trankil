@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · npm",
+  "description": "\"npm zod\", \"zod npm\" or \"npm i zod\" shows the package card from the npm registry: description, latest version, the install command for npm, pnpm, bun or deno, weekly downloads, dependency count, TypeScript types, install scripts and provenance.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

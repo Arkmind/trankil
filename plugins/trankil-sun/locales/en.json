@@ -1,0 +1,41 @@
+{
+  "trankil-sun-slot": {
+    "name": "Trankil · Sunrise & sunset",
+    "description": "Sunrise, sunset, day length and golden hour for a place, computed on the instance.",
+    "label": "Sunrise and sunset in {place}",
+    "placeDay": "{place} · {day}",
+    "sunrise": "Sunrise",
+    "sunset": "Sunset",
+    "dayLength": "Day length",
+    "duration": "{h} h {m}",
+    "path": "Sun path: up at {rise}, down at {set}.",
+    "pathUp": "Sun path: the sun stays up all day.",
+    "pathDown": "Sun path: the sun stays below the horizon all day.",
+    "now": {
+      "beforeSunrise": "It is before sunrise.",
+      "morning": "Now mid-morning.",
+      "midday": "Now around midday.",
+      "afternoon": "Now in the afternoon.",
+      "afterSunset": "The sun has set."
+    },
+    "when": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "yesterday": "yesterday"
+    },
+    "shortest": "Shortest day is {when}.",
+    "longest": "Longest day is {when}.",
+    "longer": "Days are getting longer, {min} min a day.",
+    "shorter": "Days are getting shorter, {min} min a day.",
+    "longerLittle": "Days are getting longer, by under a minute a day.",
+    "shorterLittle": "Days are getting shorter, by under a minute a day.",
+    "goldenEvening": "Golden hour from {time}.",
+    "goldenMorning": "Golden hour until {time}.",
+    "goldenBoth": "Golden hour until {morning}, then from {evening}.",
+    "lowSun": "The sun stays low all day: golden light from sunrise to sunset.",
+    "noSet": "The sun does not set.",
+    "noRise": "The sun does not rise.",
+    "computed": "Computed on this instance",
+    "more": "Sun path map"
+  }
+}

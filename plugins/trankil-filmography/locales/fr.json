@@ -1,0 +1,40 @@
+{
+  "trankil-filmography-slot": {
+    "name": "Trankil · Filmographie",
+    "description": "« films avec charlie cox » ou « filmographie de tom hanks » affiche ses films et séries depuis TMDB, du plus récent au plus ancien.",
+    "title": "{name} · Films et séries",
+    "subtitle": "Du plus récent au plus ancien · d’après TMDB",
+    "subtitleDirected": "À la réalisation · du plus récent au plus ancien · d’après TMDB",
+    "subtitleCrew": "{department} · du plus récent au plus ancien · d’après TMDB",
+    "filterLabel": "Filtrer la filmographie",
+    "filters": {
+      "all": "Tout",
+      "movie": "Films",
+      "tv": "Séries"
+    },
+    "kind": {
+      "movie": "Film",
+      "tv": "Série"
+    },
+    "count": {
+      "one": "{count} titre",
+      "other": "{count} titres"
+    },
+    "seeAll": "Toute la filmographie",
+    "departments": {
+      "acting": "Interprétation",
+      "directing": "Réalisation",
+      "writing": "Scénario",
+      "production": "Production",
+      "sound": "Son",
+      "camera": "Image",
+      "editing": "Montage",
+      "art": "Direction artistique",
+      "costume": "Costumes et maquillage",
+      "effects": "Effets visuels",
+      "crew": "Équipe technique",
+      "lighting": "Éclairage",
+      "creator": "Création"
+    }
+  }
+}

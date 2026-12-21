@@ -1,0 +1,24 @@
+{
+  "trankil-score-slot": {
+    "name": "Trankil · Score",
+    "description": "Le match en cours, le dernier ou le prochain d’une équipe, via TheSportsDB : score, buts et un extrait du classement.",
+    "label": "{home} contre {away}",
+    "live": "En direct · {minute}′",
+    "liveNow": "En direct",
+    "halftime": "Mi-temps",
+    "fulltime": "Terminé",
+    "postponed": "Reporté",
+    "upcoming": "À venir",
+    "today": "Aujourd’hui",
+    "matchday": "{n}e journée",
+    "round": "Tour {n}",
+    "goal": "But · {player} ({team})",
+    "penalty": "But · {player} ({team}), sur penalty",
+    "ownGoal": "But contre son camp · {player} ({team})",
+    "team": "Équipe",
+    "played": "J.",
+    "points": "Pts",
+    "fullTable": "Classement complet",
+    "matchPage": "Fiche du match"
+  }
+}

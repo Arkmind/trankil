@@ -1,0 +1,51 @@
+{
+  "trankil": {
+    "home": {
+      "tagline": "The whole web, one calm page."
+    },
+    "search": {
+      "label": "Search",
+      "placeholder": "Search, or type ! for a bang",
+      "submit": "Search",
+      "clear": "Clear",
+      "shortcut": "Press / to search from anywhere"
+    },
+    "try": {
+      "label": "Try",
+      "movies": "movies with charlie cox",
+      "currency": "12 € in yen",
+      "weather": "weather tomorrow",
+      "math": "sqrt(2)*pi",
+      "time": "time in tokyo"
+    },
+    "toggle": {
+      "label": "Switch between light and dark"
+    },
+    "footer": {
+      "private": "No tracking, no ads",
+      "proxy": "Requests go out through your proxy",
+      "theme": "Trankil theme"
+    },
+    "header": {
+      "status": "Running at home",
+      "nav": "Instance",
+      "engines": "Engines",
+      "store": "Store"
+    },
+    "result": {
+      "engines": "engines"
+    },
+    "sitelinks": {
+      "label": "Pages on {host}",
+      "more": "More results from {host}"
+    },
+    "related": {
+      "title": "Related searches"
+    }
+  },
+  "search-templates": {
+    "tabs": {
+      "web": "All"
+    }
+  }
+}

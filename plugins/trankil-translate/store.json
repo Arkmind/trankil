@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Translate",
+  "description": "\"translate tranquille\" (or \"translate hello into Spanish\", \"traduire merci en anglais\") shows the translation from your own LibreTranslate, with language pickers, a swap button, read-aloud and other meanings from Wiktionary. Needs your LibreTranslate URL.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

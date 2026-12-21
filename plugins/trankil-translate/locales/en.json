@@ -1,0 +1,32 @@
+{
+  "trankil-translate-slot": {
+    "name": "Trankil · Translate",
+    "description": "Translates words and short phrases with your own LibreTranslate, with extra meanings from Wiktionary.",
+    "label": "Translation",
+    "from": "Translate from",
+    "to": "Translate to",
+    "detect": "Detect language",
+    "swap": "Swap languages",
+    "also": "Also: {list}.",
+    "translating": "Translating…",
+    "failed": "The translation isn't available right now.",
+    "yours": "Your LibreTranslate",
+    "listen": "Listen",
+    "settings": {
+      "url": {
+        "label": "LibreTranslate URL",
+        "placeholder": "http://libretranslate:5000",
+        "description": "Base URL of your LibreTranslate instance, as the degoog server reaches it. The card stays hidden until it is set."
+      },
+      "apiKey": {
+        "label": "API key",
+        "description": "Only if your instance requires one. It never leaves the server."
+      },
+      "fallbackLanguage": {
+        "label": "Second language",
+        "placeholder": "en",
+        "description": "Language code to translate into when the text is already in the visitor's language. Empty means English, or French for English speakers."
+      }
+    }
+  }
+}

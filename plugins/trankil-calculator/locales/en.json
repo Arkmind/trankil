@@ -1,0 +1,26 @@
+{
+  "trankil-calculator-slot": {
+    "name": "Trankil · Calculator",
+    "description": "Answers arithmetic and scientific expressions, with a keypad that keeps calculating in your browser.",
+    "label": "Calculator",
+    "expression": "Expression",
+    "keys": {
+      "sqrt": "Square root",
+      "pi": "Pi",
+      "sin": "Sine",
+      "cos": "Cosine",
+      "ln": "Natural logarithm",
+      "pow": "Power",
+      "clear": "Clear",
+      "open": "Open bracket",
+      "close": "Close bracket",
+      "divide": "Divide",
+      "multiply": "Multiply",
+      "minus": "Minus",
+      "plus": "Plus",
+      "point": "Decimal point",
+      "back": "Delete last character",
+      "equals": "Equals"
+    }
+  }
+}

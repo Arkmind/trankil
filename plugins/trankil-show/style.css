@@ -1,0 +1,609 @@
+/* trankil-kit:start · generated from shared/kit/kit.css by `bun run kit`, edit there */
+:where(:root) {
+  --tk-card: var(--bg-light, #fff);
+  --tk-raised: var(--bg-hover, #f1eee6);
+  --tk-ink: var(--text-primary, #1f2b25);
+  --tk-ink2: var(--text-snippet, var(--text-primary, #35423b));
+  --tk-mut: var(--text-secondary, #59645e);
+  --tk-line: var(--border-light, var(--border, #e1ddd1));
+  --tk-acc: var(--primary, #3d6b55);
+  --tk-acc-ink: var(--text-link, var(--primary, #2f5d47));
+  --tk-acc-soft: color-mix(in srgb, var(--primary, #3d6b55) 16%, var(--tk-card));
+  --tk-acc-line: color-mix(in srgb, var(--primary, #3d6b55) 40%, var(--tk-card));
+  --tk-on-acc: #fff;
+  --tk-mist: color-mix(in srgb, var(--primary, #3d6b55) 55%, var(--tk-card));
+  --tk-warm: #d98b5f;
+  --tk-warm-ink: var(--warning, #9a4c27);
+  --tk-warm-soft: color-mix(in srgb, #d98b5f 22%, var(--tk-card));
+  --tk-code: #1f2b25;
+  --tk-code-ink: #e6eae5;
+  --tk-shadow: rgba(40, 50, 40, 0.18);
+  --tk-radius: 24px;
+  --tk-font-display: inherit;
+  --tk-font-text: inherit;
+  --tk-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+.tk-w {
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--tk-font-text);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.tk-w *,
+.tk-w *::before,
+.tk-w *::after {
+  box-sizing: border-box;
+}
+
+.tk-w [hidden] {
+  display: none !important;
+}
+
+.tk-w :is(h1, h2, h3, h4, p, ol, ul, dl, dd, figure, pre, blockquote) {
+  margin: 0;
+}
+
+.tk-h {
+  font-family: var(--tk-font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.tk-big {
+  font-family: var(--tk-font-display);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-big small {
+  font-size: 18px;
+  color: var(--tk-mut);
+  font-weight: 500;
+}
+
+.tk-m {
+  color: var(--tk-mut);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tk-p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tk-ink2);
+}
+
+.tk-lab {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tk-mut);
+}
+
+.tk-mono {
+  font-family: var(--tk-font-mono);
+}
+
+.tk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tk-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tk-src {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tk-mut);
+  border-top: 1px solid var(--tk-line);
+  padding-top: 10px;
+}
+
+.tk-src a,
+.tk-src-action {
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tk-src a:hover,
+.tk-src-action:hover {
+  color: var(--tk-acc-ink);
+  text-decoration: underline;
+}
+
+.tk-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--tk-line);
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tk-chip.tk-on {
+  background: var(--tk-acc-soft);
+  border-color: var(--tk-acc-line);
+  color: var(--tk-acc-ink);
+  font-weight: 600;
+}
+
+.tk-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-tag.tk-warm {
+  background: var(--tk-warm-soft);
+  color: var(--tk-warm-ink);
+}
+
+.tk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--tk-acc);
+  color: var(--tk-on-acc);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* degoog colours every link in a slot panel (.degoog-panel--slot-body a), which beats one class:
+   restate the colour of the kit's buttons and chips when they are links. */
+.tk-w a.tk-btn {
+  color: var(--tk-on-acc);
+}
+
+.tk-w a.tk-ib,
+.tk-w a.tk-chip {
+  color: var(--tk-ink);
+}
+
+.tk-w a.tk-chip.tk-on {
+  color: var(--tk-acc-ink);
+}
+
+.tk-ib {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tk-fld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-raised);
+  min-width: 0;
+}
+
+.tk-fld input,
+.tk-fld select {
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  width: 100%;
+  min-width: 0;
+}
+
+.tk-panel {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--tk-raised);
+}
+
+.tk-panel.tk-on {
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-code {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--tk-code);
+  color: var(--tk-code-ink);
+  font-family: var(--tk-font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tk-t {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: clip;
+  font-size: 14px;
+}
+
+.tk-t :is(th, td) {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--tk-line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.tk-t thead th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tk-mut);
+  padding: 8px 0;
+}
+
+.tk-t tbody th {
+  font-weight: 500;
+}
+
+.tk-t tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.tk-t .tk-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-av {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.tk-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--tk-warm-soft);
+  color: var(--tk-warm-ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tk-po,
+.tk-th,
+.tk-tile {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10px;
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+  font-family: var(--tk-font-display);
+  font-weight: 700;
+  line-height: 1.05;
+  flex-shrink: 0;
+}
+
+.tk-po {
+  aspect-ratio: 2 / 3;
+  padding: 8px;
+  font-size: 12px;
+}
+
+.tk-th {
+  aspect-ratio: 16 / 9;
+}
+
+.tk-po > img,
+.tk-th > img,
+.tk-tile > img,
+.tk-av > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-av > img {
+  position: static;
+}
+
+.tk-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tk-raised);
+  overflow: hidden;
+}
+
+.tk-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tk-acc);
+}
+
+.tk-scroller {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tk-line) transparent;
+  padding-bottom: 6px;
+}
+
+.tk-spark {
+  width: 100%;
+  height: 68px;
+  display: block;
+}
+
+.tk-spark path {
+  fill: none;
+  stroke: var(--tk-acc);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.tk-w :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--tk-acc);
+  outline-offset: 2px;
+}
+
+.tk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.tk-error {
+  color: var(--tk-mut);
+  font-size: 13px;
+}
+
+.results-slot-panel:has(> .results-slot-panel-body > .tk-w) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+
+.results-slot-panel-body:has(> .tk-w) {
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .sidebar-accordion:has(> .sidebar-accordion-body > .tk-w) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .sidebar-accordion:has(> .sidebar-accordion-body > .tk-w) > .sidebar-accordion-toggle {
+    display: none;
+  }
+
+  .sidebar-accordion-body:has(> .tk-w) {
+    padding: 0;
+  }
+}
+/* trankil-kit:end */
+
+.tk-w[data-tk="show"] .tk-sh-head {
+  gap: 14px;
+}
+
+.tk-w[data-tk="show"] .tk-sh-poster {
+  width: 64px;
+  height: 92px;
+  font-size: 11px;
+  background: var(--tk-poster-bg, var(--tk-raised));
+  color: var(--tk-poster-fg, var(--tk-ink));
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="show"] .tk-sh-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-w[data-tk="show"] .tk-sh-info .tk-m {
+  margin-top: 4px;
+}
+
+.tk-w[data-tk="show"] .tk-sh-count {
+  justify-content: space-between;
+}
+
+.tk-w[data-tk="show"] .tk-sh-count b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="show"] .tk-sh-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--tk-sh-cols, 9), minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tk-w[data-tk="show"] .tk-sh-ep {
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  text-decoration: none;
+  background: var(--tk-raised);
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="show"] .tk-sh-ep.tk-sh-aired {
+  background: var(--tk-acc);
+  color: var(--tk-on-acc);
+  font-weight: 700;
+}
+
+.tk-w[data-tk="show"] .tk-sh-ep.tk-sh-next {
+  background: transparent;
+  border: 2px solid var(--tk-warm);
+  color: var(--tk-ink);
+  font-weight: 700;
+}
+
+.tk-w[data-tk="show"] .tk-sh-ep:hover {
+  outline: 2px solid var(--tk-acc-line);
+  outline-offset: 1px;
+}
+
+.tk-w[data-tk="show"] .tk-sh-panel {
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="show"] .tk-sh-status {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tk-w[data-tk="show"] .tk-sh-status b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="show"] .tk-sh-go {
+  background: var(--tk-acc);
+  color: var(--tk-on-acc);
+  border: 0;
+}
+
+.tk-w[data-tk="show"][aria-busy="true"] .tk-sh-season {
+  opacity: 0.5;
+}
+
+.tk-w[data-tk="show"] .tk-sh-ep.tk-sh-pick {
+  outline: 2px solid var(--tk-ink);
+  outline-offset: 2px;
+}
+
+.tk-w[data-tk="show"] .tk-sh-cast {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tk-w[data-tk="show"] .tk-sh-person {
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tk-w[data-tk="show"] .tk-sh-person:hover b {
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="show"] .tk-sh-person .tk-av {
+  position: relative;
+}
+
+.tk-w[data-tk="show"] .tk-sh-person .tk-av > img {
+  position: absolute;
+  inset: 0;
+}
+
+.tk-w[data-tk="show"] .tk-sh-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.tk-w[data-tk="show"] .tk-sh-who b {
+  font-weight: 700;
+}
+
+.tk-w[data-tk="show"] .tk-sh-who span {
+  color: var(--tk-mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

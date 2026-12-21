@@ -1,0 +1,29 @@
+{
+  "trankil-stackoverflow-slot": {
+    "name": "Trankil · Stack Overflow",
+    "description": "Best answer from Stack Overflow for programming how-to queries, with its code.",
+    "label": "Answer from Stack Overflow",
+    "accepted": "Accepted answer",
+    "top": "Top answer",
+    "site": "Stack Overflow",
+    "via": "Stack Overflow, via {host}",
+    "copy": "Copy",
+    "copied": "Copied",
+    "votes": "{count} votes",
+    "votesOne": "{count} vote",
+    "source": "Stack Exchange API",
+    "thread": "Full thread",
+    "settings": {
+      "apiKey": {
+        "label": "Stack Exchange API key",
+        "placeholder": "Optional",
+        "description": "Without a key the instance shares a quota of 300 requests a day. A free key from stackapps.com raises it to 10,000."
+      },
+      "frontend": {
+        "label": "Privacy frontend",
+        "placeholder": "https://overflow.example.org",
+        "description": "Optional. Open threads on an AnonymousOverflow instance instead of stackoverflow.com."
+      }
+    }
+  }
+}

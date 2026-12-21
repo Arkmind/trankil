@@ -1,0 +1,48 @@
+{
+  "trankil-weather-slot": {
+    "name": "Trankil · Météo",
+    "description": "La météo du moment, des prochaines heures et de la semaine pour un lieu, avec Open-Meteo.",
+    "label": "Météo à {place}",
+    "placeNow": "{place} · maintenant",
+    "summary": "{cond}, {outlook}.",
+    "feels": "Ressenti {t}.",
+    "today": "auj.",
+    "updated": "mis à jour {ago}",
+    "updatedNow": "mis à jour à l’instant",
+    "unitC": "°C · passer en °F",
+    "unitF": "°F · passer en °C",
+    "dryAll": "pas de pluie dans les 12 prochaines heures",
+    "wetAll": "temps perturbé ces prochaines heures",
+    "dryUntil": {
+      "morning": "sec jusqu’au matin",
+      "midday": "sec jusqu’à midi",
+      "afternoon": "sec jusqu’à l’après-midi",
+      "evening": "sec jusqu’au soir",
+      "night": "sec jusqu’à la nuit"
+    },
+    "clearing": {
+      "morning": "accalmie au matin",
+      "midday": "accalmie vers midi",
+      "afternoon": "accalmie dans l’après-midi",
+      "evening": "accalmie en soirée",
+      "night": "accalmie dans la nuit"
+    },
+    "conditions": {
+      "clear": "Ciel dégagé",
+      "mainlyClear": "Plutôt dégagé",
+      "partly": "Éclaircies",
+      "cloudy": "Nuageux",
+      "fog": "Brouillard",
+      "drizzle": "Bruine",
+      "freezingDrizzle": "Bruine verglaçante",
+      "rain": "Pluie",
+      "freezingRain": "Pluie verglaçante",
+      "snow": "Neige",
+      "snowGrains": "Neige en grains",
+      "showers": "Averses",
+      "snowShowers": "Averses de neige",
+      "storm": "Orages",
+      "stormHail": "Orages avec grêle"
+    }
+  }
+}

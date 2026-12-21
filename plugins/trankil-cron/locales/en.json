@@ -1,0 +1,47 @@
+{
+  "trankil-cron-slot": {
+    "name": "Trankil · Cron",
+    "description": "Explains a cron expression in plain words and lists its next runs, computed locally.",
+    "label": "Cron expression",
+    "next": "Next runs",
+    "never": "This schedule never runs.",
+    "source": "Computed in the page, nothing sent",
+    "utc": "UTC",
+    "localZone": "Your time zone",
+    "time": {
+      "everyMinute": "Every minute",
+      "everyNMinutes": "Every {n} minutes",
+      "hourly": "Every hour, on the hour",
+      "hourlyAtMinute": "Every hour at minute {minute}",
+      "hourlyAtMinutes": "Every hour at minutes {minutes}",
+      "at": "At {times}",
+      "everyNHours": "Every {n} hours, on the hour",
+      "everyNHoursAt": "Every {n} hours at minute {minute}",
+      "everyMinuteBetween": "Every minute from {from} to {to}",
+      "everyNMinutesBetween": "Every {n} minutes from {from} to {to}",
+      "hourlyBetween": "Every hour from {from} to {to}",
+      "everyMinuteDuring": "Every minute during {hours}",
+      "everyNMinutesDuring": "Every {n} minutes during {hours}",
+      "generic": "At minute {minutes} past hour {hours}"
+    },
+    "term": {
+      "range": "{from} to {to}",
+      "every": "every {n}",
+      "everyBetween": "every {n} from {from} to {to}"
+    },
+    "date": {
+      "daily": "every day",
+      "dowRange": "{from} to {to}",
+      "dowList": "on {days}",
+      "domEvery": "every {n} days",
+      "domRange": "from day {from} to {to} of the month",
+      "domFirst": "on day 1 of the month",
+      "domOne": "on day {day} of the month",
+      "domList": "on days {days} of the month",
+      "monthEvery": "every {n} months",
+      "monthRange": "from {from} to {to}",
+      "monthList": "in {months}",
+      "either": "{a} or {b}"
+    }
+  }
+}

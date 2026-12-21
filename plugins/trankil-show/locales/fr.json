@@ -1,0 +1,50 @@
+{
+  "trankil-show-slot": {
+    "name": "Trankil · Série",
+    "description": "Une fiche série pour « daredevil born again » ou « severance saison 2 » : saisons, épisodes diffusés et prochaine date de diffusion.",
+    "label": "Série TV",
+    "kind": "Série",
+    "since": "depuis {year}",
+    "range": "de {from} à {to}",
+    "season": "Saison {n}",
+    "seasonsLabel": "Saisons",
+    "airedOf": "{aired} épisodes diffusés sur {total}",
+    "allAired": {
+      "one": "{count} épisode, diffusé",
+      "other": "Les {count} épisodes sont diffusés"
+    },
+    "noneAired": {
+      "one": "{count} épisode, pas encore diffusé",
+      "other": "{count} épisodes, aucun encore diffusé"
+    },
+    "episodeLabel": "Épisode {e} · {name} · {date}",
+    "episodeLabelShort": "Épisode {e} · {date}",
+    "tba": "date à venir",
+    "next": "Prochain : {code}",
+    "latest": "Dernier : {code}",
+    "airs": "Diffusion le {date}",
+    "airedOn": "Diffusé le {date}",
+    "ended": "Terminée",
+    "canceled": "Annulée",
+    "seasons": {
+      "one": "{count} saison",
+      "other": "{count} saisons"
+    },
+    "episodes": {
+      "one": "{count} épisode",
+      "other": "{count} épisodes"
+    },
+    "openEpisode": "Détails de l’épisode sur TMDB",
+    "guide": "Guide des épisodes",
+    "episodeTitle": "{code} · {name}",
+    "cast": "Distribution",
+    "whereToWatch": "Où regarder",
+    "noProviders": "Pas disponible en streaming pour le moment ({country})",
+    "providers": {
+      "free": "Gratuit · {name}",
+      "ads": "Avec pub · {name}",
+      "rent": "Location · {name}",
+      "buy": "Achat · {name}"
+    }
+  }
+}

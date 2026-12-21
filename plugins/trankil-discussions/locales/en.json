@@ -1,0 +1,24 @@
+{
+  "trankil-discussions-slot": {
+    "name": "Trankil · Discussions",
+    "description": "Forum threads for \"best X\" and \"X vs Y\" searches, from Reddit, Lemmy and Hacker News.",
+    "label": "Discussions",
+    "title": "Discussions",
+    "metaReddit": "r/{sub}",
+    "metaLemmy": "!{community} on Lemmy · {count} comments",
+    "metaHn": "Hacker News · {count} comments",
+    "more": "More",
+    "settings": {
+      "redlibUrl": {
+        "label": "Redlib instance",
+        "description": "Optional. Reddit threads found in your results open on this Redlib instance instead of reddit.com. An https address with no path.",
+        "placeholder": "https://redlib.example.org"
+      },
+      "lemmyUrl": {
+        "label": "Lemmy instance",
+        "description": "Lemmy instance searched for posts and opened for links. An https address with no path; an invalid one turns Lemmy off.",
+        "placeholder": "https://lemmy.world"
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "trankil-npm-slot": {
+    "name": "Trankil · npm",
+    "description": "Package card for \"npm <package>\": install command per package manager, weekly downloads, dependencies, types and supply-chain signals.",
+    "label": "npm package",
+    "deprecated": "Deprecated",
+    "managers": "Package manager",
+    "weekly": "Weekly",
+    "deps": "Deps",
+    "types": "Types",
+    "typesBuiltin": "Built in",
+    "typesNone": "None",
+    "noScripts": "No install scripts",
+    "scripts": "Runs install scripts ({hooks})",
+    "provenance": "published with provenance",
+    "noProvenance": "no provenance statement",
+    "source": "npm registry",
+    "changelog": "Changelog",
+    "settings": {
+      "manager": {
+        "label": "Default package manager",
+        "description": "The install command shown first. Visitors can switch on the card."
+      }
+    }
+  }
+}

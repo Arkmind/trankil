@@ -1,0 +1,24 @@
+{
+  "trankil-clock-slot": {
+    "name": "Trankil · World clock",
+    "description": "Shows the time in a city or time zone, compared with yours.",
+    "label": "World clock",
+    "zone": "{place} · {offset}",
+    "you": "You",
+    "ahead": "{d} ahead of you",
+    "behind": "{d} behind you",
+    "same": "same time as you",
+    "call": "Good time to call: {from} to {to} your time",
+    "noCall": "No easy time to call: your days barely overlap",
+    "sources": {
+      "iana": "IANA time zones"
+    },
+    "settings": {
+      "cities": {
+        "label": "Reference cities",
+        "placeholder": "New York, London, Tokyo",
+        "description": "Comma-separated cities or IANA zones shown under the clock. The first two that differ from the searched place and from the visitor's own zone are shown."
+      }
+    }
+  }
+}

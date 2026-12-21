@@ -1,0 +1,24 @@
+{
+  "trankil-score-slot": {
+    "name": "Trankil · Score",
+    "description": "A team's live, latest or next match from TheSportsDB: score, goals and a slice of the league table.",
+    "label": "{home} vs {away}",
+    "live": "Live · {minute}′",
+    "liveNow": "Live",
+    "halftime": "Half-time",
+    "fulltime": "Full time",
+    "postponed": "Postponed",
+    "upcoming": "Upcoming",
+    "today": "Today",
+    "matchday": "Matchday {n}",
+    "round": "Round {n}",
+    "goal": "Goal · {player} ({team})",
+    "penalty": "Goal · {player} ({team}), penalty",
+    "ownGoal": "Own goal · {player} ({team})",
+    "team": "Team",
+    "played": "Played",
+    "points": "Pts",
+    "fullTable": "Full table",
+    "matchPage": "Match details"
+  }
+}

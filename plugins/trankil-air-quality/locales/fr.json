@@ -1,0 +1,51 @@
+{
+  "trankil-air-quality-slot": {
+    "name": "Trankil · Qualité de l’air",
+    "description": "Indice de qualité de l’air, particules fines, ozone et pollens pour un lieu, avec Open-Meteo (Copernicus CAMS).",
+    "label": "Qualité de l’air à {place}",
+    "placeEu": "{place} · indice européen",
+    "placeUs": "{place} · indice US",
+    "gauge": "Indice {value} sur l’échelle : {level}",
+    "pm25": "PM2,5",
+    "ozone": "Ozone",
+    "updated": "mis à jour {ago}",
+    "updatedNow": "mis à jour à l’instant",
+    "about": "À propos de l’indice",
+    "pollenNone": "Pollens : rien en cette saison.",
+    "pollenSome": "Pollens : {list}.",
+    "pollenItem": "{name} ({level})",
+    "pollens": {
+      "grass": "graminées",
+      "birch": "bouleau",
+      "alder": "aulne",
+      "olive": "olivier",
+      "ragweed": "ambroisie",
+      "mugwort": "armoise"
+    },
+    "pollenLevels": {
+      "low": "faible",
+      "moderate": "modéré",
+      "high": "élevé"
+    },
+    "levels": {
+      "good": "Bon",
+      "fair": "Correct",
+      "moderate": "Moyen",
+      "poor": "Médiocre",
+      "veryPoor": "Très médiocre",
+      "extremelyPoor": "Extrêmement médiocre",
+      "sensitive": "Mauvais pour les personnes sensibles",
+      "unhealthy": "Mauvais",
+      "veryUnhealthy": "Très mauvais",
+      "hazardous": "Dangereux"
+    },
+    "advice": {
+      "0": "Belle journée pour une balade.",
+      "1": "Rien n’empêche de sortir.",
+      "2": "Les personnes sensibles peuvent lever le pied dehors.",
+      "3": "Mieux vaut éviter les efforts intenses en extérieur.",
+      "4": "Limitez le temps passé dehors aujourd’hui.",
+      "5": "Évitez les activités en extérieur si possible."
+    }
+  }
+}

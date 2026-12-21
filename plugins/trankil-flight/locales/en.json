@@ -1,0 +1,33 @@
+{
+  "trankil-flight-slot": {
+    "name": "Trankil · Flight",
+    "description": "Flight status by flight number: airports, times, terminals, gates and progress, from AeroDataBox.",
+    "label": "Flight status for {number}",
+    "progress": "From {from} to {to}, {pct}% of the way",
+    "track": "Track live",
+    "status": {
+      "onTime": "On time",
+      "scheduled": "Scheduled",
+      "delayed": "Delayed",
+      "delayedBy": "Delayed +{min} min",
+      "checkIn": "Check-in open",
+      "boarding": "Boarding",
+      "gateClosed": "Gate closed",
+      "inFlight": "In flight",
+      "approaching": "Landing soon",
+      "landed": "Landed",
+      "landedLate": "Landed +{min} min",
+      "cancelled": "Cancelled",
+      "diverted": "Diverted"
+    },
+    "note": {
+      "gateMayChange": "Gate may change.",
+      "noGate": "Gate not announced yet.",
+      "belt": "Baggage belt {belt}.",
+      "codeshare": "Codeshare, operated by a partner airline.",
+      "scheduleOnly": "Timetable only, no live data for these airports.",
+      "updatedNow": "Updated just now.",
+      "updatedAgo": "Updated {min} min ago."
+    }
+  }
+}

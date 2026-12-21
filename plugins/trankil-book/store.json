@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Book",
+  "description": "\"the hobbit book\" or \"dune novel\" shows the book's card: cover, author, first publication year, a short summary, and links to borrow it on Open Library, find it in a library (WorldCat) or browse its editions.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

@@ -1,0 +1,29 @@
+{
+  "trankil-movie-slot": {
+    "name": "Trankil · Film",
+    "description": "Une fiche film pour « stardust 2007 » ou « dune film » : affiche, note TMDB, distribution et où le regarder.",
+    "label": "Film",
+    "score": "Note des spectateurs TMDB",
+    "scoreAria": "Note des spectateurs : {score} sur 100",
+    "directedBy": "Réalisé par {names}",
+    "whereToWatch": "Où regarder",
+    "trailer": "Voir la bande-annonce",
+    "more": "Plus sur TMDB",
+    "runtime": {
+      "hm": "{h} h {m} min",
+      "h": "{h} h",
+      "m": "{m} min"
+    },
+    "providers": {
+      "free": "Gratuit · {name}",
+      "ads": "Avec pub · {name}",
+      "rent": "Location · {name}",
+      "buy": "Achat · {name}"
+    },
+    "release": {
+      "past": "Sorti le {date}",
+      "future": "Sortie le {date}"
+    },
+    "noProviders": "Pas disponible en streaming pour le moment ({country})"
+  }
+}

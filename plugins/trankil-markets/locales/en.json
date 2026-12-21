@@ -1,0 +1,41 @@
+{
+  "trankil-markets-slot": {
+    "name": "Trankil · Markets",
+    "description": "Major stock indices from Yahoo Finance: last value, day change and a trend from one day to the full history.",
+    "label": "{name} index",
+    "open": "open",
+    "closed": "closed",
+    "trading": "Trading now",
+    "closeDay": "{day} close",
+    "closeDate": "Close on {date}",
+    "delayed": "delayed data",
+    "trend": "{name} over the selected range, dashed line at the reference level",
+    "advice": "Not financial advice",
+    "openOn": "Open on Yahoo Finance",
+    "ranges": {
+      "1d": "1 D",
+      "5d": "5 D",
+      "1m": "1 M",
+      "1y": "1 Y",
+      "max": "Max"
+    },
+    "exchange": {
+      "cac40": "Euronext Paris",
+      "dax": "Xetra",
+      "stoxx50": "STOXX",
+      "ftse100": "London Stock Exchange",
+      "spx": "NYSE",
+      "nasdaq": "Nasdaq",
+      "ndx": "Nasdaq",
+      "dji": "NYSE",
+      "nikkei": "Tokyo Stock Exchange",
+      "hsi": "Hong Kong Exchanges",
+      "ibex": "Bolsa de Madrid",
+      "smi": "SIX Swiss Exchange",
+      "aex": "Euronext Amsterdam",
+      "bel20": "Euronext Brussels",
+      "ftsemib": "Borsa Italiana",
+      "tsx": "Toronto Stock Exchange"
+    }
+  }
+}

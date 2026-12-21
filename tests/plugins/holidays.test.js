@@ -1,0 +1,239 @@
+import { afterAll, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
+import { callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+
+const { slot, routes, bank, mod } = await loadPlugin("trankil-holidays");
+const { parseQuery, bridgeDays, toIcs } = mod;
+const BANKS = { en: bank, fr: await readLocale("trankil-holidays", "fr") };
+
+const h = (date, localName, name, extra = {}) => ({ date, localName, name, countryCode: "FR", fixed: false, global: true, counties: null, launchYear: null, types: ["Public"], ...extra });
+
+const FR_2027 = [
+  h("2027-01-01", "Jour de l'an", "New Year's Day"),
+  h("2027-03-29", "Lundi de Pâques", "Easter Monday"),
+  h("2027-05-01", "Fête du Travail", "Labour Day"),
+  h("2027-05-06", "Ascension", "Ascension Day"),
+  h("2027-05-08", "Victoire 1945", "Victory in Europe Day"),
+  h("2027-05-17", "Lundi de Pentecôte", "Whit Monday"),
+  h("2027-07-14", "Fête nationale", "Bastille Day"),
+  h("2027-08-15", "Assomption", "Assumption Day"),
+  h("2027-11-01", "Toussaint", "All Saints' Day"),
+  h("2027-11-11", "Armistice 1918", "Armistice Day"),
+  h("2027-12-25", "Noël", "Christmas Day"),
+];
+
+const FR_2026 = [h("2026-01-01", "Jour de l'an", "New Year's Day"), h("2026-12-25", "Noël", "Christmas Day")];
+
+const DE_2027 = [
+  h("2027-01-01", "Neujahr", "New Year's Day", { countryCode: "DE" }),
+  h("2027-01-06", "Heilige Drei Könige", "Epiphany", { countryCode: "DE", global: false, counties: ["DE-BW", "DE-BY", "DE-ST"] }),
+  h("2027-03-08", "Internationaler Frauentag", "International Women's Day", { countryCode: "DE", global: false, counties: ["DE-BE"] }),
+  h("2027-03-26", "Karfreitag", "Good Friday", { countryCode: "DE" }),
+];
+
+const nager = () =>
+  fakeFetch([
+    [/date\.nager\.at\/api\/v3\/PublicHolidays\/2027\/FR$/, FR_2027],
+    [/date\.nager\.at\/api\/v3\/PublicHolidays\/2026\/FR$/, FR_2026],
+    [/date\.nager\.at\/api\/v3\/PublicHolidays\/2027\/DE$/, DE_2027],
+  ]);
+
+const render = async (query, { locale = "en-GB", fetch = nager() } = {}) => {
+  const lang = locale.startsWith("fr") ? "fr" : "en";
+  slot.t = makeTranslate(BANKS[lang]);
+  const out = await slot.execute(query, fakeContext({ fetch, locale }));
+  slot.t = makeTranslate(bank);
+  return { html: resolveTemplates(out.html, BANKS[lang]), fetch };
+};
+
+beforeEach(() => {
+  slot.configure({ country: "auto" });
+  slot.init(fakePluginContext({ fetch: nager() }));
+  setSystemTime(new Date("2026-12-20T10:00:00Z"));
+});
+
+afterAll(() => setSystemTime());
+
+describe("trankil-holidays parsing", () => {
+  test.each([
+    ["holidays france 2027", { country: "FR", year: 2027 }],
+    ["public holidays", { country: null, year: null }],
+    ["jours fériés 2027", { country: null, year: 2027, lang: "fr" }],
+    ["jours fériés en France", { country: "FR", year: null, lang: "fr" }],
+    ["uk bank holidays", { country: "GB", year: null }],
+    ["bank holidays uk 2027", { country: "GB", year: 2027 }],
+    ["french public holidays", { country: "FR", year: null }],
+    ["german holidays 2027", { country: "DE", year: 2027 }],
+    ["jours feries allemagne", { country: "DE", year: null, lang: "fr" }],
+    ["when are the bank holidays in uk", { country: "GB", year: null }],
+    ["liste des jours fériés 2027", { country: null, year: 2027, lang: "fr" }],
+    ["next bank holiday", { country: null, year: null, next: true }],
+    ["when is the next public holiday in uk", { country: "GB", year: null, next: true }],
+  ])("%s", (query, expected) => {
+    expect(parseQuery(query)).toEqual({ next: false, lang: "", ...expected });
+  });
+
+  test.each([
+    "holidays",
+    "holidays in spain",
+    "spain holidays",
+    "christmas holidays 2027",
+    "school holidays 2027",
+    "holiday inn",
+    "happy holidays",
+    "public holidays narnia",
+    "public holidays 1900",
+    "holidays france 2027 2028",
+    "weather tomorrow",
+    "férié",
+    "vacances scolaires",
+    "jour férié travaillé",
+    "jour férié payé",
+    "prochain jour férié 2027",
+    "jours fériés narnia",
+    "holidays next year",
+  ])("ignores %s", (query) => {
+    expect(slot.trigger(query)).toBe(false);
+  });
+
+  test("bridge days fall next to Tuesday and Thursday holidays", () => {
+    const list = FR_2027.map((x) => ({ date: x.date, name: x.name, localName: x.localName, global: true, working: true }));
+    expect(bridgeDays(list)).toEqual(["2027-05-07", "2027-11-12"]);
+  });
+});
+
+describe("trankil-holidays in French", () => {
+  test.each([
+    ["prochain jour férié", { country: null, year: null, next: true }],
+    ["le prochain jour férié", { country: null, year: null, next: true }],
+    ["quel est le prochain jour férié ?", { country: null, year: null, next: true }],
+    ["c'est quand le prochain jour férié", { country: null, year: null, next: true }],
+    ["prochain férié", { country: null, year: null, next: true }],
+    ["prochain jour férié en Belgique", { country: "BE", year: null, next: true }],
+    ["prochain jour ferie au quebec", { country: "CA", year: null, next: true }],
+    ["jour férié", { country: null, year: null }],
+    ["jours feriés", { country: null, year: null }],
+    ["Jours Fériés Belgique", { country: "BE", year: null }],
+    ["jours fériés au Québec", { country: "CA", year: null }],
+    ["jours fériés suisse 2027", { country: "CH", year: 2027 }],
+    ["jours feries alsace", { country: "FR", year: null }],
+    ["jours fériés cette année", { country: null, year: null }],
+    ["jours fériés l'année prochaine", { country: null, year: 2027 }],
+    ["calendrier jours fériés 2027", { country: null, year: 2027 }],
+    ["liste jours fériés", { country: null, year: null }],
+    ["quels sont les jours fériés en 2027", { country: null, year: 2027 }],
+    ["c'est quand les jours fériés", { country: null, year: null }],
+    ["dates des jours fériés 2027", { country: null, year: 2027 }],
+    ["jours fériés mai 2027", { country: null, year: 2027 }],
+    ["fériés 2027", { country: null, year: 2027 }],
+  ])("%s", (query, expected) => {
+    expect(parseQuery(query)).toEqual({ next: false, lang: "fr", ...expected });
+  });
+
+  test("a French search on an English page answers in French, for France by default", async () => {
+    slot.t = makeLocaleTranslate(BANKS);
+    try {
+      const fetch = nager();
+      const out = await slot.execute("prochain jour férié", fakeContext({ fetch, locale: "en-US" }));
+      expect(fetch.calls.map((c) => c.url.slice(-7))).toEqual(["2026/FR"]);
+      expect(out.html).not.toContain("{{");
+      expect(out.html).toContain("Jours fériés · France 2026");
+      expect(out.html).toContain("Prochain jour férié : Noël, ven. 25 déc., dans 5 jours.");
+      expect(out.html).toContain(">ven. 25 déc.</time></dt><dd class=\"tk-on\">Noël</dd>");
+      expect(out.html).toContain("Ajouter au calendrier");
+      expect(out.html).toContain("names=local");
+    } finally {
+      slot.t = makeTranslate(bank);
+    }
+  });
+
+  test("another country's holidays get French names on a French card", async () => {
+    slot.t = makeLocaleTranslate(BANKS);
+    try {
+      setSystemTime(new Date("2027-01-02T10:00:00Z"));
+      const out = await slot.execute("jours fériés allemagne 2027", fakeContext({ fetch: nager(), locale: "en-GB" }));
+      expect(out.html).toContain("Jours fériés · Allemagne 2027");
+      expect(out.html).toContain(">Jour de l’An</dd>");
+      expect(out.html).toContain(">Vendredi saint</dd>");
+      expect(out.html).toContain("Plus 2 jours fériés régionaux.");
+      expect(out.html).toContain("names=fr");
+      const route = routes.find((r) => r.path === "/ics");
+      const res = await route.handler(new Request("http://localhost/api/plugin/test/ics?country=DE&year=2027&names=fr"));
+      expect(res.status).toBe(200);
+      expect(await res.text()).toContain("SUMMARY:Vendredi saint");
+    } finally {
+      slot.t = makeTranslate(bank);
+    }
+  });
+});
+
+describe("trankil-holidays rendering", () => {
+  test("lists the year like the board, with bridge days and a calendar link", async () => {
+    const { html, fetch } = await render("holidays france 2027");
+    expect(fetch.calls).toHaveLength(1);
+    expect(html).toContain('data-tk="holidays"');
+    expect(html).toContain("Public holidays · France 2027");
+    expect(html.match(/<dt /g)).toHaveLength(11);
+    expect(html).toContain('<dt class="tk-m tk-on"><time datetime="2027-01-01">Fri 1 Jan</time></dt><dd class="tk-on">New Year&#39;s Day</dd>');
+    expect(html).toContain(">Thu 6 May</time></dt><dd>Ascension Day</dd>");
+    expect(html).toContain("Bridge days to ask for: Fri 7 May, Fri 12 Nov.");
+    expect(html).toContain('href="https://date.nager.at/PublicHoliday/Country/FR/2027"');
+    expect(html).toContain('href="/api/plugin/test-plugin/ics?country=FR&amp;year=2027&amp;names=en" download="holidays-FR-2027.ics">Add to calendar</a>');
+  });
+
+  test("French visitors get the French names and the country from their locale", async () => {
+    const { html } = await render("jours fériés 2027", { locale: "fr-FR" });
+    expect(html).toContain("Jours fériés · France 2027");
+    expect(html).toContain(">ven. 1 janv.</time>");
+    expect(html).toContain("Jour de l&#39;an");
+    expect(html).toContain("Ponts à poser : ven. 7 mai, ven. 12 nov.</p>");
+    expect(html).toContain("names=local");
+  });
+
+  test("without a year, late December moves on to next year", async () => {
+    setSystemTime(new Date("2026-12-27T10:00:00Z"));
+    const { html, fetch } = await render("jours fériés", { locale: "fr-FR" });
+    expect(fetch.calls.map((c) => c.url.slice(-7))).toEqual(["2026/FR", "2027/FR"]);
+    expect(html).toContain("France 2027");
+  });
+
+  test("regional holidays are counted, not listed; past ones are muted", async () => {
+    slot.configure({ country: "DE" });
+    setSystemTime(new Date("2027-02-01T10:00:00Z"));
+    const { html } = await render("public holidays 2027");
+    expect(html).toContain("Public holidays · Germany 2027");
+    expect(html).not.toContain("Epiphany");
+    expect(html).toContain("Plus 2 regional holidays.");
+    expect(html).toContain('<dt class="tk-m tk-hol-past">');
+  });
+
+  test("no country, or a failing API, renders nothing", async () => {
+    expect((await render("public holidays", { locale: "en" })).html).toBe("");
+    const down = fakeFetch([[/nager/, new Response("down", { status: 500 })]]);
+    expect((await render("holidays france 2027", { fetch: down })).html).toBe("");
+  });
+});
+
+describe("trankil-holidays calendar route", () => {
+  test("validates parameters", async () => {
+    expect((await callRoute(routes, "get", "/ics", { country: "XX", year: "2027" })).status).toBe(400);
+    expect((await callRoute(routes, "get", "/ics", { country: "FR", year: "1900" })).status).toBe(400);
+    expect((await callRoute(routes, "get", "/ics", { country: "FR", year: "2027", names: "<b>" })).status).toBe(400);
+  });
+
+  test("serves an iCalendar file", async () => {
+    const route = routes.find((r) => r.path === "/ics");
+    const res = await route.handler(new Request("http://localhost/api/plugin/test/ics?country=FR&year=2027&names=local"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/calendar");
+    const text = await res.text();
+    expect(text.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
+    expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(11);
+    expect(text).toContain("DTSTART;VALUE=DATE:20270506\r\nDTEND;VALUE=DATE:20270507\r\nSUMMARY:Ascension");
+    expect(text).toContain("SUMMARY:Jour de l'an");
+  });
+
+  test("escapes text values", () => {
+    const ics = toIcs("FR", 2027, [{ date: "2027-01-01", name: "A, B; C", localName: "A, B; C", global: true, working: true }], "en");
+    expect(ics).toContain("SUMMARY:A\\, B\\; C");
+  });
+});

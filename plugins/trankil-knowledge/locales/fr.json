@@ -1,0 +1,58 @@
+{
+  "trankil-knowledge-slot": {
+    "name": "Trankil · Fiche",
+    "description": "Une fiche pour les personnes, les lieux et les choses : résumé de Wikipédia, faits clés de Wikidata, liens vers les sources.",
+    "label": "Fiche",
+    "edit": "Modifier sur Wikidata",
+    "filmographyQuery": "films avec {name}",
+    "withAge": "{date} ({age} ans)",
+    "withAgeAtDeath": "{date} (à {age} ans)",
+    "withPlace": "{text}, {place}",
+    "withYear": "{value} ({year})",
+    "married": "{name} (mariage en {year})",
+    "activeRange": "de {start} à {end}",
+    "activeSince": "depuis {start}",
+    "unescoSince": "Patrimoine mondial depuis {year}",
+    "unescoSite": "Patrimoine mondial",
+    "pills": {
+      "filmography": "Filmographie",
+      "wikipedia": "Wikipédia",
+      "website": "Site officiel",
+      "directions": "Itinéraire",
+      "photos": "Photos"
+    },
+    "facts": {
+      "born": "Naissance",
+      "died": "Décès",
+      "spouse": "Conjoint",
+      "knownFor": "Connu pour",
+      "active": "En activité",
+      "height": "Hauteur",
+      "elevation": "Altitude",
+      "built": "Construction",
+      "founded": "Fondation",
+      "population": "Population",
+      "area": "Superficie",
+      "unesco": "UNESCO",
+      "released": "Sortie",
+      "founders": "Fondateurs",
+      "headquarters": "Siège",
+      "director": "Réalisation",
+      "author": "Auteur",
+      "developer": "Développement",
+      "creator": "Création",
+      "scientificName": "Nom scientifique",
+      "conservation": "Statut de conservation"
+    },
+    "time": {
+      "bce": "{year} av. J.-C.",
+      "decade": "années {year}",
+      "decadeBce": "années {year} av. J.-C.",
+      "century": "{n} siècle",
+      "centuryAd": "{n} siècle apr. J.-C.",
+      "centuryBce": "{n} siècle av. J.-C.",
+      "millennium": "{n} millénaire",
+      "millenniumBce": "{n} millénaire av. J.-C."
+    }
+  }
+}

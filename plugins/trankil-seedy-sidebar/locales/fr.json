@@ -1,0 +1,19 @@
+{
+  "trankil-seedy-sidebar-slot": {
+    "name": "Trankil · Seedy · Sur votre serveur",
+    "description": "Quand vous cherchez quelqu’un, les titres où il apparaît sur votre serveur Seedy, et où vous en êtes dans celui que vous regardez.",
+    "label": "Sur votre serveur Seedy",
+    "heading": "Sur votre serveur",
+    "brand": "Seedy",
+    "pausedAt": "En pause à {time}",
+    "left": "encore {time}",
+    "resume": "Reprendre",
+    "play": "Lire",
+    "openInSeedy": "Ouvrir dans Seedy",
+    "also": "Aussi sur votre serveur : {list}.",
+    "more": "{count} autres",
+    "episodeCode": "S{s} · É{e}",
+    "seasons": { "one": "{count} saison", "other": "{count} saisons" },
+    "time": { "h": "{h} h", "hm": "{h} h {m} min", "m": "{m} min" }
+  }
+}

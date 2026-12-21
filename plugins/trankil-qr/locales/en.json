@@ -1,0 +1,27 @@
+{
+  "trankil-qr-slot": {
+    "name": "Trankil · QR code",
+    "description": "QR codes for links, addresses and Wi-Fi, drawn by your instance.",
+    "label": "QR code",
+    "aria": "QR code for {content}",
+    "download": "Download PNG",
+    "hint": {
+      "url": "Scan to open it on a phone.",
+      "self": "Scan to open your instance on a phone.",
+      "email": "Scan to write an email from a phone.",
+      "phone": "Scan to call from a phone.",
+      "text": "Scan to read it on a phone.",
+      "wifi": "Scan to join this network from a phone."
+    },
+    "wifi": {
+      "toggle": "Wi-Fi code",
+      "ssid": "Network name",
+      "password": "Password",
+      "security": "Security",
+      "open": "None (open network)",
+      "private": "Stays in this page: your browser draws the code, nothing is sent.",
+      "empty": "Type the network name below",
+      "shown": "Wi-Fi · {ssid}"
+    }
+  }
+}

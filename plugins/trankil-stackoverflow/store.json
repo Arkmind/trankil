@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Stack Overflow",
+  "description": "Programming how-to searches like \"js remove duplicates array\" or \"git undo last commit\" show the best Stack Overflow answer (accepted, or top voted when it is far ahead) with its code, a copy button, votes and author credit. Uses the Stack Exchange API; optional key and AnonymousOverflow frontend.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

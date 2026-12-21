@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Flight",
+  "description": "A flight number like \"af 7644\", \"flight u2 4512\" or \"vol klm 1234\" shows that flight's status: departure and arrival airports, times with delays, terminals and gates, and how far along it is, from AeroDataBox. Needs an AeroDataBox API key (RapidAPI free plan works).",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

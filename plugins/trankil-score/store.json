@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Score",
+  "description": "\"arsenal score\" or \"score du PSG\" shows the team's live, latest or next match from TheSportsDB: score, goals and a slice of the league table. Needs a TheSportsDB Premium key.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

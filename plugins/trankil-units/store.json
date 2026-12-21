@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Units",
+  "description": "Type a conversion like \"5 miles in km\", \"100 °F to c\", \"how many ounces in a pound\" or \"2 Go en Mo\" to get the answer above your results. Switch between length, weight, temperature, speed, data and volume, pick other units and keep typing: it converts in your browser.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Video game",
+  "description": "\"hollow knight silksong\", \"celeste game\" or \"hades prix\" shows the game from the Steam store: studio, release date, platforms, Steam Deck rating, and the Steam price next to GOG's when GOG sells it.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

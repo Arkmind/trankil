@@ -1,0 +1,47 @@
+{
+  "trankil-cron-slot": {
+    "name": "Trankil · Cron",
+    "description": "Traduit une expression cron en clair et liste ses prochaines exécutions, calculées sur place.",
+    "label": "Expression cron",
+    "next": "Prochaines exécutions",
+    "never": "Cette planification ne se déclenche jamais.",
+    "source": "Calculé dans la page, rien n’est envoyé",
+    "utc": "UTC",
+    "localZone": "Votre fuseau horaire",
+    "time": {
+      "everyMinute": "Toutes les minutes",
+      "everyNMinutes": "Toutes les {n} minutes",
+      "hourly": "Toutes les heures, à l’heure pile",
+      "hourlyAtMinute": "Toutes les heures à la minute {minute}",
+      "hourlyAtMinutes": "Toutes les heures aux minutes {minutes}",
+      "at": "À {times}",
+      "everyNHours": "Toutes les {n} heures, à l’heure pile",
+      "everyNHoursAt": "Toutes les {n} heures à la minute {minute}",
+      "everyMinuteBetween": "Toutes les minutes de {from} à {to}",
+      "everyNMinutesBetween": "Toutes les {n} minutes de {from} à {to}",
+      "hourlyBetween": "Toutes les heures de {from} à {to}",
+      "everyMinuteDuring": "Toutes les minutes pendant {hours}",
+      "everyNMinutesDuring": "Toutes les {n} minutes pendant {hours}",
+      "generic": "À la minute {minutes} des heures {hours}"
+    },
+    "term": {
+      "range": "{from} à {to}",
+      "every": "toutes les {n}",
+      "everyBetween": "toutes les {n} de {from} à {to}"
+    },
+    "date": {
+      "daily": "tous les jours",
+      "dowRange": "du {from} au {to}",
+      "dowList": "le {days}",
+      "domEvery": "tous les {n} jours",
+      "domRange": "du {from} au {to} du mois",
+      "domFirst": "le 1er du mois",
+      "domOne": "le {day} du mois",
+      "domList": "les {days} du mois",
+      "monthEvery": "tous les {n} mois",
+      "monthRange": "de {from} à {to}",
+      "monthList": "en {months}",
+      "either": "{a} ou {b}"
+    }
+  }
+}

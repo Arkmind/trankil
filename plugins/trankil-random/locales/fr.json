@@ -1,0 +1,25 @@
+{
+  "trankil-random-slot": {
+    "name": "Trankil · Pile ou face, dés et nombres",
+    "description": "Pile ou face, lancer de dés ou nombre au hasard, dans votre navigateur.",
+    "label": "Pile ou face, dés et nombres au hasard",
+    "heads": "Pile",
+    "tails": "Face",
+    "modes": {
+      "coin": "Pièce",
+      "dice": "Dés",
+      "number": "Nombre"
+    },
+    "again": {
+      "coin": "Relancer",
+      "dice": "Relancer les dés",
+      "number": "Tirer à nouveau"
+    },
+    "count": {
+      "coin": { "one": "Lancée une fois pendant cette session", "other": "Lancée {n} fois pendant cette session" },
+      "dice": { "one": "Lancés une fois pendant cette session", "other": "Lancés {n} fois pendant cette session" },
+      "number": { "one": "Tiré une fois pendant cette session", "other": "Tiré {n} fois pendant cette session" }
+    },
+    "between": "Entre {min} et {max}"
+  }
+}

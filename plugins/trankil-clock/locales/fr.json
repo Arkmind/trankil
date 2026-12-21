@@ -1,0 +1,24 @@
+{
+  "trankil-clock-slot": {
+    "name": "Trankil · Horloge mondiale",
+    "description": "Affiche l'heure d'une ville ou d'un fuseau horaire, comparée à la vôtre.",
+    "label": "Horloge mondiale",
+    "zone": "{place} · {offset}",
+    "you": "Vous",
+    "ahead": "{d} d'avance sur vous",
+    "behind": "{d} de retard sur vous",
+    "same": "même heure que chez vous",
+    "call": "Bon moment pour appeler : de {from} à {to}, chez vous",
+    "noCall": "Difficile d'appeler : vos journées se croisent à peine",
+    "sources": {
+      "iana": "Fuseaux horaires IANA"
+    },
+    "settings": {
+      "cities": {
+        "label": "Villes de référence",
+        "placeholder": "New York, Londres, Tokyo",
+        "description": "Villes ou fuseaux IANA séparés par des virgules, affichés sous l'horloge. Les deux premiers qui diffèrent du lieu cherché et du fuseau du visiteur sont affichés."
+      }
+    }
+  }
+}

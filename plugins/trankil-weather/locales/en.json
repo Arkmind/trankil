@@ -1,0 +1,48 @@
+{
+  "trankil-weather-slot": {
+    "name": "Trankil · Weather",
+    "description": "Weather now, the next hours and the week for a place, from Open-Meteo.",
+    "label": "Weather in {place}",
+    "placeNow": "{place} · now",
+    "summary": "{cond}, {outlook}.",
+    "feels": "Feels like {t}.",
+    "today": "Today",
+    "updated": "updated {ago}",
+    "updatedNow": "updated just now",
+    "unitC": "°C · switch to °F",
+    "unitF": "°F · switch to °C",
+    "dryAll": "dry for the next 12 hours",
+    "wetAll": "unsettled for the next few hours",
+    "dryUntil": {
+      "morning": "dry until morning",
+      "midday": "dry until midday",
+      "afternoon": "dry until the afternoon",
+      "evening": "dry until evening",
+      "night": "dry until tonight"
+    },
+    "clearing": {
+      "morning": "clearing up by morning",
+      "midday": "clearing up around midday",
+      "afternoon": "clearing up in the afternoon",
+      "evening": "clearing up this evening",
+      "night": "clearing up overnight"
+    },
+    "conditions": {
+      "clear": "Clear",
+      "mainlyClear": "Mostly clear",
+      "partly": "Partly cloudy",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "freezingDrizzle": "Freezing drizzle",
+      "rain": "Rain",
+      "freezingRain": "Freezing rain",
+      "snow": "Snow",
+      "snowGrains": "Snow grains",
+      "showers": "Showers",
+      "snowShowers": "Snow showers",
+      "storm": "Thunderstorms",
+      "stormHail": "Thunderstorms with hail"
+    }
+  }
+}

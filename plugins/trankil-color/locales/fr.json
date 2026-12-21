@@ -1,0 +1,27 @@
+{
+  "trankil-color-slot": {
+    "name": "Trankil · Couleur",
+    "description": "Les codes d'une couleur dans tous les formats, avec le contraste et les nuances.",
+    "aria": "Couleur {hex}",
+    "hue": "Teinte {hue}°",
+    "name_label": "Nom",
+    "named": {
+      "exact": "{name}",
+      "close": "{name}, à peu de chose près"
+    },
+    "shades": "Nuances plus sombres et plus claires",
+    "contrast": {
+      "white": "Texte blanc dessus : {ratio} : 1, {verdict}",
+      "black": "Texte noir dessus : {ratio} : 1, {verdict}"
+    },
+    "verdict": {
+      "aaa": "parfait pour tout texte",
+      "aa": "bien pour le texte courant",
+      "large": "gros texte seulement",
+      "none": "trop pâle pour du texte"
+    },
+    "source": "Noms :",
+    "copy": "Copier le code",
+    "copied": "Copié"
+  }
+}

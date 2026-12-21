@@ -1,0 +1,50 @@
+{
+  "trankil-show-slot": {
+    "name": "Trankil · TV show",
+    "description": "A series card for \"daredevil born again\" or \"severance season 2\": seasons, episodes aired and the next air date.",
+    "label": "TV series",
+    "kind": "Series",
+    "since": "{year} to now",
+    "range": "{from} to {to}",
+    "season": "Season {n}",
+    "seasonsLabel": "Seasons",
+    "airedOf": "{aired} of {total} episodes aired",
+    "allAired": {
+      "one": "{count} episode, aired",
+      "other": "All {count} episodes aired"
+    },
+    "noneAired": {
+      "one": "{count} episode, not aired yet",
+      "other": "{count} episodes, none aired yet"
+    },
+    "episodeLabel": "Episode {e} · {name} · {date}",
+    "episodeLabelShort": "Episode {e} · {date}",
+    "tba": "date to be announced",
+    "next": "Next: {code}",
+    "latest": "Latest: {code}",
+    "airs": "Airs {date}",
+    "airedOn": "Aired {date}",
+    "ended": "Ended",
+    "canceled": "Canceled",
+    "seasons": {
+      "one": "{count} season",
+      "other": "{count} seasons"
+    },
+    "episodes": {
+      "one": "{count} episode",
+      "other": "{count} episodes"
+    },
+    "openEpisode": "Episode details on TMDB",
+    "guide": "Episode guide",
+    "episodeTitle": "{code} · {name}",
+    "cast": "Cast",
+    "whereToWatch": "Where to watch",
+    "noProviders": "Not available to stream in {country} right now",
+    "providers": {
+      "free": "Free · {name}",
+      "ads": "With ads · {name}",
+      "rent": "Rent · {name}",
+      "buy": "Buy · {name}"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Public holidays",
+  "description": "\"holidays france 2027\", \"jours fériés\" or \"uk bank holidays\" lists the year's public holidays with the next one highlighted, the bridge days worth asking for and an .ics download, from Nager.Date (about 120 countries).",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

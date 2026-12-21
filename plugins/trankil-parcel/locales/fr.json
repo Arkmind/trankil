@@ -1,0 +1,38 @@
+{
+  "trankil-parcel-slot": {
+    "name": "Trankil · Colis",
+    "description": "Suit les Colissimo, Chronopost et courriers suivis de La Poste à partir du numéro de suivi, via l’API La Poste.",
+    "label": "Suivi de colis",
+    "letter": "Lettre suivie",
+    "todayAt": "Aujourd’hui {time}",
+    "expectedToday": "livraison prévue aujourd’hui",
+    "expectedOn": "livraison prévue {date}",
+    "deliveredToday": "livré aujourd’hui à {time}",
+    "deliveredOn": "livré {date}",
+    "sourceName": "API La Poste",
+    "notStored": "Numéro jamais conservé",
+    "open": "Voir sur laposte.fr",
+    "steps": {
+      "picked": "Pris en charge",
+      "hub": "En centre de tri",
+      "out": "En cours de livraison",
+      "delivered": "Livré"
+    },
+    "status": {
+      "label": "Étiquette créée",
+      "picked": "Pris en charge",
+      "transit": "En cours d’acheminement",
+      "awaiting": "En attente de livraison",
+      "customs": "En dédouanement",
+      "held": "Retenu en douane",
+      "problem": "Problème de livraison",
+      "out": "En cours de livraison",
+      "pickup": "Disponible au retrait",
+      "undeliverable": "Livraison impossible",
+      "returning": "Retour à l’expéditeur",
+      "delivered": "Livré",
+      "returned": "Retourné à l’expéditeur",
+      "unknown": "Suivi trouvé"
+    }
+  }
+}

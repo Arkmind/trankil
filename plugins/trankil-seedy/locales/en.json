@@ -1,0 +1,247 @@
+{
+  "trankil-seedy-slot": {
+    "name": "Trankil · Seedy",
+    "description": "Your Seedy (Jellyfin) server in your searches: what you’re watching, what’s next, your requests through Seerr.",
+    "brand": "Seedy",
+    "onServer": "on your server",
+    "pausedAt": "Paused at {time}",
+    "left": "{time} left",
+    "resume": "Resume",
+    "play": "Play",
+    "startOver": "Start over",
+    "openInSeedy": "Open in Seedy",
+    "playCode": "Play {code}",
+    "upNextCode": "Up next: {code}",
+    "episodeCode": "S{s} · E{e}",
+    "details": "Details",
+    "seeAll": "See all",
+    "seasons": { "one": "{count} season", "other": "{count} seasons" },
+    "chips": { "subs": "{lang} subs" },
+    "labels": { "title": "On your Seedy server" },
+    "kinds": { "movie": "Movie", "series": "Series", "music": "Music", "book": "Book" },
+    "time": { "h": "{h} h", "hm": "{h} h {m} min", "m": "{m} min" },
+    "when": { "today": "today", "yesterday": "yesterday" },
+    "continue": {
+      "title": "Continue watching",
+      "anyDevice": "picks up on any device",
+      "empty": "Nothing in progress. Start something and it shows up here."
+    },
+    "next": {
+      "label": "Next episode",
+      "season": "{name} · Season {n}",
+      "watched": "You’ve watched {n} of {total}",
+      "upNext": "Up next",
+      "episode": "Episode {n}",
+      "play": "Play episode {n}",
+      "resume": "Resume episode {n}",
+      "all": "All episodes",
+      "caughtUp": "You’ve watched every episode on your server.",
+      "done": "Caught up"
+    },
+    "search": {
+      "title": "In your library",
+      "onServer": "On your server · {count}",
+      "notOnServer": "Not on your server",
+      "none": "Nothing on your server for “{term}”.",
+      "hintBefore": "type",
+      "hintAfter": "to search it only"
+    },
+    "request": {
+      "label": "Request a title",
+      "notOnServer": "Not on your server.",
+      "with": "With {names}.",
+      "quality": "Quality",
+      "titled": "Request {title}",
+      "short": "Request",
+      "requested": "Requested",
+      "failed": "Couldn’t request it",
+      "note": "You’ll get a Seedy notification when it’s ready to watch.",
+      "source": "Seerr, through Seedy",
+      "onServer": "Already on your server.",
+      "pending": "Requested, waiting for approval.",
+      "processing": "Requested and on its way."
+    },
+    "requests": {
+      "title": "Your requests",
+      "requested": "requested {when}",
+      "ready": "Ready",
+      "downloading": "Downloading · {pct}%",
+      "waiting": "waiting for approval",
+      "pending": "Pending",
+      "declined": "Declined",
+      "failed": "Failed",
+      "partial": "Partly ready",
+      "onItsWay": "approved, on its way",
+      "approved": "Approved",
+      "season": "{name} · Season {n}",
+      "all": "All requests",
+      "via": "{names}, through Seedy",
+      "empty": "You haven’t requested anything yet."
+    },
+    "album": {
+      "label": "Album on your server",
+      "tracks": { "one": "{count} track", "other": "{count} tracks" },
+      "open": "Album",
+      "artist": "Artist",
+      "byArtist": {
+        "one": "{count} album by {artist} on your server",
+        "other": "{count} albums by {artist} on your server"
+      },
+      "missing": {
+        "one": "{count} album missing, request it with Lidarr",
+        "other": "{count} albums missing, request them with Lidarr"
+      }
+    },
+    "book": {
+      "label": "Book on your server",
+      "ebook": "ebook",
+      "audiobook": "audiobook",
+      "chapter": "Chapter {n}",
+      "inProgress": "In progress",
+      "finished": "Finished.",
+      "continue": "Continue reading",
+      "read": "Start reading",
+      "listen": "Listen",
+      "details": "Book details"
+    },
+    "similar": {
+      "label": "Similar titles on your server",
+      "because": "Because you watched {title}",
+      "like": "If you like {title}",
+      "all": { "one": "it’s on your server", "other": "all {count} are on your server" },
+      "more": "More like this"
+    },
+    "watchlist": {
+      "title": "Watchlist",
+      "count": { "one": "{count} title", "other": "{count} titles" },
+      "add": "Add to watchlist",
+      "remove": "Remove from watchlist",
+      "inProgress": "In progress",
+      "onServer": "On server",
+      "requested": "Requested",
+      "upcoming": "Upcoming",
+      "outIn": "Out in {month}",
+      "outYear": "Out in {year}",
+      "notOnServer": "not on your server",
+      "empty": "Nothing on your watchlist yet. Bookmark a title in Seedy to add it.",
+      "open": "Open watchlist"
+    },
+    "latest": {
+      "label": "Recently added on your server",
+      "week": "Added this week",
+      "recent": "Recently added",
+      "count": { "one": "{count} new", "other": "{count} new" },
+      "new": "New",
+      "seasonTag": "S{n}",
+      "seasonCaption": "{name} · season {n}",
+      "music": "Music",
+      "books": "Books",
+      "more": { "one": "{count} more in {kinds}", "other": "{count} more in {kinds}" },
+      "all": "Recently added"
+    },
+    "status": {
+      "title": "Seedy server",
+      "online": "Online",
+      "offline": "Offline",
+      "unreachable": "Seedy didn’t answer. Check that the server is up.",
+      "playing": "Playing now",
+      "idle": "Nothing",
+      "nobody": "Nobody’s watching",
+      "streams": { "one": "{count} stream", "other": "{count} streams" },
+      "transcoding": { "one": "{count} transcoding", "other": "{count} transcoding" },
+      "directOne": "Direct play",
+      "directBoth": "Both direct play",
+      "directAll": "All direct play",
+      "requests": "Requests",
+      "open": { "one": "{count} pending", "other": "{count} pending" },
+      "needsOk": { "one": "{count} needs your OK", "other": "{count} need your OK" },
+      "nothingWaiting": "None needs your OK",
+      "storage": "Storage",
+      "disk": "{used} of {total} TB",
+      "lastScan": "Last library scan {day} at {time}.",
+      "scanFailed": "It didn’t finish: check the logs in Seedy.",
+      "restart": "A restart is pending.",
+      "update": "An update is available.",
+      "seedyUpdate": "A Seedy update is available.",
+      "seerrDown": "Seedy can’t reach Seerr.",
+      "allGood": "Nothing to fix.",
+      "admins": "admins only",
+      "version": "Seedy {version}",
+      "dashboard": "Open dashboard"
+    },
+    "wrapped": {
+      "heading": "Your {year} on Seedy",
+      "hours": "{hours} h",
+      "watched": "watched this year",
+      "topShow": "Top show",
+      "binge": "Longest binge",
+      "episodes": { "one": "{count} episode", "other": "{count} episodes" },
+      "open": "Open your history",
+      "estimate": "from what you finished this year",
+      "fromLog": "from your Seedy play log",
+      "shareLabel": "Share",
+      "share": "My {year} on Seedy: {hours} h watched.",
+      "shareTop": "My {year} on Seedy: {hours} h watched, mostly {top}."
+    },
+    "command": {
+      "name": "Seedy",
+      "title": "Seedy: {term}",
+      "notConfigured": "Seedy isn’t set up yet. Add your server in Settings, Plugins, Trankil · Seedy.",
+      "private": "Your Seedy library is private. Sign in to degoog to search it.",
+      "usage": "Type !sd and what you’re looking for, like !sd charlie cox.",
+      "failed": "Couldn’t reach Seedy. Check the server address and API key in the plugin settings."
+    },
+    "signin": {
+      "needServer": "Fill in the server URL first.",
+      "needUser": "Pick the Jellyfin user first.",
+      "noSeedy": "Seedy isn’t installed on this server: this sign-in isn’t needed.",
+      "off": "Quick Connect is turned off on this server. Turn it on in Jellyfin’s dashboard, or paste an access token instead.",
+      "code": "In Seedy, open Settings > Sign in a TV with a code and type {code}. Then click this button again.",
+      "waiting": "Still waiting for {code} to be typed in Seedy. Click again once it’s done.",
+      "signedIn": "Signed in to Seedy as {name}. Save to keep it.",
+      "otherUser": "That code signed in {name}, not the user picked above. Pick that user, or sign in again as them.",
+      "failed": "Couldn’t reach the server. Check the URL and try again.",
+      "notNeeded": "The API key above is already a Seedy personal API key: this field isn’t needed.",
+      "keyUser": "This is a Seedy personal API key of {name}: the widgets show {name}’s library, progress and requests.",
+      "keyOtherUser": "This key belongs to {name}, not to the user saved before. {name} is picked now: save to keep it, or use a key of the other user."
+    },
+    "settings": {
+      "serverUrl": {
+        "label": "Seedy server URL",
+        "placeholder": "http://192.168.1.10:8096",
+        "description": "The Jellyfin server Seedy runs on, as degoog reaches it. It can be a LAN address: it never reaches the browser."
+      },
+      "apiKey": {
+        "label": "API key",
+        "description": "Either a Jellyfin API key (Jellyfin dashboard > API keys: everything, including the server status and your year from Seedy’s play log) or a Seedy personal API key (Seedy > Settings > API keys: your own library, progress and requests, no administration). It stays on the degoog server."
+      },
+      "userId": {
+        "label": "Jellyfin user",
+        "description": "Whose progress, favorites and requests the widgets show. Needed with a Jellyfin API key; with a Seedy personal API key the user comes from the key."
+      },
+      "publicUrl": {
+        "label": "Seedy address for links",
+        "placeholder": "https://seedy.example.com",
+        "description": "Where your browser opens Seedy: the server address when Seedy replaces Jellyfin’s app, or that address followed by /seedy. Leave empty to show cards without links."
+      },
+      "seedyToken": {
+        "label": "Seedy personal API key",
+        "description": "Create a personal API key in Seedy under Settings > API keys (signed in as the user above) and paste it here. Optional, only with a Jellyfin API key above: it adds your reading progress, Seedy’s continue watching and requests through Seedy (Seerr, Lidarr, Readarr) without the Seerr fields. Or click Sign in with Quick Connect and type the code in Seedy under Settings > Sign in a TV with a code, then save."
+      },
+      "seerrUrl": {
+        "label": "Seerr URL",
+        "placeholder": "http://192.168.1.10:5055",
+        "description": "Optional. Seerr (or Jellyseerr, Overseerr) for requests, made as the Seerr account linked to the user above. Not needed when Seedy is on the server and a Seedy personal API key is set (in either field): requests then go through Seedy."
+      },
+      "seerrKey": { "label": "Seerr API key", "description": "In Seerr under Settings > General." },
+      "showEveryone": {
+        "label": "Show to everyone",
+        "description": "Off: only people signed in to degoog see your library and activity. On: every visitor sees them. Requests and favorites always need a signed-in session."
+      }
+    }
+  },
+  "trankil-seedy-command": {
+    "name": "Seedy (!sd)",
+    "description": "!sd searches only your Seedy library, and offers to request what isn’t there."
+  }
+}

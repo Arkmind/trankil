@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trankil · Widgets · Live info</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.it{break-inside:avoid;margin:0 0 32px;display:flex;flex-direction:column;gap:10px}
+.q{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+.w{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.h{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.big{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.05}
+.m{margin:0;color:var(--mut);font-size:13px;line-height:1.45}
+.p{margin:0;font-size:14px;line-height:1.55;color:var(--ink2)}
+.src{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accSoft);border-color:var(--accLine);color:var(--accInk);font-weight:600}
+.row{display:flex;align-items:center;gap:12px}
+.wrap{display:flex;flex-wrap:wrap;gap:6px}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.mono{font-family:'JetBrains Mono',monospace}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="{{vars}}; background: var(--bg); color: var(--ink); font-family: Figtree, system-ui, sans-serif; width: 1440px; min-height: 1830px; box-sizing: border-box; padding: 56px 56px 32px">
+  <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+    <div>
+      <p class="lab">Widgets · 3 of 4</p>
+      <h1 style="margin: 8px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 52px; font-weight: 600; letter-spacing: -0.03em; line-height: 1">Live info</h1>
+      <p style="margin: 12px 0 0; font-size: 17px; color: var(--mut); max-width: 760px">Answers that change by the minute. Each shows how fresh it is and refreshes quietly while the page is open.</p>
+    </div>
+    <button class="ib" aria-label="{{toggleLabel}}" onClick="{{toggle}}">
+      <sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+      <sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+    </button>
+  </header>
+
+  <div style="column-count: 3; column-gap: 24px; margin-top: 44px">
+
+    <div class="it">
+      <div class="q">When you type <b>weather tomorrow</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between; align-items: flex-start">
+          <div><p class="m">Lyon · now</p><p class="big" style="font-size: 64px">6°</p><p class="p">Cloudy, dry until evening. Feels like 3°.</p></div>
+          <svg width="92" height="72" viewBox="0 0 92 72" aria-hidden="true"><circle cx="30" cy="26" r="16" style="fill: var(--sun)"></circle><path d="M24 62h46a14 14 0 0 0 0-28 20 20 0 0 0-38-4 16 16 0 0 0-8 32z" style="fill: var(--cloud)"></path></svg>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; text-align: center">
+          <sc-for list="{{hours}}" as="h" hint-placeholder-count="6">
+            <div style="padding: 10px 0; border-radius: 14px; background: var(--raised)"><div class="m">{{h.t}}</div><div style="font-size: 16px; font-weight: 600; margin-top: 4px">{{h.v}}</div><div style="font-size: 11px; color: var(--rainInk); margin-top: 2px">{{h.r}}</div></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+            <div class="row" style="padding: 7px 0; border-bottom: 1px solid var(--line); gap: 10px">
+              <span style="width: 64px; font-size: 14px; font-weight: {{d.w}}">{{d.day}}</span>
+              <span style="width: 30px; display: grid; place-items: center">
+                <sc-if value="{{d.sun}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" style="fill: var(--sun)"></circle></svg></sc-if>
+                <sc-if value="{{d.cloud}}" hint-placeholder-val="{{ true }}"><svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="M6 17h12a5 5 0 0 0 0-10 7 7 0 0 0-13 2 4 4 0 0 0 1 8z" style="fill: var(--cloud)"></path></svg></sc-if>
+                <sc-if value="{{d.rain}}" hint-placeholder-val="{{ false }}"><svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true"><path d="M6 13h12a5 5 0 0 0 0-10 7 7 0 0 0-13 2 4 4 0 0 0 1 8z" style="fill: var(--cloud)"></path><path d="M8 16l-1 4M13 16l-1 4M18 16l-1 4" style="stroke: var(--rain); stroke-width: 2; stroke-linecap: round"></path></svg></sc-if>
+              </span>
+              <span style="width: 40px; font-size: 12px; color: var(--rainInk)">{{d.r}}</span>
+              <span class="m" style="width: 28px; text-align: right">{{d.lo}}</span>
+              <span style="flex: 1; height: 6px; border-radius: 3px; background: var(--raised); position: relative"><span style="position: absolute; top: 0; bottom: 0; left: {{d.a}}%; width: {{d.b}}%; border-radius: 3px; background: var(--warm)"></span></span>
+              <span style="width: 28px; font-size: 14px; font-weight: 600">{{d.hi}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div class="src"><span>Open-Meteo · updated 6 min ago</span><span>°C · switch to °F</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>air quality</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><div><p class="m">Lyon · European AQI</p><p class="big">32</p></div><span class="tag" style="background: var(--accSoft); color: var(--accInk); font-size: 14px; padding: 6px 14px">Good</span></div>
+        <div style="height: 10px; border-radius: 5px; background: linear-gradient(90deg, #6DBE8C 0 20%, #B8D86B 20% 40%, #F2CF5B 40% 60%, #EE9A55 60% 80%, #D65F5F 80%); position: relative"><span style="position: absolute; left: 32%; top: -5px; width: 4px; height: 20px; border-radius: 2px; background: var(--ink)"></span></div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--raised)"><div class="m">PM2.5</div><div style="font-size: 17px; font-weight: 600">8 <span class="m">µg/m³</span></div></div>
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--raised)"><div class="m">PM10</div><div style="font-size: 17px; font-weight: 600">14 <span class="m">µg/m³</span></div></div>
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--raised)"><div class="m">Ozone</div><div style="font-size: 17px; font-weight: 600">41 <span class="m">µg/m³</span></div></div>
+        </div>
+        <p class="m">Pollen: none in season. Good day for a walk.</p>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>sunset today</b></div>
+      <section class="w">
+        <svg viewBox="0 0 360 130" role="img" aria-label="Sun path: up at 08:17, down at 16:58, now mid-morning" style="width: 100%; height: auto">
+          <path d="M20 110 H340" style="stroke: var(--line); stroke-width: 2"></path>
+          <path d="M40 110 C 100 10, 260 10, 320 110" style="fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 4 6"></path>
+          <path d="M40 110 C 60 76, 80 56, 104 46" style="fill: none; stroke: var(--warm); stroke-width: 3; stroke-linecap: round"></path>
+          <circle cx="104" cy="46" r="11" style="fill: var(--sun)"></circle>
+        </svg>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center">
+          <div><div class="m">Sunrise</div><div style="font-size: 20px; font-weight: 600">08:17</div></div>
+          <div><div class="m">Day length</div><div style="font-size: 20px; font-weight: 600">8 h 41</div></div>
+          <div><div class="m">Sunset</div><div style="font-size: 20px; font-weight: 600">16:58</div></div>
+        </div>
+        <p class="m">Shortest day is tomorrow. Golden hour from 16:20.</p>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>fc lumière score</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><span class="tag" style="background: var(--warmSoft); color: var(--warmInk)">Live · 67′</span><span class="m">Ligue Douce · Matchday 17</span></div>
+        <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; text-align: center">
+          <div><div style="width: 52px; height: 52px; border-radius: 50%; margin: 0 auto; background: #2F5D47; color: #F4E3A1; display: grid; place-items: center; font-weight: 700">FCL</div><div style="font-size: 14px; font-weight: 600; margin-top: 6px">FC Lumière</div></div>
+          <div class="big" style="font-size: 48px">2 – 1</div>
+          <div><div style="width: 52px; height: 52px; border-radius: 50%; margin: 0 auto; background: #2B3A67; color: #F2C9C3; display: grid; place-items: center; font-weight: 700">ASB</div><div style="font-size: 14px; font-weight: 600; margin-top: 6px">AS Brise</div></div>
+        </div>
+        <div style="font-size: 13px; display: flex; flex-direction: column; gap: 6px">
+          <div class="row" style="gap: 8px"><span class="mono" style="width: 34px; color: var(--mut)">12′</span><span>Goal · Moreau (FCL)</span></div>
+          <div class="row" style="gap: 8px"><span class="mono" style="width: 34px; color: var(--mut)">40′</span><span>Goal · Haddad (ASB), penalty</span></div>
+          <div class="row" style="gap: 8px"><span class="mono" style="width: 34px; color: var(--mut)">58′</span><span>Goal · Lefèvre (FCL)</span></div>
+        </div>
+        <table class="t">
+          <thead><tr>
+            <th scope="col" style="width: 12%; text-align: left; font-weight: 500; color: var(--mut); padding: 6px 0; border-bottom: 1px solid var(--line)">#</th>
+            <th scope="col" style="width: 52%; text-align: left; font-weight: 500; color: var(--mut); padding: 6px 0; border-bottom: 1px solid var(--line)">Team</th>
+            <th scope="col" style="width: 18%; text-align: right; font-weight: 500; color: var(--mut); padding: 6px 0; border-bottom: 1px solid var(--line)">Played</th>
+            <th scope="col" style="width: 18%; text-align: right; font-weight: 500; color: var(--mut); padding: 6px 0; border-bottom: 1px solid var(--line)">Pts</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="padding: 7px 0; border-bottom: 1px solid var(--line)">1</td><th scope="row" style="text-align: left; font-weight: 600; padding: 7px 0; border-bottom: 1px solid var(--line)">FC Lumière</th><td style="text-align: right; padding: 7px 0; border-bottom: 1px solid var(--line)">17</td><td style="text-align: right; font-weight: 600; padding: 7px 0; border-bottom: 1px solid var(--line)">38</td></tr>
+            <tr><td style="padding: 7px 0; border-bottom: 1px solid var(--line)">2</td><th scope="row" style="text-align: left; font-weight: 500; padding: 7px 0; border-bottom: 1px solid var(--line)">Olympique Sereine</th><td style="text-align: right; padding: 7px 0; border-bottom: 1px solid var(--line)">16</td><td style="text-align: right; font-weight: 600; padding: 7px 0; border-bottom: 1px solid var(--line)">35</td></tr>
+            <tr><td style="padding: 7px 0; border-bottom: 1px solid var(--line)">3</td><th scope="row" style="text-align: left; font-weight: 500; padding: 7px 0; border-bottom: 1px solid var(--line)">AS Brise</th><td style="text-align: right; padding: 7px 0; border-bottom: 1px solid var(--line)">17</td><td style="text-align: right; font-weight: 600; padding: 7px 0; border-bottom: 1px solid var(--line)">31</td></tr>
+          </tbody>
+        </table>
+        <div class="src"><span>TheSportsDB · fictional teams</span><span>Full table</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>cac 40</b></div>
+      <section class="w">
+        <div><p class="m">CAC 40 · Euronext Paris · closed</p><div class="row" style="align-items: baseline; gap: 10px"><p class="big">7,412.36</p><span style="font-size: 15px; font-weight: 600; color: var(--upInk)">+31.10 (+0.42%)</span></div><p class="m">Friday close · 15 min delay</p></div>
+        <svg viewBox="0 0 320 90" role="img" aria-label="Intraday, rising through the afternoon" style="width: 100%; height: 90px"><path d="M4 70 L30 64 L56 68 L82 58 L108 61 L134 52 L160 55 L186 44 L212 47 L238 36 L264 39 L290 28 L316 30" style="fill: none; stroke: var(--up); stroke-width: 2.5; stroke-linejoin: round"></path><path d="M4 66 H316" style="stroke: var(--line); stroke-dasharray: 3 5"></path></svg>
+        <div class="wrap"><button class="chip on">1 D</button><button class="chip">5 D</button><button class="chip">1 M</button><button class="chip">1 Y</button><button class="chip">Max</button></div>
+        <div class="src"><span>Stooq · sample figures</span><span>Not financial advice</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>trains lyon part-dieu</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><h2 class="h">Departures · Part-Dieu</h2><span class="m">10:02</span></div>
+        <div style="display: flex; flex-direction: column">
+          <div class="row" style="padding: 10px 0; border-bottom: 1px solid var(--line)"><span class="mono" style="width: 48px; font-weight: 500">10:34</span><div style="flex: 1"><div style="font-size: 14px; font-weight: 600">Paris Gare de Lyon</div><div class="m">TGV INOUI 6604</div></div><span class="tag" style="background: var(--accSoft); color: var(--accInk)">On time · G</span></div>
+          <div class="row" style="padding: 10px 0; border-bottom: 1px solid var(--line)"><span class="mono" style="width: 48px; font-weight: 500">10:41</span><div style="flex: 1"><div style="font-size: 14px; font-weight: 600">Grenoble</div><div class="m">TER 17509</div></div><span class="tag" style="background: var(--warmSoft); color: var(--warmInk)">+5 min · C</span></div>
+          <div class="row" style="padding: 10px 0"><span class="mono" style="width: 48px; font-weight: 500">10:52</span><div style="flex: 1"><div style="font-size: 14px; font-weight: 600">Genève Cornavin</div><div class="m">TER Léman 96513</div></div><span class="tag" style="background: var(--accSoft); color: var(--accInk)">On time · B</span></div>
+        </div>
+        <div class="src"><span>SNCF open data · Navitia</span><span>Arrivals</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>af 7644</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><div><h2 class="h">AF 7644</h2><p class="m">Air France · Airbus A319</p></div><span class="tag" style="background: var(--accSoft); color: var(--accInk)">On time</span></div>
+        <div style="display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px">
+          <div><div class="big" style="font-size: 30px">LYS</div><div class="m">12:40 · T1 · B12</div></div>
+          <div style="position: relative; height: 2px; background: var(--line)"><span style="position: absolute; left: 0; top: 0; height: 2px; width: 0%; background: var(--acc)"></span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 0; top: -10px; transform: scaleX(-1)"><path d="M2 13l8-1 5-8h2l-2 8 5 0 2-2h2l-1 3 1 3h-2l-2-2-5 0 2 8h-2l-5-8-8-1z" style="fill: var(--acc)"></path></svg></div>
+          <div style="text-align: right"><div class="big" style="font-size: 30px">CDG</div><div class="m">13:45 · T2F</div></div>
+        </div>
+        <p class="m">Boarding opens 12:05. Gate may change.</p>
+        <div class="src"><span>OpenSky · AeroDataBox</span><span>Track live</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>6A12345678901</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><div><h2 class="h">Out for delivery</h2><p class="m">Colissimo · expected today, by 18:00</p></div></div>
+        <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+          <li class="row" style="align-items: flex-start; gap: 12px"><span style="display: flex; flex-direction: column; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: var(--acc)"></span><span style="width: 2px; height: 30px; background: var(--acc)"></span></span><div><div style="font-size: 14px; font-weight: 600">Picked up</div><div class="m">Thu 17 Dec · Marseille</div></div></li>
+          <li class="row" style="align-items: flex-start; gap: 12px"><span style="display: flex; flex-direction: column; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: var(--acc)"></span><span style="width: 2px; height: 30px; background: var(--acc)"></span></span><div><div style="font-size: 14px; font-weight: 600">At sorting hub</div><div class="m">Sat 19 Dec · Saint-Priest</div></div></li>
+          <li class="row" style="align-items: flex-start; gap: 12px"><span style="display: flex; flex-direction: column; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: var(--warm); box-shadow: 0 0 0 5px var(--warmSoft)"></span><span style="width: 2px; height: 30px; background: var(--line)"></span></span><div><div style="font-size: 14px; font-weight: 600">Out for delivery</div><div class="m">Today 07:48</div></div></li>
+          <li class="row" style="align-items: flex-start; gap: 12px"><span style="width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); box-sizing: border-box"></span><div><div style="font-size: 14px; color: var(--mut)">Delivered</div></div></li>
+        </ol>
+        <div class="src"><span>La Poste API</span><span>Number is not stored</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>self-hosting news</b></div>
+      <section class="w">
+        <h2 class="h">From your feeds</h2>
+        <div style="display: flex; flex-direction: column">
+          <a href="#" class="row" style="padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); align-items: flex-start"><span style="width: 56px; height: 56px; border-radius: 12px; background: #DCE8DF; flex-shrink: 0"></span><span><span style="display: block; font-size: 15px; font-weight: 600; line-height: 1.3">Search aggregators are having a moment</span><span class="m">Homelab Weekly · 2 h</span></span></a>
+          <a href="#" class="row" style="padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); align-items: flex-start"><span style="width: 56px; height: 56px; border-radius: 12px; background: #F6E3D3; flex-shrink: 0"></span><span><span style="display: block; font-size: 15px; font-weight: 600; line-height: 1.3">A quieter web: why people host their own tools</span><span class="m">The Byte Post · 5 h</span></span></a>
+          <a href="#" class="row" style="padding: 10px 0; text-decoration: none; color: var(--ink); align-items: flex-start"><span style="width: 56px; height: 56px; border-radius: 12px; background: #D9E4EC; flex-shrink: 0"></span><span><span style="display: block; font-size: 15px; font-weight: 600; line-height: 1.3">Five small servers that pay for themselves</span><span class="m">Le Journal du Libre · yesterday</span></span></a>
+        </div>
+        <div class="src"><span>24 RSS feeds you follow · sample headlines</span><span>Full coverage</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>holidays france 2027</b></div>
+      <section class="w">
+        <h2 class="h">Public holidays · France 2027</h2>
+        <div style="display: grid; grid-template-columns: 92px 1fr; gap: 8px 12px; font-size: 14px">
+          <span class="m">Fri 1 Jan</span><span>New Year’s Day</span>
+          <span class="m">Mon 29 Mar</span><span>Easter Monday</span>
+          <span class="m">Sat 1 May</span><span>Labour Day</span>
+          <span class="m">Thu 6 May</span><span>Ascension Day</span>
+          <span class="m">Sat 8 May</span><span>Victory in Europe Day</span>
+          <span class="m">Mon 17 May</span><span>Whit Monday</span>
+          <span class="m">Wed 14 Jul</span><span>Bastille Day</span>
+          <span class="m">Sun 15 Aug</span><span>Assumption</span>
+          <span class="m">Mon 1 Nov</span><span>All Saints’ Day</span>
+          <span class="m">Thu 11 Nov</span><span>Armistice Day</span>
+          <span class="m">Sat 25 Dec</span><span>Christmas Day</span>
+        </div>
+        <p class="m">Bridge days to ask for: Fri 7 May, Fri 12 Nov.</p>
+        <div class="src"><span>Nager.Date</span><span>Add to calendar</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>my ip</b> <span>· or speed test</span></div>
+      <section class="w">
+        <div><p class="m">Your searches leave from</p><p class="big mono" style="font-size: 28px; font-family: 'JetBrains Mono', monospace">203.0.113.42</p><p class="m">WireGuard exit · Amsterdam, NL. Sites never see your home IP.</p></div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--raised)"><div class="m">Down</div><div style="font-size: 18px; font-weight: 600">412 <span class="m">Mb/s</span></div></div>
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--raised)"><div class="m">Up</div><div style="font-size: 18px; font-weight: 600">96 <span class="m">Mb/s</span></div></div>
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--raised)"><div class="m">Ping</div><div style="font-size: 18px; font-weight: 600">9 <span class="m">ms</span></div></div>
+        </div>
+        <div class="src"><span>Your LibreSpeed</span><span>Run again</span></div>
+      </section>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1830}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dark: null }; }
+  renderVals() {
+    const dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
+    const L = { bg:'#F3F1EA', card:'#FFFFFF', raised:'#F1EEE6', ink:'#1F2B25', ink2:'#35423B', mut:'#59645E', line:'#E1DDD1', acc:'#3D6B55', accInk:'#2F5D47', accLine:'#B9CFC1', onAcc:'#FFFFFF', accSoft:'#DCE8DF', warm:'#D98B5F', warmInk:'#9A4C27', warmSoft:'#F6E3D3', sun:'#F2C14E', cloud:'#C9D3D6', rain:'#4E8FB5', rainInk:'#2F6E93', up:'#3D8B5F', upInk:'#2C6E49' };
+    const D = { bg:'#0F1417', card:'#182025', raised:'#222C32', ink:'#E6EAE5', ink2:'#CBD2CD', mut:'#9DA8A2', line:'#2A353B', acc:'#8FC7A8', accInk:'#9FD3B6', accLine:'#2F5442', onAcc:'#0F1417', accSoft:'#1E362C', warm:'#F0B48A', warmInk:'#F3BE98', warmSoft:'#3A2A20', sun:'#F2C14E', cloud:'#5C6B72', rain:'#7FB6D6', rainInk:'#8EC2E0', up:'#7CCB9A', upInk:'#8FD6A9' };
+    const t = dark ? D : L;
+    const hours = [['11h', '7°', ''], ['13h', '8°', ''], ['15h', '8°', ''], ['17h', '6°', '20%'], ['19h', '5°', '60%'], ['21h', '4°', '70%']].map((h) => ({ t: h[0], v: h[1], r: h[2] || '·' }));
+    const rawDays = [['Today', 'cloud', 2, 8, ''], ['Mon', 'rain', 4, 9, '80%'], ['Tue', 'rain', 5, 10, '60%'], ['Wed', 'cloud', 3, 8, '10%'], ['Thu', 'sun', 0, 7, ''], ['Fri', 'sun', -1, 6, ''], ['Sat', 'cloud', 1, 7, '20%']];
+    const days = rawDays.map((d, i) => ({ day: d[0], sun: d[1] === 'sun', cloud: d[1] === 'cloud', rain: d[1] === 'rain', lo: d[2] + '°', hi: d[3] + '°', r: d[4], a: Math.round((d[2] + 2) / 14 * 100), b: Math.round((d[3] - d[2]) / 14 * 100), w: i === 1 ? 700 : 500 }));
+    return {
+      vars: Object.keys(t).map((k) => '--' + k + ':' + t[k]).join(';'), dark, light: !dark, hours, days,
+      toggle: () => this.setState({ dark: !dark }),
+      toggleLabel: dark ? 'Switch to light theme' : 'Switch to dark theme'
+    };
+  }
+}
+</script>
+</body>
+</html>

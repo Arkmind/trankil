@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Coin, dice & numbers",
+  "description": "\"flip a coin\", \"roll 2d6\" or \"random 1-100\" (also \"pile ou face\", \"lancer un dé\") flips, rolls or draws right in the page, with buttons to go again or switch between coin, dice and number. Randomness comes from your browser's crypto generator.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

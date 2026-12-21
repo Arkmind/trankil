@@ -1,0 +1,16 @@
+{
+  "trankil-prices-slot": {
+    "name": "Trankil · Prices",
+    "description": "Compares a product's price across the shop pages in your results, read from their schema.org data.",
+    "label": "Prices from your results",
+    "notes": {
+      "free": "free delivery",
+      "used": "used",
+      "refurbished": "refurbished",
+      "preorder": "pre-order"
+    },
+    "summary": "Prices read from {count} shop pages in your results. No sponsored rows, ever.",
+    "source": "Shop pages, read from schema.org",
+    "check": "Prices change, check the shop"
+  }
+}

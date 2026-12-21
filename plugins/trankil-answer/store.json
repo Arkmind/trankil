@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Quick answer",
+  "description": "\"what is a metasearch engine\", \"who is Charlie Cox\" or \"qu'est-ce qu'un aqueduc\" shows the opening lines of the matching Wikipedia article in your language, only when the title matches what you asked.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

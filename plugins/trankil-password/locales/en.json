@@ -1,0 +1,33 @@
+{
+  "trankil-password-slot": {
+    "name": "Trankil · Password generator",
+    "description": "Passphrases, random passwords and PINs, made in your browser.",
+    "label": "Password generator",
+    "pending": "…",
+    "again": "Make another",
+    "copy": "Copy",
+    "copied": "Copied",
+    "kind": "Kind of password",
+    "shorter": "Shorter",
+    "longer": "Longer",
+    "modes": {
+      "passphrase": "Passphrase",
+      "random": "Random",
+      "pin": "PIN"
+    },
+    "units": {
+      "passphrase": { "one": "{n} word", "other": "{n} words" },
+      "random": { "one": "{n} character", "other": "{n} characters" },
+      "pin": { "one": "{n} digit", "other": "{n} digits" }
+    },
+    "strength": {
+      "weak": "Weak",
+      "fair": "Fair",
+      "strong": "Strong",
+      "great": "Very strong"
+    },
+    "bits": "{strength} · about {bits} bits",
+    "private": "Made in your browser, never sent anywhere.",
+    "wordlist": "EFF wordlist"
+  }
+}

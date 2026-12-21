@@ -1,0 +1,9 @@
+{
+  "trankil-plot-slot": {
+    "name": "Trankil · Courbes",
+    "description": "Trace une fonction de x, à déplacer et zoomer.",
+    "label": "Courbe de fonction",
+    "aria": "Courbe de {expr} pour x de {from} à {to}",
+    "hint": "Glissez pour déplacer · molette pour zoomer"
+  }
+}

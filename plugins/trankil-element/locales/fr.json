@@ -1,0 +1,36 @@
+{
+  "trankil-element-slot": {
+    "name": "Trankil · Éléments",
+    "description": "Les éléments chimiques d’après PubChem : numéro et masse atomiques, groupe, points d’ébullition et de fusion.",
+    "label": "Élément chimique",
+    "position": "{category} · période {period}, groupe {group}",
+    "positionF": "{category} · période {period}, bloc f",
+    "tileLabel": "{name} sur PubChem",
+    "boiling": "Point d’ébullition",
+    "melting": "Point de fusion",
+    "state": "État à température ambiante",
+    "discovered": "Découverte",
+    "ancient": "Connu depuis l’Antiquité",
+    "table": "Tableau périodique",
+    "blocks": {
+      "nobleGas": "Gaz noble",
+      "alkali": "Métal alcalin",
+      "alkalineEarth": "Métal alcalino-terreux",
+      "transition": "Métal de transition",
+      "postTransition": "Métal pauvre",
+      "metalloid": "Métalloïde",
+      "nonmetal": "Non-métal",
+      "halogen": "Halogène",
+      "lanthanide": "Lanthanide",
+      "actinide": "Actinide"
+    },
+    "states": {
+      "gas": "Gaz",
+      "liquid": "Liquide",
+      "solid": "Solide",
+      "expectedGas": "Gaz (prévu)",
+      "expectedSolid": "Solide (prévu)",
+      "expectedLiquid": "Liquide (prévu)"
+    }
+  }
+}

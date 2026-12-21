@@ -1,0 +1,33 @@
+{
+  "trankil-my-ip-slot": {
+    "name": "Trankil · My IP",
+    "description": "The address this instance sees you as, where its searches leave from, and a speed test between you and the instance.",
+    "label": "Your IP address",
+    "seenAs": "This instance sees you as",
+    "kinds": {
+      "public": "Your public IPv{v} address, as this instance receives it.",
+      "private": "A local IPv{v} address: you are on the same network as this instance.",
+      "loopback": "A loopback address: you are on the machine that runs this instance.",
+      "linkLocal": "A link-local IPv{v} address: you are on the same network segment as this instance.",
+      "shared": "A shared address (100.64/10), typical of a VPN mesh like Tailscale or of carrier-grade NAT."
+    },
+    "egress": "Your searches leave from {ip}. Sites never see your address.",
+    "egressWhere": "Your searches leave from {ip} · {where}. Sites never see your address.",
+    "down": "Down",
+    "up": "Up",
+    "ping": "Ping",
+    "mbps": "Mb/s",
+    "ms": "ms",
+    "speedWhat": "Speed between your browser and this instance.",
+    "speed": {
+      "run": "Run speed test",
+      "running": "Testing…",
+      "again": "Run again",
+      "failed": "Test failed, try again"
+    },
+    "instance": "This instance",
+    "librespeed": "Your LibreSpeed",
+    "openLibrespeed": "Open LibreSpeed",
+    "useLibrespeed": "Run a full test on your LibreSpeed."
+  }
+}

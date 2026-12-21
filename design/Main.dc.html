@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trankil · Home</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{vars}}; background: var(--bg); color: var(--ink); font-family: Figtree, system-ui, sans-serif; min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column; position: relative; overflow: hidden">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; gap: 16px; flex-wrap: wrap; position: relative; z-index: 2">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--mut)">
+      <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--acc)"></span>
+      Running at home · 9 engines on
+    </div>
+    <nav style="display: flex; align-items: center; gap: 6px">
+      <a href="#" style="color: var(--mut); text-decoration: none; font-size: 14px; font-weight: 500; padding: 12px 14px; border-radius: 12px">Engines</a>
+      <a href="#" style="color: var(--mut); text-decoration: none; font-size: 14px; font-weight: 500; padding: 12px 14px; border-radius: 12px">Store</a>
+      <button aria-label="{{toggleLabel}}" onClick="{{toggle}}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer">
+        <sc-if value="{{dark}}" hint-placeholder-val="{{ false }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </sc-if>
+        <sc-if value="{{light}}" hint-placeholder-val="{{ true }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+        </sc-if>
+      </button>
+      <button aria-label="Settings" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px 160px; gap: 28px; position: relative; z-index: 2">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <svg width="80" height="80" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 32a19 19 0 0 1 38 0z" style="fill: var(--warm)"></path><path d="M6 36h52" style="stroke: var(--acc); stroke-width: 4.5; stroke-linecap: round"></path><path d="M16 44h32M24 51h16" style="stroke: var(--mist); stroke-width: 3.5; stroke-linecap: round"></path></svg>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 88px; font-weight: 600; letter-spacing: -0.045em; line-height: 1">trankil</h1>
+    </div>
+    <p style="margin: -8px 0 0; font-size: 18px; color: var(--mut)">The whole web, one calm page.</p>
+
+    <div style="width: 100%; max-width: 720px; position: relative">
+      <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</label>
+      <div style="display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 8px 0 24px; border-radius: 32px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px -12px var(--shadow)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: var(--mut); flex-shrink: 0"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="q" value="{{query}}" onChange="{{onQuery}}" placeholder="Search, or type ! for a bang" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--ink); font: inherit; font-size: 18px">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--mut); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px">/</span>
+        <button aria-label="Search" style="width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--acc); color: var(--onAcc); display: grid; place-items: center; cursor: pointer; flex-shrink: 0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+
+      <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; top: 72px; left: 0; right: 0; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 8px; box-shadow: 0 24px 50px -20px var(--shadow); z-index: 5">
+          <sc-for list="{{suggestions}}" as="s" hint-placeholder-count="4">
+            <button onClick="{{s.pick}}" style="width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 0; border-radius: 16px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer">
+              <span style="min-width: 44px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--acc); font-weight: 500">{{s.tag}}</span>
+              <span style="flex: 1">{{s.label}}</span>
+              <span style="font-size: 13px; color: var(--mut)">{{s.hint}}</span>
+            </button>
+          </sc-for>
+          <div style="display: flex; gap: 18px; padding: 10px 16px 6px; border-top: 1px solid var(--line); margin-top: 6px; font-size: 12px; color: var(--mut)">
+            <span>↵ search</span><span>⇥ complete</span><span>! jump to a site</span><span style="margin-left: auto">widgets show up with the results</span>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; max-width: 720px">
+      <span style="font-size: 13px; color: var(--mut); margin-right: 4px">Try</span>
+      <sc-for list="{{tries}}" as="t" hint-placeholder-count="5">
+        <button onClick="{{t.pick}}" style="border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; padding: 10px 16px; border-radius: 999px; cursor: pointer; min-height: 44px">{{t.label}}</button>
+      </sc-for>
+    </div>
+  </main>
+
+  <svg viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: 100%; height: 220px; z-index: 1">
+    <path d="M0 120 C 240 70, 420 170, 720 120 S 1200 70, 1440 120 L1440 220 L0 220 Z" style="fill: var(--wave1)"></path>
+    <path d="M0 165 C 260 125, 480 205, 760 165 S 1220 125, 1440 160 L1440 220 L0 220 Z" style="fill: var(--wave2)"></path>
+  </svg>
+
+  <footer style="position: absolute; left: 0; right: 0; bottom: 18px; z-index: 2; display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; font-size: 13px; color: var(--mut)">
+    <span>No tracking, no ads</span><span>Requests go out through your proxy</span><span>degoog 0.20 · Trankil theme</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dark: null, query: '' }; }
+  renderVals() {
+    const dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
+    const L = { bg:'#F3F1EA', card:'#FFFFFF', raised:'#F8F6F0', ink:'#1F2B25', mut:'#59645E', line:'#E1DDD1', acc:'#3D6B55', onAcc:'#FFFFFF', accSoft:'#DCE8DF', mist:'#8DB5A0', warm:'#D98B5F', warmSoft:'#F6E3D3', shadow:'rgba(40,50,40,.18)', wave1:'#E6EDE4', wave2:'#DCE6DB' };
+    const D = { bg:'#0F1417', card:'#182025', raised:'#1F282E', ink:'#E6EAE5', mut:'#9DA8A2', line:'#2A353B', acc:'#8FC7A8', onAcc:'#0F1417', accSoft:'#1E362C', mist:'#CFE6D8', warm:'#F0B48A', warmSoft:'#3A2A20', shadow:'rgba(0,0,0,.55)', wave1:'#141C20', wave2:'#18232A' };
+    const t = dark ? D : L;
+    const vars = Object.keys(t).map((k) => '--' + k + ':' + t[k]).join(';');
+    const q = this.state.query || '';
+    const set = (v) => () => this.setState({ query: v });
+    const bangs = [
+      ['!w','Wikipedia','wikipedia.org'],['!yt','YouTube','via Invidious'],['!tmdb','Movies & shows','themoviedb.org'],
+      ['!gh','GitHub','github.com'],['!osm','OpenStreetMap','openstreetmap.org'],['!mdn','MDN Web Docs','developer.mozilla.org']
+    ];
+    let suggestions;
+    if (q.startsWith('!')) {
+      suggestions = bangs.filter((b) => b[0].startsWith(q.split(' ')[0]) || q === '!').slice(0, 5)
+        .map((b) => ({ tag: b[0], label: b[1], hint: b[2], pick: set(b[0] + ' ') }));
+    } else {
+      suggestions = [
+        { tag: 'web', label: q, hint: 'all engines', pick: set(q) },
+        { tag: 'tmdb', label: q + ' movies', hint: 'filmography widget', pick: set(q + ' movies') },
+        { tag: 'wiki', label: q + ' wikipedia', hint: 'knowledge panel', pick: set(q + ' wikipedia') },
+        { tag: 'map', label: q + ' near me', hint: 'map widget', pick: set(q + ' near me') }
+      ];
+    }
+    const tries = ['movies with charlie cox', '12 € in yen', 'weather tomorrow', 'sqrt(2)*pi', 'time in tokyo']
+      .map((label) => ({ label, pick: set(label) }));
+    return {
+      vars, dark, light: !dark, query: q, hasQuery: q.length > 0, suggestions, tries,
+      onQuery: (e) => this.setState({ query: e.target.value }),
+      toggle: () => this.setState({ dark: !dark }),
+      toggleLabel: dark ? 'Switch to light theme' : 'Switch to dark theme'
+    };
+  }
+}
+</script>
+</body>
+</html>

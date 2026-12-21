@@ -1,0 +1,2931 @@
+/* trankil-kit:start · generated from shared/kit/kit.css by `bun run kit`, edit there */
+:where(:root) {
+  --tk-card: var(--bg-light, #fff);
+  --tk-raised: var(--bg-hover, #f1eee6);
+  --tk-ink: var(--text-primary, #1f2b25);
+  --tk-ink2: var(--text-snippet, var(--text-primary, #35423b));
+  --tk-mut: var(--text-secondary, #59645e);
+  --tk-line: var(--border-light, var(--border, #e1ddd1));
+  --tk-acc: var(--primary, #3d6b55);
+  --tk-acc-ink: var(--text-link, var(--primary, #2f5d47));
+  --tk-acc-soft: color-mix(in srgb, var(--primary, #3d6b55) 16%, var(--tk-card));
+  --tk-acc-line: color-mix(in srgb, var(--primary, #3d6b55) 40%, var(--tk-card));
+  --tk-on-acc: #fff;
+  --tk-mist: color-mix(in srgb, var(--primary, #3d6b55) 55%, var(--tk-card));
+  --tk-warm: #d98b5f;
+  --tk-warm-ink: var(--warning, #9a4c27);
+  --tk-warm-soft: color-mix(in srgb, #d98b5f 22%, var(--tk-card));
+  --tk-code: #1f2b25;
+  --tk-code-ink: #e6eae5;
+  --tk-shadow: rgba(40, 50, 40, 0.18);
+  --tk-radius: 24px;
+  --tk-font-display: inherit;
+  --tk-font-text: inherit;
+  --tk-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+.tk-w {
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--tk-font-text);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.tk-w *,
+.tk-w *::before,
+.tk-w *::after {
+  box-sizing: border-box;
+}
+
+.tk-w [hidden] {
+  display: none !important;
+}
+
+.tk-w :is(h1, h2, h3, h4, p, ol, ul, dl, dd, figure, pre, blockquote) {
+  margin: 0;
+}
+
+.tk-h {
+  font-family: var(--tk-font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.tk-big {
+  font-family: var(--tk-font-display);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-big small {
+  font-size: 18px;
+  color: var(--tk-mut);
+  font-weight: 500;
+}
+
+.tk-m {
+  color: var(--tk-mut);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tk-p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tk-ink2);
+}
+
+.tk-lab {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tk-mut);
+}
+
+.tk-mono {
+  font-family: var(--tk-font-mono);
+}
+
+.tk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tk-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tk-src {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tk-mut);
+  border-top: 1px solid var(--tk-line);
+  padding-top: 10px;
+}
+
+.tk-src a,
+.tk-src-action {
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tk-src a:hover,
+.tk-src-action:hover {
+  color: var(--tk-acc-ink);
+  text-decoration: underline;
+}
+
+.tk-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--tk-line);
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tk-chip.tk-on {
+  background: var(--tk-acc-soft);
+  border-color: var(--tk-acc-line);
+  color: var(--tk-acc-ink);
+  font-weight: 600;
+}
+
+.tk-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-tag.tk-warm {
+  background: var(--tk-warm-soft);
+  color: var(--tk-warm-ink);
+}
+
+.tk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--tk-acc);
+  color: var(--tk-on-acc);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* degoog colours every link in a slot panel (.degoog-panel--slot-body a), which beats one class:
+   restate the colour of the kit's buttons and chips when they are links. */
+.tk-w a.tk-btn {
+  color: var(--tk-on-acc);
+}
+
+.tk-w a.tk-ib,
+.tk-w a.tk-chip {
+  color: var(--tk-ink);
+}
+
+.tk-w a.tk-chip.tk-on {
+  color: var(--tk-acc-ink);
+}
+
+.tk-ib {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tk-fld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-raised);
+  min-width: 0;
+}
+
+.tk-fld input,
+.tk-fld select {
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  width: 100%;
+  min-width: 0;
+}
+
+.tk-panel {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--tk-raised);
+}
+
+.tk-panel.tk-on {
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-code {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--tk-code);
+  color: var(--tk-code-ink);
+  font-family: var(--tk-font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tk-t {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: clip;
+  font-size: 14px;
+}
+
+.tk-t :is(th, td) {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--tk-line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.tk-t thead th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tk-mut);
+  padding: 8px 0;
+}
+
+.tk-t tbody th {
+  font-weight: 500;
+}
+
+.tk-t tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.tk-t .tk-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-av {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.tk-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--tk-warm-soft);
+  color: var(--tk-warm-ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tk-po,
+.tk-th,
+.tk-tile {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10px;
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+  font-family: var(--tk-font-display);
+  font-weight: 700;
+  line-height: 1.05;
+  flex-shrink: 0;
+}
+
+.tk-po {
+  aspect-ratio: 2 / 3;
+  padding: 8px;
+  font-size: 12px;
+}
+
+.tk-th {
+  aspect-ratio: 16 / 9;
+}
+
+.tk-po > img,
+.tk-th > img,
+.tk-tile > img,
+.tk-av > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-av > img {
+  position: static;
+}
+
+.tk-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tk-raised);
+  overflow: hidden;
+}
+
+.tk-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tk-acc);
+}
+
+.tk-scroller {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tk-line) transparent;
+  padding-bottom: 6px;
+}
+
+.tk-spark {
+  width: 100%;
+  height: 68px;
+  display: block;
+}
+
+.tk-spark path {
+  fill: none;
+  stroke: var(--tk-acc);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.tk-w :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--tk-acc);
+  outline-offset: 2px;
+}
+
+.tk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.tk-error {
+  color: var(--tk-mut);
+  font-size: 13px;
+}
+
+.results-slot-panel:has(> .results-slot-panel-body > .tk-w) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+
+.results-slot-panel-body:has(> .tk-w) {
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .sidebar-accordion:has(> .sidebar-accordion-body > .tk-w) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .sidebar-accordion:has(> .sidebar-accordion-body > .tk-w) > .sidebar-accordion-toggle {
+    display: none;
+  }
+
+  .sidebar-accordion-body:has(> .tk-w) {
+    padding: 0;
+  }
+}
+/* trankil-kit:end */
+
+.tk-w[data-tk="maps"] {
+  --tk-map-land: #ede8db;
+  --tk-map-pin: var(--tk-acc);
+  --tk-map-pin-on: #a4532f;
+  --tk-map-pin-ink: var(--tk-on-acc);
+  --tk-map-open: #2f6b4a;
+  --tk-map-closed: #9a4c27;
+  --tk-map-you: #3b82c4;
+  --tk-map-shadow: rgba(40, 50, 40, 0.22);
+  --tk-map-tiles-filter: saturate(0.6) sepia(0.12) brightness(1.02);
+  --tk-map-sel: #c0392b;
+  --tk-map-lmix: #000;
+  --tk-map-lpct: 85%;
+  --tk-g-food: #c4560f;
+  --tk-g-drink: #a5670a;
+  --tk-g-lodging: #b8336f;
+  --tk-g-shopping: #2d66b8;
+  --tk-g-health: #c62f35;
+  --tk-g-transport: #4a6390;
+  --tk-g-culture: #0e7a72;
+  --tk-g-nature: #3a7d35;
+  --tk-g-education: #8a5636;
+  --tk-g-services: #626b70;
+  --tk-g-sport: #7048c4;
+  --tk-g-nightlife: #5a2c86;
+  --tk-g-generic: var(--tk-acc);
+  container-type: inline-size;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+:root[data-theme="dark"] .tk-w[data-tk="maps"] {
+  --tk-map-land: #161d21;
+  --tk-map-pin-on: #f0b48a;
+  --tk-map-open: #8fc7a8;
+  --tk-map-closed: #f3be98;
+  --tk-map-you: #5b9fd6;
+  --tk-map-shadow: rgba(0, 0, 0, 0.6);
+  --tk-map-tiles-filter: invert(1) hue-rotate(180deg) saturate(0.45) brightness(0.82) contrast(0.92);
+  --tk-map-sel: #d4452f;
+  --tk-map-lmix: #fff;
+  --tk-map-lpct: 50%;
+  --tk-g-food: #d0651c;
+  --tk-g-drink: #b07514;
+  --tk-g-lodging: #c4437d;
+  --tk-g-shopping: #3a76c8;
+  --tk-g-health: #d23f44;
+  --tk-g-transport: #5a74a2;
+  --tk-g-culture: #14877e;
+  --tk-g-nature: #448b3e;
+  --tk-g-education: #97633f;
+  --tk-g-services: #6f787d;
+  --tk-g-sport: #7d57d0;
+  --tk-g-nightlife: #7a46ad;
+  --tk-g-generic: color-mix(in srgb, var(--tk-acc) 55%, #000);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tk-w[data-tk="maps"] {
+    --tk-map-land: #161d21;
+    --tk-map-pin-on: #f0b48a;
+    --tk-map-open: #8fc7a8;
+    --tk-map-closed: #f3be98;
+    --tk-map-you: #5b9fd6;
+    --tk-map-shadow: rgba(0, 0, 0, 0.6);
+    --tk-map-tiles-filter: invert(1) hue-rotate(180deg) saturate(0.45) brightness(0.82) contrast(0.92);
+    --tk-map-sel: #d4452f;
+    --tk-map-lmix: #fff;
+    --tk-map-lpct: 50%;
+    --tk-g-food: #d0651c;
+    --tk-g-drink: #b07514;
+    --tk-g-lodging: #c4437d;
+    --tk-g-shopping: #3a76c8;
+    --tk-g-health: #d23f44;
+    --tk-g-transport: #5a74a2;
+    --tk-g-culture: #14877e;
+    --tk-g-nature: #448b3e;
+    --tk-g-education: #97633f;
+    --tk-g-services: #6f787d;
+    --tk-g-sport: #7d57d0;
+    --tk-g-nightlife: #7a46ad;
+    --tk-g-generic: color-mix(in srgb, var(--tk-acc) 55%, #000);
+}
+}
+
+.tk-w[data-tk="maps"] > .tk-src {
+  padding: 10px 20px 12px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-wrap {
+  position: relative;
+  height: clamp(440px, 72vh, 680px);
+  background: var(--tk-map-land);
+}
+
+.tk-w[data-tk="maps"] .tk-map-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--tk-map-land);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tk-w[data-tk="maps"][data-mode="live"] .tk-map-canvas {
+  touch-action: none;
+  cursor: grab;
+}
+
+.tk-w[data-tk="maps"] .tk-map-canvas:focus-visible {
+  outline: 2px solid var(--tk-acc);
+  outline-offset: -2px;
+}
+
+.tk-w[data-tk="maps"][data-mode="live"] .tk-map-canvas.tk-map-dragging {
+  cursor: grabbing;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-under, .tk-map-tiles, .tk-map-stale, .tk-map-pins, .tk-map-marks, .tk-map-inview, .tk-map-pop) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+/* Each moving layer stacks on its own: places in view, then marks, then results; "What's here" over everything. */
+.tk-w[data-tk="maps"] .tk-map-pop {
+  z-index: 5;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-under, .tk-map-tiles, .tk-map-stale) {
+  filter: var(--tk-map-tiles-filter);
+}
+
+/* Only while the map moves: the layers get their own compositing layer, then go back to crisp rendering at rest. */
+.tk-w[data-tk="maps"] .tk-map-canvas:is(.tk-map-anim, .tk-map-dragging) :is(.tk-map-under, .tk-map-tiles, .tk-map-stale, .tk-map-pins, .tk-map-marks, .tk-map-inview, .tk-map-pop, .tk-map-route) {
+  will-change: transform;
+}
+
+/* The script places marks with a transform from the layer's corner; the no-JS page places them with left and top. */
+.tk-w[data-tk="maps"] :is(.tk-map-pins, .tk-map-marks, .tk-map-inview, .tk-map-pop) > * {
+  left: 0;
+  top: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-under, .tk-map-tiles, .tk-map-stale) img {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  max-width: none;
+  border: 0;
+  user-select: none;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-under, .tk-map-tiles) img.tk-map-broken {
+  visibility: hidden;
+}
+
+/* Places: a small round marker with the category glyph in the group's colour, the name beside it. The selected place
+   is a teardrop pin. The element itself is a point; its parts hang around it. */
+.tk-w[data-tk="maps"] :is(.tk-map-pin, .tk-map-iv, .tk-map-ic) {
+  --tk-gc: var(--tk-g-generic);
+}
+
+.tk-w[data-tk="maps"] [data-g="food"] { --tk-gc: var(--tk-g-food); }
+.tk-w[data-tk="maps"] [data-g="drink"] { --tk-gc: var(--tk-g-drink); }
+.tk-w[data-tk="maps"] [data-g="lodging"] { --tk-gc: var(--tk-g-lodging); }
+.tk-w[data-tk="maps"] [data-g="shopping"] { --tk-gc: var(--tk-g-shopping); }
+.tk-w[data-tk="maps"] [data-g="health"] { --tk-gc: var(--tk-g-health); }
+.tk-w[data-tk="maps"] [data-g="transport"] { --tk-gc: var(--tk-g-transport); }
+.tk-w[data-tk="maps"] [data-g="culture"] { --tk-gc: var(--tk-g-culture); }
+.tk-w[data-tk="maps"] [data-g="nature"] { --tk-gc: var(--tk-g-nature); }
+.tk-w[data-tk="maps"] [data-g="education"] { --tk-gc: var(--tk-g-education); }
+.tk-w[data-tk="maps"] [data-g="services"] { --tk-gc: var(--tk-g-services); }
+.tk-w[data-tk="maps"] [data-g="sport"] { --tk-gc: var(--tk-g-sport); }
+.tk-w[data-tk="maps"] [data-g="nightlife"] { --tk-gc: var(--tk-g-nightlife); }
+
+.tk-w[data-tk="maps"] .tk-ic {
+  display: block;
+  width: 14px;
+  height: 14px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-pin, .tk-map-iv) {
+  position: absolute;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: none;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-pin, .tk-map-iv) > * {
+  pointer-events: auto;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pin[hidden],
+.tk-w[data-tk="maps"] .tk-map-iv[hidden],
+.tk-w[data-tk="maps"] .tk-map-item[hidden] {
+  display: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-mk {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tk-gc);
+  color: #fff;
+  box-shadow: 0 0 0 1.5px #fff, 0 2px 5px var(--tk-map-shadow);
+  transition: transform 0.12s ease-out;
+}
+
+.tk-w[data-tk="maps"] .tk-map-drop {
+  display: none;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-pin, .tk-map-iv) .tk-map-label {
+  position: absolute;
+  left: 16px;
+  top: 0;
+  transform: translateY(-50%);
+  max-width: 180px;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--tk-gc) var(--tk-map-lpct), var(--tk-map-lmix));
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 2px var(--tk-map-land), 0 0 2px var(--tk-map-land), 0 0 3px var(--tk-map-land), 0 0 4px var(--tk-map-land);
+}
+
+.tk-w[data-tk="maps"] .tk-map-label.tk-map-lhide {
+  visibility: hidden;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pin.tk-map-hover,
+.tk-w[data-tk="maps"] .tk-map-iv.tk-map-hover {
+  z-index: 3;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-pin, .tk-map-iv).tk-map-hover .tk-map-mk {
+  transform: scale(1.2);
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-pin, .tk-map-iv).tk-map-hover .tk-map-label {
+  visibility: visible;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pin.tk-on {
+  z-index: 2;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pin.tk-on .tk-map-mk {
+  left: -15px;
+  top: -40px;
+  width: 30px;
+  height: 40px;
+  place-items: start center;
+  padding-top: 6px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform-origin: 50% 100%;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pin.tk-on .tk-map-drop {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 30px;
+  height: 40px;
+  filter: drop-shadow(0 2px 4px var(--tk-map-shadow));
+}
+
+.tk-w[data-tk="maps"] .tk-map-drop path {
+  fill: var(--tk-map-sel);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pin.tk-on .tk-ic {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pin.tk-on .tk-map-label {
+  left: 19px;
+  top: -26px;
+  color: var(--tk-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* The places in view: smaller, flat, under the results; their names only from zoom 16, when there's room. */
+.tk-w[data-tk="maps"] .tk-map-iv .tk-map-mk {
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.tk-w[data-tk="maps"] .tk-map-iv .tk-ic {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.4;
+}
+
+.tk-w[data-tk="maps"] .tk-map-iv .tk-map-label {
+  left: 12px;
+  font-size: 12px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-canvas:not(.tk-map-ivl) .tk-map-iv .tk-map-label {
+  display: none;
+}
+
+.tk-w[data-tk="maps"][data-app="dir"] .tk-map-inview {
+  display: none;
+}
+
+/* Without script nothing sorts the names out: only the selected place keeps its name. */
+.tk-w[data-tk="maps"][data-mode="static"] .tk-map-pin:not(.tk-on) .tk-map-label {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-w[data-tk="maps"] .tk-map-mk {
+    transition: none;
+  }
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-ref, .tk-map-you) {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.tk-w[data-tk="maps"] .tk-map-ref {
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  background: var(--tk-ink);
+  border: 3px solid var(--tk-card);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--tk-ink) 14%, transparent);
+}
+
+.tk-w[data-tk="maps"] .tk-map-reflabel {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, 8px);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--tk-ink);
+  text-shadow: 0 0 3px var(--tk-map-land), 0 0 3px var(--tk-map-land), 0 0 6px var(--tk-map-land);
+}
+
+.tk-w[data-tk="maps"] .tk-map-you {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  background: var(--tk-map-you);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--tk-map-you) 18%, transparent);
+}
+
+.tk-w[data-tk="maps"] .tk-map-panel {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  bottom: 24px;
+  z-index: 4;
+  width: min(400px, calc(100% - 48px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line);
+  border-radius: 28px;
+  box-shadow: 0 20px 50px -24px var(--tk-map-shadow);
+}
+
+.tk-w[data-tk="maps"] .tk-map-head {
+  padding: 20px 20px 12px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-head .tk-h {
+  font-size: 22px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-filters {
+  margin-top: 12px;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-list, .tk-map-ivlist) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--tk-line);
+  scrollbar-width: thin;
+  scrollbar-color: var(--tk-line) transparent;
+}
+
+.tk-w[data-tk="maps"][aria-busy="true"] .tk-map-list {
+  opacity: 0.5;
+}
+
+.tk-w[data-tk="maps"] .tk-map-row {
+  width: 100%;
+  display: flex;
+  gap: 14px;
+  padding: 14px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--tk-line);
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-row:hover {
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="maps"] .tk-map-row.tk-on {
+  background: var(--tk-acc-soft);
+}
+
+.tk-w[data-tk="maps"] .tk-map-ic {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tk-gc);
+  color: #fff;
+}
+
+.tk-w[data-tk="maps"] .tk-map-ic .tk-ic {
+  width: 16px;
+  height: 16px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-row.tk-on .tk-map-ic {
+  box-shadow: 0 0 0 2px var(--tk-card), 0 0 0 4px var(--tk-gc);
+}
+
+.tk-w[data-tk="maps"] .tk-map-txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-name, .tk-map-meta, .tk-map-status) {
+  display: block;
+}
+
+.tk-w[data-tk="maps"] .tk-map-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-meta, .tk-map-status) {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="maps"] .tk-map-status {
+  color: var(--tk-map-open);
+}
+
+.tk-w[data-tk="maps"] .tk-map-status[data-state="closed"] {
+  color: var(--tk-map-closed);
+}
+
+.tk-w[data-tk="maps"] .tk-map-empty {
+  padding: 16px 20px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-details {
+  padding: 16px 20px 18px;
+  border-top: 1px solid var(--tk-line);
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="maps"] .tk-map-details:empty {
+  display: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dname {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.tk-w[data-tk="maps"] .tk-map-detail :is(.tk-p, .tk-map-hours) {
+  margin-top: 6px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-travel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-mode {
+  padding: 8px 0;
+  border-radius: 12px;
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line);
+  font-size: 13px;
+  text-align: center;
+}
+
+.tk-w[data-tk="maps"] .tk-map-mode.tk-on {
+  border-color: var(--tk-acc-line);
+}
+
+.tk-w[data-tk="maps"] .tk-map-mode b {
+  display: block;
+  font-size: 15px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-go {
+  flex: 1 1 auto;
+}
+
+.tk-w[data-tk="maps"] .tk-map-act {
+  min-height: 44px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-act:hover {
+  border-color: var(--tk-acc-line);
+}
+
+.tk-w[data-tk="maps"] .tk-map-area {
+  position: absolute;
+  left: calc(50% + 212px);
+  top: 24px;
+  z-index: 3;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -10px var(--tk-map-shadow);
+}
+
+.tk-w[data-tk="maps"] .tk-map-area[hidden] {
+  display: none;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-tools, .tk-map-zoom, .tk-map-attr, .tk-map-scale) {
+  position: absolute;
+  z-index: 3;
+}
+
+.tk-w[data-tk="maps"] .tk-map-tools {
+  right: 24px;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-tool {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-tool[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.tk-w[data-tk="maps"] .tk-map-tool[hidden] {
+  display: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-zoom {
+  right: 24px;
+  bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+}
+
+.tk-w[data-tk="maps"] .tk-map-zoom .tk-map-tool {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.tk-w[data-tk="maps"] .tk-map-zoom .tk-map-tool + .tk-map-tool {
+  border-top: 1px solid var(--tk-line);
+}
+
+.tk-w[data-tk="maps"] .tk-map-attr {
+  right: 24px;
+  bottom: 18px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--tk-card);
+  color: var(--tk-mut);
+  font-size: 12px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-attr a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-attr a:hover {
+  text-decoration: underline;
+}
+
+.tk-w[data-tk="maps"] .tk-map-scale {
+  left: 448px;
+  bottom: 24px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tk-mut);
+  pointer-events: none;
+  text-shadow: 0 0 3px var(--tk-map-land), 0 0 3px var(--tk-map-land);
+}
+
+.tk-w[data-tk="maps"] .tk-map-scalebar {
+  height: 6px;
+  border: 2px solid var(--tk-mut);
+  border-top: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-hint {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@container (max-width: 760px) {
+  .tk-w[data-tk="maps"] .tk-map-wrap {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-canvas {
+    position: relative;
+    inset: auto;
+    height: 340px;
+    flex-shrink: 0;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-panel {
+    position: static;
+    width: auto;
+    border: 0;
+    border-top: 1px solid var(--tk-line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .tk-w[data-tk="maps"] :is(.tk-map-list, .tk-map-ivlist) {
+    max-height: 320px;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-area {
+    left: 50%;
+    top: 12px;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-tools {
+    right: 12px;
+    top: 12px;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-zoom {
+    right: 12px;
+    bottom: 44px;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-attr {
+    right: 12px;
+    bottom: 10px;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-scale {
+    left: 14px;
+    bottom: 42px;
+  }
+}
+
+
+/* Maps tab: the map fills the screen under the tab bar and the places float on it, as on design/Maps.dc.html. The
+   script sets --tk-maps-top to where the tab bar ends. */
+html:has(.tk-w[data-tk="maps"][data-view="tab"][data-mode="live"]),
+html:has(.tk-w[data-tk="maps"][data-view="tab"][data-mode="live"]) body {
+  overflow: hidden;
+}
+
+#results-page:has(.tk-w[data-tk="maps"][data-view="tab"][data-mode="live"]) #results-layout {
+  display: none;
+}
+
+.tk-w[data-tk="maps"][data-view="tab"][data-mode="live"] {
+  position: fixed;
+  top: var(--tk-maps-top, 132px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--tk-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.tk-w[data-tk="maps"][data-view="tab"][data-mode="live"] .tk-map-wrap {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.tk-w[data-tk="maps"][data-view="tab"][data-mode="live"] > .tk-src {
+  flex: none;
+  padding: 8px 24px;
+  border-top: 1px solid var(--tk-line);
+}
+
+@container (max-width: 760px) {
+  .tk-w[data-tk="maps"][data-view="tab"][data-mode="live"] .tk-map-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tk-w[data-tk="maps"][data-view="tab"][data-mode="live"] .tk-map-canvas {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 200px;
+  }
+
+  .tk-w[data-tk="maps"][data-view="tab"][data-mode="live"] .tk-map-panel {
+    flex: 0 1 46%;
+    min-height: 0;
+  }
+
+  .tk-w[data-tk="maps"][data-view="tab"][data-mode="live"] :is(.tk-map-list, .tk-map-ivlist) {
+    max-height: none;
+  }
+
+  .tk-w[data-tk="maps"][data-view="tab"][data-mode="live"] > .tk-src {
+    padding: 8px 16px;
+  }
+}
+
+/* The map card on the All tab (trankil-map-card): a shorter map with a smaller floating list, and no detail block
+   (the full details are one click away, on the Maps tab). Narrow cards stack the list under the map. */
+.tk-w[data-tk="maps"][data-view="card"] .tk-map-wrap {
+  height: 340px;
+}
+
+.tk-w[data-tk="maps"][data-view="card"] .tk-map-panel {
+  left: 16px;
+  top: 16px;
+  bottom: 16px;
+  width: min(300px, calc(100% - 32px));
+  border-radius: 20px;
+}
+
+.tk-w[data-tk="maps"][data-view="card"] .tk-map-head {
+  padding: 14px 16px 10px;
+}
+
+.tk-w[data-tk="maps"][data-view="card"] .tk-map-head .tk-h {
+  font-size: 18px;
+}
+
+.tk-w[data-tk="maps"][data-view="card"] .tk-map-details {
+  display: none;
+}
+
+@container (max-width: 760px) {
+  .tk-w[data-tk="maps"][data-view="card"] .tk-map-wrap {
+    height: auto;
+  }
+
+  .tk-w[data-tk="maps"][data-view="card"] .tk-map-canvas {
+    height: 240px;
+  }
+
+  .tk-w[data-tk="maps"][data-view="card"] .tk-map-panel {
+    border-radius: 0;
+  }
+
+  .tk-w[data-tk="maps"][data-view="card"] .tk-map-list {
+    max-height: 180px;
+  }
+}
+
+/* Maps tab app: the floating panel becomes Results → Place → Directions (and Saved), with routes drawn on the map. */
+.tk-w[data-tk="maps"][data-view="tab"] {
+  --tk-map-route: #3b82c4;
+  --tk-map-alt: #9aa6ad;
+  --tk-map-star: #e0a526;
+}
+
+:root[data-theme="dark"] .tk-w[data-tk="maps"][data-view="tab"] {
+  --tk-map-route: #5b9fd6;
+  --tk-map-alt: #6c7880;
+  --tk-map-star: #f0c050;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tk-w[data-tk="maps"][data-view="tab"] {
+    --tk-map-route: #5b9fd6;
+    --tk-map-alt: #6c7880;
+    --tk-map-star: #f0c050;
+  }
+}
+
+.tk-w[data-tk="maps"][data-view="tab"][data-app] .tk-map-details {
+  display: none;
+}
+
+.tk-w[data-tk="maps"][data-view="tab"][data-mode="live"] .tk-map-canvas {
+  -webkit-touch-callout: none;
+}
+
+.tk-w[data-tk="maps"][data-app]:not([data-app="results"]):not([data-app="list"]) .tk-map-area {
+  display: none;
+}
+
+.tk-w[data-tk="maps"][data-app="dir"] .tk-map-pins > .tk-map-pin {
+  display: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-headacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-headacts svg {
+  width: 16px;
+  height: 16px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tk-w[data-tk="maps"] .tk-map-app {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tk-w[data-tk="maps"] .tk-map-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.tk-w[data-tk="maps"] .tk-map-bar .tk-map-tool {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border-color: transparent;
+  background: transparent;
+}
+
+.tk-w[data-tk="maps"] .tk-map-bar .tk-map-tool:hover {
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="maps"] .tk-map-apptitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--tk-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  outline: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-appbody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tk-line) transparent;
+}
+
+.tk-w[data-tk="maps"] .tk-map-appbody[aria-busy="true"] .tk-map-pacts {
+  opacity: 0.7;
+}
+
+.tk-w[data-tk="maps"] .tk-map-sub {
+  margin: 18px 0 8px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tk-acc-ink);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-appbody a:not(.tk-map-pa):not(.tk-chip):not(.tk-map-act):not(.tk-btn) {
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="maps"] .tk-map-note {
+  padding: 12px 20px 0;
+}
+
+/* Places in view: "Update the list when the map moves" swaps the results for the places on screen. */
+.tk-w[data-tk="maps"]:not([data-follow]) .tk-map-ivlist,
+.tk-w[data-tk="maps"][data-follow] .tk-map-list,
+.tk-w[data-tk="maps"][data-follow] .tk-map-filters,
+.tk-w[data-tk="maps"][data-app]:not([data-app="results"]):not([data-app="list"]) :is(.tk-map-ivlist, .tk-map-follow) {
+  display: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-ivlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--tk-line);
+  scrollbar-width: thin;
+  scrollbar-color: var(--tk-line) transparent;
+}
+
+.tk-w[data-tk="maps"] .tk-map-follow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--tk-line);
+  color: var(--tk-ink2);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-follow input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--tk-acc);
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-follow:has(input:focus-visible) {
+  outline: 2px solid var(--tk-acc);
+  outline-offset: -2px;
+}
+
+/* Place */
+.tk-w[data-tk="maps"] .tk-map-strip {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="maps"] .tk-map-strip-skel {
+  height: 168px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-strip-skel .tk-map-skel {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-shot {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: var(--tk-raised);
+  overflow: hidden;
+  cursor: zoom-in;
+  scroll-snap-align: start;
+}
+
+.tk-w[data-tk="maps"] .tk-map-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-w[data-tk="maps"] .tk-map-shot.tk-map-broken img {
+  visibility: hidden;
+}
+
+.tk-w[data-tk="maps"] .tk-map-strip .tk-map-shot {
+  width: 224px;
+  height: 168px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-strip .tk-map-shot:only-child {
+  width: 100%;
+}
+
+.tk-w[data-tk="maps"] .tk-map-phead {
+  padding: 16px 20px 4px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pname {
+  margin: 0;
+  font-family: var(--tk-font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  outline: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pname .tk-map-skels {
+  padding: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-prate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pmeta {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="maps"] .tk-map-pmeta .tk-map-status {
+  display: inline;
+  font-size: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-stars {
+  --tk-stars: 0%;
+  display: inline-block;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="maps"] .tk-map-stars::before {
+  content: "★★★★★";
+  background: linear-gradient(90deg, var(--tk-map-star) var(--tk-stars), var(--tk-line) var(--tk-stars));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tk-w[data-tk="maps"] .tk-map-stars.tk-map-sm {
+  font-size: 13px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pacts {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 12px 14px 14px;
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.tk-w[data-tk="maps"] .tk-map-pa {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tk-acc-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] a.tk-map-pa {
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="maps"] .tk-map-pa svg {
+  box-sizing: content-box;
+  padding: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--tk-acc-line);
+  background: var(--tk-card);
+}
+
+.tk-w[data-tk="maps"] .tk-map-pa[data-primary] svg {
+  border-color: var(--tk-acc);
+  background: var(--tk-acc);
+  color: var(--tk-on-acc);
+}
+
+.tk-w[data-tk="maps"] .tk-map-pa[aria-pressed="true"] svg {
+  background: var(--tk-acc-soft);
+  fill: currentColor;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pa:hover svg {
+  background: var(--tk-acc-soft);
+}
+
+.tk-w[data-tk="maps"] .tk-map-pa[data-primary]:hover svg {
+  background: var(--tk-acc);
+  filter: brightness(1.08);
+}
+
+.tk-w[data-tk="maps"] .tk-map-pa span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="maps"] .tk-map-ptabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--tk-card);
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.tk-w[data-tk="maps"] .tk-map-ptabs [role="tab"] {
+  flex: 1 0 auto;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--tk-mut);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-ptabs [role="tab"][aria-selected="true"] {
+  border-bottom-color: var(--tk-acc);
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="maps"] .tk-map-ppanel {
+  padding: 14px 20px 24px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-desc {
+  margin-bottom: 10px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-info {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-info > li {
+  display: flex;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tk-line);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.tk-w[data-tk="maps"] .tk-map-info > li > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="maps"] .tk-map-info > li > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="maps"] .tk-map-info .tk-map-status {
+  display: inline;
+  margin: 0;
+  font-size: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-raw {
+  display: block;
+  margin-top: 2px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-week summary {
+  cursor: pointer;
+  list-style-position: outside;
+}
+
+.tk-w[data-tk="maps"] .tk-map-week .tk-t {
+  margin-top: 8px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-week tr.tk-on :is(th, td) {
+  font-weight: 700;
+  color: var(--tk-ink);
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-facts, .tk-map-socials, .tk-map-nearby) {
+  margin-top: 12px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-facts .tk-chip {
+  cursor: default;
+  background: var(--tk-raised);
+  border-color: transparent;
+}
+
+/* Reviews */
+.tk-w[data-tk="maps"] .tk-map-rsum {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rsum > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-notice {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+  font-size: 14px;
+  outline: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-write {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-reviews {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-review {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.tk-w[data-tk="maps"] .tk-map-rhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rhead .tk-av {
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rhead > span:last-child {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-review .tk-p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rimgs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rimgs .tk-map-shot {
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-more {
+  width: 100%;
+  justify-content: center;
+  margin-top: 12px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.tk-w[data-tk="maps"] .tk-map-credit {
+  margin-top: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rform {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid var(--tk-line);
+  border-radius: 18px;
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="maps"] .tk-map-rstars {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rstars legend {
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rstars label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: var(--tk-mut);
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rstars input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rstars label:has(input:focus-visible) {
+  outline: 2px solid var(--tk-acc);
+  outline-offset: 1px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rstars svg {
+  fill: none;
+  pointer-events: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rstars[data-v="1"] label:nth-of-type(-n + 1) svg,
+.tk-w[data-tk="maps"] .tk-map-rstars[data-v="2"] label:nth-of-type(-n + 2) svg,
+.tk-w[data-tk="maps"] .tk-map-rstars[data-v="3"] label:nth-of-type(-n + 3) svg,
+.tk-w[data-tk="maps"] .tk-map-rstars[data-v="4"] label:nth-of-type(-n + 4) svg,
+.tk-w[data-tk="maps"] .tk-map-rstars[data-v="5"] label:nth-of-type(-n + 5) svg {
+  fill: var(--tk-map-star);
+  color: var(--tk-map-star);
+}
+
+.tk-w[data-tk="maps"] .tk-map-rstars[data-h] label:nth-of-type(n) svg {
+  fill: none;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="maps"] .tk-map-rstars[data-h="1"] label:nth-of-type(-n + 1) svg,
+.tk-w[data-tk="maps"] .tk-map-rstars[data-h="2"] label:nth-of-type(-n + 2) svg,
+.tk-w[data-tk="maps"] .tk-map-rstars[data-h="3"] label:nth-of-type(-n + 3) svg,
+.tk-w[data-tk="maps"] .tk-map-rstars[data-h="4"] label:nth-of-type(-n + 4) svg,
+.tk-w[data-tk="maps"] .tk-map-rstars[data-h="5"] label:nth-of-type(-n + 5) svg {
+  fill: var(--tk-map-star);
+  color: var(--tk-map-star);
+}
+
+.tk-w[data-tk="maps"] .tk-map-rlab {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-rtext, .tk-map-rnick, .tk-map-din, .tk-map-dwhen select, .tk-map-dwhen input) {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--tk-line);
+  border-radius: 14px;
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rtext {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-rtext, .tk-map-rnick, .tk-map-din, .tk-map-dwhen select, .tk-map-dwhen input):focus {
+  outline: 2px solid var(--tk-acc);
+  outline-offset: 0;
+  border-color: transparent;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rcount {
+  align-self: flex-end;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rerr {
+  color: var(--tk-warm-ink);
+  font-size: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rerr:empty {
+  display: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-racts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-racts .tk-map-act {
+  cursor: pointer;
+  font: inherit;
+}
+
+/* Photos and About */
+.tk-w[data-tk="maps"] .tk-map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-gitem {
+  margin: 0;
+  min-width: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-gitem .tk-map-shot {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-gitem figcaption {
+  margin-top: 4px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="maps"] .tk-map-wiki {
+  margin-bottom: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-wiki .tk-p {
+  margin-top: 6px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dl {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 8px 12px;
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dl dt {
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="maps"] .tk-map-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="maps"] .tk-map-edit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-edit .tk-map-act {
+  gap: 8px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-sources {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-sources li + li {
+  margin-top: 4px;
+}
+
+/* Photo viewer */
+.tk-w[data-tk="maps"] .tk-map-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 64px;
+  background: rgba(10, 14, 12, 0.92);
+  color: #f1f3f0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-lb figure {
+  margin: 0;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-lb img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - var(--tk-maps-top, 0px) - 160px);
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-lb figcaption {
+  max-width: 720px;
+  font-size: 13px;
+  text-align: center;
+  color: #d3d8d4;
+}
+
+.tk-w[data-tk="maps"] .tk-map-lb figcaption a {
+  color: #fff;
+}
+
+.tk-w[data-tk="maps"] .tk-map-lb .tk-map-tool {
+  position: absolute;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.tk-w[data-tk="maps"] .tk-map-lbx {
+  top: 12px;
+  right: 12px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-lbp {
+  left: 12px;
+  top: calc(50% - 22px);
+}
+
+.tk-w[data-tk="maps"] .tk-map-lbn {
+  right: 12px;
+  top: calc(50% - 22px);
+}
+
+/* Saved places */
+.tk-w[data-tk="maps"] .tk-map-saved {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-saved > li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.tk-w[data-tk="maps"] .tk-map-saved .tk-map-row {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-saved .tk-map-tool {
+  flex: none;
+  margin-right: 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--tk-mut);
+}
+
+/* Directions */
+.tk-w[data-tk="maps"] .tk-map-dv {
+  padding: 14px 16px 24px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dform {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 48px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dfield {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dmark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--tk-ink);
+  background: var(--tk-card);
+}
+
+.tk-w[data-tk="maps"] .tk-map-dmark[data-end="to"] {
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border-color: var(--tk-map-pin-on);
+  background: var(--tk-map-pin-on);
+}
+
+.tk-w[data-tk="maps"] .tk-map-din {
+  flex: 1;
+  min-width: 0;
+  padding-right: 44px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dme {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tk-acc-ink);
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dme:hover {
+  background: var(--tk-acc-soft);
+}
+
+.tk-w[data-tk="maps"] .tk-map-dswap {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.tk-w[data-tk="maps"] .tk-map-sugg {
+  position: absolute;
+  left: 24px;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 5;
+  max-height: 300px;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  border: 1px solid var(--tk-line);
+  border-radius: 16px;
+  background: var(--tk-card);
+  box-shadow: 0 16px 40px -18px var(--tk-map-shadow);
+}
+
+.tk-w[data-tk="maps"] .tk-map-sugg [role="option"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-sugg [role="option"] > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="maps"] .tk-map-sugg [role="option"] > span {
+  min-width: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-sugg [role="option"]:hover,
+.tk-w[data-tk="maps"] .tk-map-sugg [role="option"][aria-selected="true"] {
+  background: var(--tk-acc-soft);
+}
+
+.tk-w[data-tk="maps"] .tk-map-sname {
+  display: block;
+  font-weight: 600;
+}
+
+.tk-w[data-tk="maps"] .tk-map-sugg .tk-m {
+  display: block;
+  font-size: 12px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-snote {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dnote {
+  margin-top: 8px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dmodes {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dmode {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 1px solid var(--tk-line);
+  border-radius: 14px;
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dmode[aria-selected="true"] {
+  border-color: var(--tk-acc-line);
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="maps"] .tk-map-dtime {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dtime:empty {
+  display: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dwhen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dwhen > * {
+  flex: 1 1 140px;
+  width: auto;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dres {
+  margin-top: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dres .tk-map-empty {
+  padding: 8px 0;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-ropts, .tk-map-steps, .tk-map-itins, .tk-map-legs) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-ropts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-ropt, .tk-map-itinhead) {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--tk-line);
+  border-radius: 16px;
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-ropt.tk-on,
+.tk-w[data-tk="maps"] .tk-map-itin.tk-on > .tk-map-itinhead {
+  border-color: var(--tk-acc-line);
+  background: var(--tk-acc-soft);
+}
+
+.tk-w[data-tk="maps"] .tk-map-rone {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rtop {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rtop > b {
+  font-size: 16px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-rtop .tk-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-step {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--tk-line);
+  background: transparent;
+  color: var(--tk-ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-step:hover,
+.tk-w[data-tk="maps"] .tk-map-step.tk-on {
+  background: var(--tk-raised);
+}
+
+.tk-w[data-tk="maps"] .tk-map-steptxt {
+  flex: 1;
+  min-width: 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-mnv {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tk-acc-soft);
+  color: var(--tk-acc-ink);
+}
+
+.tk-w[data-tk="maps"] .tk-map-itins {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--tk-ink);
+  color: var(--tk-card);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tk-w[data-tk="maps"] .tk-map-badge.tk-map-walkb {
+  padding: 0 4px;
+  background: var(--tk-raised);
+  color: var(--tk-ink);
+}
+
+.tk-w[data-tk="maps"] .tk-map-badge.tk-map-cancelled {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.tk-w[data-tk="maps"] .tk-map-chev {
+  color: var(--tk-mut);
+}
+
+.tk-w[data-tk="maps"] .tk-map-legs {
+  margin: 10px 0 4px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-leg {
+  --tk-leg: var(--tk-map-route);
+  position: relative;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 10px;
+  padding: 0 0 14px;
+  font-size: 14px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-leg::before {
+  content: "";
+  position: absolute;
+  left: 64px;
+  top: 6px;
+  bottom: -6px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--tk-leg);
+}
+
+.tk-w[data-tk="maps"] .tk-map-leg[data-walk="1"]::before {
+  width: 0;
+  background: none;
+  border-left: 4px dotted var(--tk-mut);
+}
+
+.tk-w[data-tk="maps"] .tk-map-leg.tk-map-legend::before {
+  display: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-leg > div {
+  padding-left: 16px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-legtime {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tk-w[data-tk="maps"] .tk-map-livetag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tk-map-open);
+}
+
+.tk-w[data-tk="maps"] .tk-map-sched {
+  display: block;
+  font-size: 12px;
+  text-decoration: line-through;
+}
+
+.tk-w[data-tk="maps"] .tk-map-legline {
+  margin-top: 4px;
+  color: var(--tk-ink2);
+}
+
+.tk-w[data-tk="maps"] .tk-map-legline .tk-map-badge {
+  vertical-align: middle;
+}
+
+.tk-w[data-tk="maps"] .tk-map-alert {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--tk-warm-soft);
+  color: var(--tk-warm-ink);
+  font-size: 13px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-alert svg {
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-alert summary {
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-alert p {
+  margin-top: 4px;
+  white-space: pre-line;
+  color: inherit;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dattr {
+  margin-top: 16px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-dattr:empty {
+  display: none;
+}
+
+/* Lines and marks drawn on the map */
+.tk-w[data-tk="maps"] .tk-map-route {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tk-w[data-tk="maps"] .tk-map-route path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.tk-w[data-tk="maps"] .tk-map-route .tk-r-case {
+  stroke: var(--tk-card);
+  stroke-width: 9px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-route :is(.tk-r-main, .tk-r-leg) {
+  stroke: var(--tk-map-route);
+  stroke-width: 5.5px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-route .tk-r-alt {
+  stroke: var(--tk-map-alt);
+  stroke-width: 5px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-route .tk-r-walk {
+  stroke: var(--tk-map-route);
+  stroke-width: 5px;
+  stroke-dasharray: 0.1 9px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-route .tk-r-hit {
+  stroke: transparent;
+  stroke-width: 18px;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] :is(.tk-map-end, .tk-map-stepdot, .tk-map-stop, .tk-map-here) {
+  position: absolute;
+}
+
+.tk-w[data-tk="maps"] .tk-map-end[data-end="from"] {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  border: 4px solid var(--tk-ink);
+  background: var(--tk-card);
+  box-shadow: 0 2px 6px var(--tk-map-shadow);
+}
+
+.tk-w[data-tk="maps"] .tk-map-end[data-end="to"] {
+  z-index: 2;
+  margin: -40px 0 0 -15px;
+}
+
+.tk-w[data-tk="maps"] .tk-map-end[data-end="to"] svg {
+  display: block;
+  width: 30px;
+  height: 40px;
+  filter: drop-shadow(0 2px 4px var(--tk-map-shadow));
+}
+
+.tk-w[data-tk="maps"] .tk-map-end[data-end="to"] path {
+  fill: var(--tk-map-sel);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.tk-w[data-tk="maps"] .tk-map-end[data-end="to"] circle {
+  fill: #fff;
+}
+
+.tk-w[data-tk="maps"] .tk-map-stop {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  border: 3px solid var(--tk-map-route);
+  background: var(--tk-card);
+}
+
+.tk-w[data-tk="maps"] .tk-map-stepdot {
+  z-index: 3;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  border: 3px solid var(--tk-card);
+  background: var(--tk-map-pin-on);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--tk-map-pin-on) 22%, transparent);
+}
+
+.tk-w[data-tk="maps"] .tk-map-xpin {
+  z-index: 2;
+}
+
+.tk-w[data-tk="maps"] .tk-map-here {
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: auto;
+}
+
+.tk-w[data-tk="maps"] .tk-map-hdot {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid var(--tk-card);
+  background: var(--tk-ink);
+  box-shadow: 0 2px 6px var(--tk-map-shadow);
+}
+
+.tk-w[data-tk="maps"] .tk-map-hcard {
+  position: absolute;
+  left: 0;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 280px;
+  min-width: 220px;
+  padding: 14px 16px;
+  border: 1px solid var(--tk-line);
+  border-radius: 18px;
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  box-shadow: 0 16px 40px -16px var(--tk-map-shadow);
+  cursor: default;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.tk-w[data-tk="maps"] .tk-map-hname {
+  padding-right: 28px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tk-w[data-tk="maps"] .tk-map-hlabel {
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="maps"] .tk-map-hx {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tk-mut);
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-hacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* Loading, errors, toasts */
+.tk-w[data-tk="maps"] .tk-map-skels {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.tk-w[data-tk="maps"] .tk-map-skel {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--tk-raised) 25%, color-mix(in srgb, var(--tk-raised) 50%, var(--tk-card)) 50%, var(--tk-raised) 75%);
+  background-size: 300% 100%;
+  animation: tk-map-shimmer 1.4s ease-in-out infinite;
+}
+
+.tk-w[data-tk="maps"] .tk-map-skel:nth-child(3n + 2) {
+  width: 82%;
+}
+
+.tk-w[data-tk="maps"] .tk-map-skel:nth-child(3n) {
+  width: 64%;
+}
+
+.tk-w[data-tk="maps"] .tk-map-pname .tk-map-skel {
+  width: 60%;
+  height: 24px;
+}
+
+@keyframes tk-map-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-w[data-tk="maps"] .tk-map-skel {
+    animation: none;
+  }
+}
+
+.tk-w[data-tk="maps"] .tk-map-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--tk-warm-soft);
+  color: var(--tk-warm-ink);
+}
+
+.tk-w[data-tk="maps"] .tk-map-error .tk-p {
+  color: inherit;
+}
+
+.tk-w[data-tk="maps"] .tk-map-error .tk-map-act {
+  min-height: 38px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tk-w[data-tk="maps"] .tk-map-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 6;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--tk-ink);
+  color: var(--tk-card);
+  font-size: 14px;
+  box-shadow: 0 10px 30px -12px var(--tk-map-shadow);
+}
+
+.tk-w[data-tk="maps"] .tk-map-toast input {
+  width: 100%;
+  min-width: 240px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+}
+
+@container (max-width: 760px) {
+  .tk-w[data-tk="maps"][data-view="tab"][data-mode="live"]:not([data-app="results"]):not([data-app="list"]) .tk-map-panel {
+    flex-basis: 62%;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-strip .tk-map-shot {
+    width: 168px;
+    height: 120px;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-strip-skel {
+    height: 120px;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-lb {
+    padding: 56px 8px;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-lbp,
+  .tk-w[data-tk="maps"] .tk-map-lbn {
+    top: auto;
+    bottom: 12px;
+  }
+
+  .tk-w[data-tk="maps"] .tk-map-hcard {
+    min-width: 200px;
+    max-width: 240px;
+  }
+}
+
+.tk-w[data-tk="maps"][data-app="list"] .tk-map-app {
+  order: -1;
+  flex: none;
+}
+
+.tk-w[data-tk="maps"][data-app="list"] .tk-map-bar {
+  border-bottom: 0;
+  padding-bottom: 0;
+}

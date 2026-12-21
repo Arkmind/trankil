@@ -1,0 +1,28 @@
+{
+  "trankil-timer-slot": {
+    "name": "Trankil · Minuteur",
+    "description": "Un minuteur, un chronomètre et un pomodoro qui tournent dans votre navigateur et sonnent en douceur.",
+    "label": "Minuteur",
+    "modeGroup": "Mode",
+    "modes": {
+      "timer": "Minuteur",
+      "stopwatch": "Chronomètre",
+      "pomodoro": "Pomodoro"
+    },
+    "start": "Démarrer",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "restart": "Relancer",
+    "reset": "Remettre à zéro",
+    "ready": "Prêt quand vous l'êtes",
+    "rings": "Sonne doucement à {time}",
+    "paused": "En pause",
+    "done": "C'est l'heure",
+    "started": "Lancé à {time}",
+    "focus": "Concentration · tour {n} sur {rounds}",
+    "shortBreak": "Petite pause",
+    "longBreak": "Grande pause",
+    "aria": "{mode}, {percent} % écoulés",
+    "ariaStopwatch": "Chronomètre, {time} écoulées"
+  }
+}

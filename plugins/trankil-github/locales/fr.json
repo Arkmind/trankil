@@ -1,0 +1,22 @@
+{
+  "trankil-github-slot": {
+    "name": "Trankil · GitHub",
+    "description": "Fiche de dépôt pour « <nom> github » : description, langage, étoiles, forks, dernière version et commande de clonage.",
+    "label": "Dépôt GitHub",
+    "starsTitle": "{count} étoiles",
+    "forks": "{count} forks",
+    "forksOne": "{count} fork",
+    "archived": "Archivé",
+    "latest": "Dernière",
+    "source": "API GitHub",
+    "issues": "Tickets",
+    "releases": "Versions",
+    "settings": {
+      "token": {
+        "label": "Jeton GitHub",
+        "placeholder": "Facultatif",
+        "description": "Un jeton à granularité fine, sans aucune permission, fait passer la limite de l’API de 60 à 5 000 requêtes par heure. Sans jeton, les recherches par nom sont limitées à 10 par minute."
+      }
+    }
+  }
+}

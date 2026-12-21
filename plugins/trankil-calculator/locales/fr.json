@@ -1,0 +1,26 @@
+{
+  "trankil-calculator-slot": {
+    "name": "Trankil · Calculatrice",
+    "description": "Répond aux calculs, du plus simple au scientifique, avec un pavé qui continue de calculer dans votre navigateur.",
+    "label": "Calculatrice",
+    "expression": "Expression",
+    "keys": {
+      "sqrt": "Racine carrée",
+      "pi": "Pi",
+      "sin": "Sinus",
+      "cos": "Cosinus",
+      "ln": "Logarithme népérien",
+      "pow": "Puissance",
+      "clear": "Effacer",
+      "open": "Parenthèse ouvrante",
+      "close": "Parenthèse fermante",
+      "divide": "Diviser",
+      "multiply": "Multiplier",
+      "minus": "Moins",
+      "plus": "Plus",
+      "point": "Virgule",
+      "back": "Effacer le dernier caractère",
+      "equals": "Égal"
+    }
+  }
+}

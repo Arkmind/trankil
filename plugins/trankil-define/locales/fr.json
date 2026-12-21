@@ -1,0 +1,38 @@
+{
+  "trankil-define-slot": {
+    "name": "Trankil · Définition",
+    "description": "Définitions, prononciation, synonymes et étymologie depuis le Wiktionnaire, en français pour les recherches en français.",
+    "label": "Définition de {word}",
+    "play": "Écouter la prononciation de {word}",
+    "synonyms": "Synonymes",
+    "more": "Plus de sens",
+    "source": "Wiktionnaire",
+    "pos": {
+      "adjective": "Adjectif",
+      "adverb": "Adverbe",
+      "noun": "Nom",
+      "proper_noun": "Nom propre",
+      "verb": "Verbe",
+      "pronoun": "Pronom",
+      "preposition": "Préposition",
+      "conjunction": "Conjonction",
+      "interjection": "Interjection",
+      "determiner": "Déterminant",
+      "article": "Article",
+      "numeral": "Numéral",
+      "particle": "Particule",
+      "phrase": "Locution",
+      "prepositional_phrase": "Locution prépositionnelle",
+      "proverb": "Proverbe",
+      "idiom": "Expression",
+      "prefix": "Préfixe",
+      "suffix": "Suffixe",
+      "abbreviation": "Abréviation",
+      "initialism": "Sigle",
+      "acronym": "Acronyme",
+      "contraction": "Contraction",
+      "letter": "Lettre",
+      "symbol": "Symbole"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "trankil-answer-slot": {
+    "name": "Trankil · Réponse rapide",
+    "description": "Répond aux questions « qu’est-ce que », « qui est » et « pourquoi » avec les premières lignes de l’article Wikipédia correspondant.",
+    "label": "Réponse rapide",
+    "quick": "Réponse rapide",
+    "more": "Lire la suite"
+  }
+}

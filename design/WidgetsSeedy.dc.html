@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trankil · Widgets · Seedy</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.it{break-inside:avoid;margin:0 0 32px;display:flex;flex-direction:column;gap:10px}
+.q{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+.w{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.h{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.m{margin:0;color:var(--mut);font-size:13px;line-height:1.45}
+.src{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accSoft);border-color:var(--accLine);color:var(--accInk);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--acc);color:var(--onAcc);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.row{display:flex;align-items:center;gap:12px}
+.wrap{display:flex;flex-wrap:wrap;gap:6px}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.th{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;line-height:1.05}
+.po{aspect-ratio:2/3;border-radius:12px;display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;line-height:1.05;font-size:12px}
+.bar{height:6px;border-radius:3px;background:var(--raised);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:3px;background:var(--acc)}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+</style>
+</helmet>
+<div style="{{vars}}; background: var(--bg); color: var(--ink); font-family: Figtree, system-ui, sans-serif; width: 1440px; min-height: 2300px; box-sizing: border-box; padding: 56px 56px 32px">
+  <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+    <div>
+      <p class="lab">Widgets · 5 of 5</p>
+      <h1 style="margin: 8px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 52px; font-weight: 600; letter-spacing: -0.03em; line-height: 1">Your Seedy server</h1>
+      <p style="margin: 12px 0 0; font-size: 17px; color: var(--mut); max-width: 800px">Movies, shows, music and books from home, plus requests through Seerr. They look like every other widget; the footer tells you the answer came from Seedy, and nothing leaves your network.</p>
+    </div>
+    <button class="ib" aria-label="{{toggleLabel}}" onClick="{{toggle}}">
+      <sc-if value="{{dark}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+      <sc-if value="{{light}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+    </button>
+  </header>
+
+  <div style="column-count: 3; column-gap: 24px; margin-top: 44px">
+
+    <div class="it">
+      <div class="q">When you type <b>stardust</b> <span>· it’s on your server</span></div>
+      <section class="w">
+        <div class="th" style="background: #1F3557; color: #F4E3A1; font-size: 30px; padding: 16px">Stardust<span style="position: absolute; right: -50px; top: -60px; width: 200px; height: 200px; border-radius: 50%; border: 2px solid #F4E3A1; opacity: .25"></span></div>
+        <div><h2 class="h">Stardust</h2><p class="m" style="margin-top: 2px">2007 · 2 h 7 min · Fantasy · on your server</p></div>
+        <div><div class="row" style="justify-content: space-between; font-size: 13px"><span>Paused at 47:12</span><span class="m">1 h 19 min left</span></div><div class="bar" style="margin-top: 8px"><span style="width: 37%"></span></div></div>
+        <div class="row" style="gap: 8px">
+          <a href="#" class="btn" style="flex: 1"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"></path></svg>Resume</a>
+          <a href="#" class="chip" style="min-height: 44px">Start over</a>
+          <a href="#" class="chip" aria-label="Remove from watchlist" style="min-height: 44px; width: 44px; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" style="fill: var(--warm)"></path></svg></a>
+        </div>
+        <div class="wrap"><span class="chip on">Direct play</span><span class="chip">1080p HEVC</span><span class="chip">FR 5.1</span><span class="chip">EN subs</span></div>
+        <div class="src"><span>Seedy · seedy.home</span><span>Open in Seedy</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>continue watching</b></div>
+      <section class="w">
+        <h2 class="h">Continue watching</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <a href="#" class="row" style="text-decoration: none; color: var(--ink)"><div class="th" style="width: 128px; flex: none; background: #8A2A22; color: #F6D7C3; font-size: 12px">Daredevil</div><div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">Daredevil</div><div class="m">S1 · E4 · 31 min left</div><div class="bar" style="margin-top: 8px"><span style="width: 42%"></span></div></div></a>
+          <a href="#" class="row" style="text-decoration: none; color: var(--ink)"><div class="th" style="width: 128px; flex: none; background: #4A3B2E; color: #EEDFC8; font-size: 12px">Kin</div><div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">Kin</div><div class="m">S2 · E1 · 12 min left</div><div class="bar" style="margin-top: 8px"><span style="width: 78%"></span></div></div></a>
+          <a href="#" class="row" style="text-decoration: none; color: var(--ink)"><div class="th" style="width: 128px; flex: none; background: #2F5363; color: #F1E7D0; font-size: 11px">The Theory of Everything</div><div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">The Theory of Everything</div><div class="m">1 h 2 min left</div><div class="bar" style="margin-top: 8px"><span style="width: 20%"></span></div></div></a>
+        </div>
+        <div class="src"><span>Seedy · picks up on any device</span><span>See all</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>daredevil next episode</b></div>
+      <section class="w">
+        <div class="th" style="background: #6E1F24; color: #F3D9C9; font-size: 18px; padding: 14px">S1 · E4<span style="position: absolute; inset: 0; display: grid; place-items: center"><span style="width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="#1F2B25"></path></svg></span></span></div>
+        <div class="row" style="justify-content: space-between"><div><h2 class="h">Daredevil · Season 1</h2><p class="m">You’ve watched 3 of 13</p></div><span class="tag" style="background: var(--warmSoft); color: var(--warmInk)">Up next</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+          <div class="row" style="justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: var(--raised)"><span>Episode 5</span><span class="m">58 min</span></div>
+          <div class="row" style="justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: var(--raised)"><span>Episode 6</span><span class="m">53 min</span></div>
+        </div>
+        <a href="#" class="btn"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"></path></svg>Play episode 4</a>
+        <div class="src"><span>Seedy · seedy.home</span><span>All episodes</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>!sd charlie cox</b> <span>· search your library only</span></div>
+      <section class="w">
+        <h2 class="h">In your library</h2>
+        <p class="lab">On your server · 3</p>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <a href="#" style="text-decoration: none; color: var(--ink)"><div class="th" style="background: #1F3557; color: #F4E3A1; font-size: 12px">Stardust</div><div style="font-size: 12px; margin-top: 6px">Stardust</div></a>
+          <a href="#" style="text-decoration: none; color: var(--ink)"><div class="th" style="background: #2F5363; color: #F1E7D0; font-size: 12px">The Theory of Everything</div><div style="font-size: 12px; margin-top: 6px">Theory of Everything</div></a>
+          <a href="#" style="text-decoration: none; color: var(--ink)"><div class="th" style="background: #8A2A22; color: #F6D7C3; font-size: 12px">Daredevil</div><div style="font-size: 12px; margin-top: 6px">Daredevil · 3 seasons</div></a>
+        </div>
+        <p class="lab">Not on your server</p>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+          <div><div class="po" style="background: #7A4B5B; color: #F6E1E6">Casanova</div><a href="#" class="chip on" style="margin-top: 6px; min-height: 30px; width: 100%; box-sizing: border-box">Request</a></div>
+          <div><div class="po" style="background: #4A3B2E; color: #EEDFC8">Kin</div><a href="#" class="chip on" style="margin-top: 6px; min-height: 30px; width: 100%; box-sizing: border-box">Request</a></div>
+          <div><div class="po" style="background: #5A4632; color: #F2E3C6">Boardwalk Empire</div><span class="chip" style="margin-top: 6px; min-height: 30px; width: 100%; box-sizing: border-box; color: var(--mut)">Requested</span></div>
+          <div><div class="po" style="background: #6B5A2A; color: #F5ECD0">King of Thieves</div><a href="#" class="chip on" style="margin-top: 6px; min-height: 30px; width: 100%; box-sizing: border-box">Request</a></div>
+        </div>
+        <div class="src"><span>Seedy · type <b style="color: var(--ink)">!sd</b> to search it only</span><span>Open in Seedy</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>casanova 2005</b> <span>· not on your server yet</span></div>
+      <section class="w">
+        <div class="row" style="align-items: flex-start; gap: 14px">
+          <div class="po" style="width: 96px; flex: none; background: #7A4B5B; color: #F6E1E6; font-size: 15px; padding: 10px">Casanova</div>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <h2 class="h">Casanova</h2>
+            <p class="m">2005 · 1 h 52 min · Lasse Hallström</p>
+            <p class="m" style="color: var(--ink2)">Not on your server. Charlie Cox plays Giovanni Bruni.</p>
+          </div>
+        </div>
+        <div class="row" style="gap: 6px"><span class="m">Quality</span><button class="chip on">1080p</button><button class="chip">4K</button></div>
+        <a href="#" class="btn">Request Casanova</a>
+        <p class="m">You’ll get a Seedy notification when it’s ready to watch.</p>
+        <div class="src"><span>Seerr, through Seedy</span><span>Details</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>my requests</b></div>
+      <section class="w">
+        <h2 class="h">Your requests</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div class="row"><div class="po" style="width: 40px; flex: none; background: #3B4A5C; padding: 0"></div><div style="flex: 1"><div style="font-size: 15px; font-weight: 600">Paper Lanterns</div><div class="m">Movie · requested Monday</div></div><span class="tag" style="background: var(--accSoft); color: var(--accInk)">Ready</span></div>
+          <div class="row"><div class="po" style="width: 40px; flex: none; background: #4A3B2E; padding: 0"></div><div style="flex: 1"><div style="font-size: 15px; font-weight: 600">Kin · Season 3</div><div class="m">Downloading · 62%</div><div class="bar" style="margin-top: 6px"><span style="width: 62%"></span></div></div></div>
+          <div class="row"><div class="po" style="width: 40px; flex: none; background: #5A4632; padding: 0"></div><div style="flex: 1"><div style="font-size: 15px; font-weight: 600">Boardwalk Empire</div><div class="m">Series · waiting for approval</div></div><span class="tag" style="background: var(--warmSoft); color: var(--warmInk)">Pending</span></div>
+        </div>
+        <div class="src"><span>Seerr · Lidarr · Readarr, through Seedy</span><span>All requests</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>daft punk discovery</b></div>
+      <section class="w">
+        <div class="row" style="gap: 14px">
+          <div style="width: 96px; height: 96px; border-radius: 14px; background: #233B6E; color: #F5D97A; font-family: 'Bricolage Grotesque', sans-serif; font-size: 15px; font-weight: 700; padding: 10px; box-sizing: border-box; display: flex; align-items: flex-end; flex: none">Discovery</div>
+          <div><h2 class="h">Discovery</h2><p class="m">Daft Punk · 2001 · 14 tracks</p><div class="row" style="gap: 6px; margin-top: 10px"><a href="#" class="btn" style="min-height: 38px">Play</a><a href="#" class="chip" style="min-height: 38px">Shuffle</a></div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; font-size: 14px">
+          <div class="row" style="padding: 9px 0; border-bottom: 1px solid var(--line)"><span class="m" style="width: 18px">1</span><span style="flex: 1">One More Time</span><span class="m">5:20</span></div>
+          <div class="row" style="padding: 9px 0; border-bottom: 1px solid var(--line)"><span class="m" style="width: 18px">2</span><span style="flex: 1">Aerodynamic</span><span class="m">3:27</span></div>
+          <div class="row" style="padding: 9px 0"><span class="m" style="width: 18px">3</span><span style="flex: 1">Digital Love</span><span class="m">4:58</span></div>
+        </div>
+        <div class="src"><span>Seedy · 2 albums missing, request with Lidarr</span><span>Artist</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>the hobbit</b> <span>· you’re reading it</span></div>
+      <section class="w">
+        <div class="row" style="align-items: flex-start; gap: 14px">
+          <div class="po" style="width: 84px; flex: none; background: #3F5A3A; color: #F1E6C8; font-size: 14px; padding: 10px">The Hobbit</div>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <h2 class="h">The Hobbit</h2>
+            <p class="m">J. R. R. Tolkien · EPUB and audiobook</p>
+            <div><div class="row" style="justify-content: space-between; font-size: 13px"><span>Chapter 7</span><span class="m">36%</span></div><div class="bar" style="margin-top: 8px"><span style="width: 36%"></span></div></div>
+          </div>
+        </div>
+        <div class="row" style="gap: 8px"><a href="#" class="btn" style="flex: 1">Continue reading</a><a href="#" class="chip" style="min-height: 44px">Listen</a></div>
+        <div class="src"><span>Seedy · seedy.home</span><span>Book details</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>something like stardust</b></div>
+      <section class="w">
+        <h2 class="h">Because you watched Stardust</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <a href="#" style="text-decoration: none; color: var(--ink)"><div class="th" style="background: #5C3A5E; color: #F3DDF0; font-size: 13px">The Princess Bride</div><div style="font-size: 13px; margin-top: 6px">The Princess Bride · 1987</div></a>
+          <a href="#" style="text-decoration: none; color: var(--ink)"><div class="th" style="background: #3E5B3A; color: #E8F0D8; font-size: 13px">Big Fish</div><div style="font-size: 13px; margin-top: 6px">Big Fish · 2003</div></a>
+          <a href="#" style="text-decoration: none; color: var(--ink)"><div class="th" style="background: #6B4A2B; color: #F5E2C8; font-size: 13px">Willow</div><div style="font-size: 13px; margin-top: 6px">Willow · 1988</div></a>
+          <a href="#" style="text-decoration: none; color: var(--ink)"><div class="th" style="background: #2B4258; color: #DDE9F2; font-size: 13px">Coraline</div><div style="font-size: 13px; margin-top: 6px">Coraline · 2009</div></a>
+        </div>
+        <div class="src"><span>Seedy · all four are on your server</span><span>More like this</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>my watchlist</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><h2 class="h">Watchlist</h2><span class="m">4 titles</span></div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div class="row"><div class="th" style="width: 88px; flex: none; background: #1F3557; padding: 0"></div><div style="flex: 1"><div style="font-size: 15px; font-weight: 600">Stardust</div><div class="m">In progress</div></div><span class="tag" style="background: var(--accSoft); color: var(--accInk)">On server</span></div>
+          <div class="row"><div class="th" style="width: 88px; flex: none; background: #3F6B3A; padding: 0"></div><div style="flex: 1"><div style="font-size: 15px; font-weight: 600">She-Hulk</div><div class="m">Series · 9 episodes</div></div><span class="tag" style="background: var(--accSoft); color: var(--accInk)">On server</span></div>
+          <div class="row"><div class="th" style="width: 88px; flex: none; background: #7A4B5B; padding: 0"></div><div style="flex: 1"><div style="font-size: 15px; font-weight: 600">Casanova</div><div class="m">Movie</div></div><span class="tag" style="background: var(--warmSoft); color: var(--warmInk)">Requested</span></div>
+          <div class="row"><div class="th" style="width: 88px; flex: none; background: #3A2E4D; padding: 0"></div><div style="flex: 1"><div style="font-size: 15px; font-weight: 600">Northbound</div><div class="m">Out in March</div></div><span class="tag" style="background: var(--raised); color: var(--ink)">Upcoming</span></div>
+        </div>
+        <div class="src"><span>Seedy · seedy.home</span><span>Open watchlist</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>new on seedy</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><h2 class="h">Added this week</h2><span class="m">6 new</span></div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div><div class="th" style="background: #3B4A5C; color: #E8E2D0; font-size: 12px">Paper Lanterns<span class="tag" style="position: absolute; top: 6px; left: 6px; font-size: 10px; padding: 2px 7px; background: rgba(255,255,255,.92); color: #1F2B25">New</span></div><div style="font-size: 12px; margin-top: 6px">Paper Lanterns</div></div>
+          <div><div class="th" style="background: #2E3440; color: #D8DEE9; font-size: 12px">Treason<span class="tag" style="position: absolute; top: 6px; left: 6px; font-size: 10px; padding: 2px 7px; background: rgba(255,255,255,.92); color: #1F2B25">New</span></div><div style="font-size: 12px; margin-top: 6px">Treason</div></div>
+          <div><div class="th" style="background: #4A3B2E; color: #EEDFC8; font-size: 12px">Kin<span class="tag" style="position: absolute; top: 6px; left: 6px; font-size: 10px; padding: 2px 7px; background: rgba(255,255,255,.92); color: #1F2B25">S2</span></div><div style="font-size: 12px; margin-top: 6px">Kin · season 2</div></div>
+        </div>
+        <div class="src"><span>Seedy · 3 more in Music and Books</span><span>Recently added</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>seedy status</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><h2 class="h">Seedy server</h2><span class="tag" style="background: var(--accSoft); color: var(--accInk)">Online</span></div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <div style="padding: 12px 14px; border-radius: 14px; background: var(--raised)"><div class="m">Playing now</div><div style="font-size: 20px; font-weight: 700">2 streams</div><div class="m" style="color: var(--accInk)">Both direct play</div></div>
+          <div style="padding: 12px 14px; border-radius: 14px; background: var(--raised)"><div class="m">Requests</div><div style="font-size: 20px; font-weight: 700">3 pending</div><div class="m">1 needs your OK</div></div>
+        </div>
+        <div><div class="row" style="justify-content: space-between; font-size: 13px"><span>Storage</span><span class="m">7.2 of 12 TB</span></div><div class="bar" style="margin-top: 8px"><span style="width: 60%"></span></div></div>
+        <p class="m">Last library scan this morning at 06:00. Nothing to fix.</p>
+        <div class="src"><span>Seedy · admins only</span><span>Open dashboard</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>seedy wrapped</b> <span>· December only</span></div>
+      <section class="w">
+        <p class="lab">Your 2026 on Seedy</p>
+        <div class="row" style="align-items: baseline; gap: 12px"><span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 64px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; color: var(--warmInk)">214 h</span><span class="m">watched this year</span></div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <div style="padding: 10px 14px; border-radius: 14px; background: var(--raised)"><div class="m">Top show</div><div style="font-size: 15px; font-weight: 600">Daredevil</div></div>
+          <div style="padding: 10px 14px; border-radius: 14px; background: var(--raised)"><div class="m">Longest binge</div><div style="font-size: 15px; font-weight: 600">6 episodes</div></div>
+        </div>
+        <a href="#" class="btn">Open your Wrapped</a>
+        <div class="src"><span>Seedy · sample figures</span><span>Share</span></div>
+      </section>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dark: null }; }
+  renderVals() {
+    const dark = this.state.dark === null ? (this.props.dark ?? true) : this.state.dark;
+    const L = { bg:'#F3F1EA', card:'#FFFFFF', raised:'#F1EEE6', ink:'#1F2B25', ink2:'#35423B', mut:'#59645E', line:'#E1DDD1', acc:'#3D6B55', accInk:'#2F5D47', accLine:'#B9CFC1', onAcc:'#FFFFFF', accSoft:'#DCE8DF', warm:'#D98B5F', warmInk:'#9A4C27', warmSoft:'#F6E3D3' };
+    const D = { bg:'#0F1417', card:'#182025', raised:'#222C32', ink:'#E6EAE5', ink2:'#CBD2CD', mut:'#9DA8A2', line:'#2A353B', acc:'#8FC7A8', accInk:'#9FD3B6', accLine:'#2F5442', onAcc:'#0F1417', accSoft:'#1E362C', warm:'#F0B48A', warmInk:'#F3BE98', warmSoft:'#3A2A20' };
+    const t = dark ? D : L;
+    return {
+      vars: Object.keys(t).map((k) => '--' + k + ':' + t[k]).join(';'), dark, light: !dark,
+      toggle: () => this.setState({ dark: !dark }),
+      toggleLabel: dark ? 'Switch to light theme' : 'Switch to dark theme'
+    };
+  }
+}
+</script>
+</body>
+</html>

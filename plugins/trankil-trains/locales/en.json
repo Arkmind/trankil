@@ -1,0 +1,24 @@
+{
+  "trankil-trains-slot": {
+    "name": "Trankil · Trains",
+    "description": "Next departures and arrivals at a French train station, with real-time delays, from the SNCF API.",
+    "labelDepartures": "Train departures at {station}",
+    "labelArrivals": "Train arrivals at {station}",
+    "headingDepartures": "Departures · {station}",
+    "headingArrivals": "Arrivals · {station}",
+    "updated": "Updated at this time",
+    "onTime": "On time",
+    "late": "+{min} min",
+    "cancelled": "Cancelled",
+    "scheduled": "Timetable",
+    "noDepartures": "No departures in the next few hours.",
+    "noArrivals": "No arrivals in the next few hours.",
+    "departures": "Departures",
+    "arrivals": "Arrivals",
+    "sncf": "SNCF open data",
+    "query": {
+      "departures": "departures",
+      "arrivals": "arrivals"
+    }
+  }
+}

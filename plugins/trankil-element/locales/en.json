@@ -1,0 +1,36 @@
+{
+  "trankil-element-slot": {
+    "name": "Trankil · Elements",
+    "description": "Chemical element facts from PubChem: atomic number, mass, group, boiling and melting points.",
+    "label": "Chemical element",
+    "position": "{category} · period {period}, group {group}",
+    "positionF": "{category} · period {period}, f-block",
+    "tileLabel": "{name} on PubChem",
+    "boiling": "Boiling point",
+    "melting": "Melting point",
+    "state": "State at room temperature",
+    "discovered": "Discovered",
+    "ancient": "Known since antiquity",
+    "table": "Periodic table",
+    "blocks": {
+      "nobleGas": "Noble gas",
+      "alkali": "Alkali metal",
+      "alkalineEarth": "Alkaline earth metal",
+      "transition": "Transition metal",
+      "postTransition": "Post-transition metal",
+      "metalloid": "Metalloid",
+      "nonmetal": "Nonmetal",
+      "halogen": "Halogen",
+      "lanthanide": "Lanthanide",
+      "actinide": "Actinide"
+    },
+    "states": {
+      "gas": "Gas",
+      "liquid": "Liquid",
+      "solid": "Solid",
+      "expectedGas": "Gas (predicted)",
+      "expectedSolid": "Solid (predicted)",
+      "expectedLiquid": "Liquid (predicted)"
+    }
+  }
+}

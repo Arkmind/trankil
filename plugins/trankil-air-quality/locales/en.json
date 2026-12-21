@@ -1,0 +1,51 @@
+{
+  "trankil-air-quality-slot": {
+    "name": "Trankil · Air quality",
+    "description": "Air quality index, fine particles, ozone and pollen for a place, from Open-Meteo (Copernicus CAMS).",
+    "label": "Air quality in {place}",
+    "placeEu": "{place} · European AQI",
+    "placeUs": "{place} · US AQI",
+    "gauge": "Index {value} on the scale: {level}",
+    "pm25": "PM2.5",
+    "ozone": "Ozone",
+    "updated": "updated {ago}",
+    "updatedNow": "updated just now",
+    "about": "About the index",
+    "pollenNone": "Pollen: none in season.",
+    "pollenSome": "Pollen: {list}.",
+    "pollenItem": "{name} ({level})",
+    "pollens": {
+      "grass": "grass",
+      "birch": "birch",
+      "alder": "alder",
+      "olive": "olive",
+      "ragweed": "ragweed",
+      "mugwort": "mugwort"
+    },
+    "pollenLevels": {
+      "low": "low",
+      "moderate": "moderate",
+      "high": "high"
+    },
+    "levels": {
+      "good": "Good",
+      "fair": "Fair",
+      "moderate": "Moderate",
+      "poor": "Poor",
+      "veryPoor": "Very poor",
+      "extremelyPoor": "Extremely poor",
+      "sensitive": "Unhealthy for sensitive groups",
+      "unhealthy": "Unhealthy",
+      "veryUnhealthy": "Very unhealthy",
+      "hazardous": "Hazardous"
+    },
+    "advice": {
+      "0": "Good day for a walk.",
+      "1": "Fine for time outdoors.",
+      "2": "Sensitive people may want to take it easier outdoors.",
+      "3": "Consider cutting down on hard exercise outside.",
+      "4": "Best to limit time outside today.",
+      "5": "Avoid outdoor activity if you can."
+    }
+  }
+}

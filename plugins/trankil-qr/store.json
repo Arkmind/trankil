@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · QR code",
+  "description": "\"qr trankil.home\", \"qr code for https://…\" or \"qr wifi\" draws a QR code for a link, an e-mail address or a phone number, ready to scan or download as PNG. The Wi-Fi code is made in the page from the network name and password you type, without sending them.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

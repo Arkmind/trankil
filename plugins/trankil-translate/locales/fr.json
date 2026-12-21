@@ -1,0 +1,32 @@
+{
+  "trankil-translate-slot": {
+    "name": "Trankil · Traduction",
+    "description": "Traduit mots et courtes phrases avec votre propre LibreTranslate, avec d'autres sens tirés du Wiktionnaire.",
+    "label": "Traduction",
+    "from": "Traduire depuis",
+    "to": "Traduire vers",
+    "detect": "Détecter la langue",
+    "swap": "Inverser les langues",
+    "also": "Aussi : {list}.",
+    "translating": "Traduction…",
+    "failed": "La traduction n'est pas disponible pour le moment.",
+    "yours": "Votre LibreTranslate",
+    "listen": "Écouter",
+    "settings": {
+      "url": {
+        "label": "URL de LibreTranslate",
+        "placeholder": "http://libretranslate:5000",
+        "description": "Adresse de votre instance LibreTranslate, telle que le serveur degoog la joint. La carte reste masquée tant qu'elle n'est pas renseignée."
+      },
+      "apiKey": {
+        "label": "Clé d'API",
+        "description": "Seulement si votre instance en demande une. Elle ne quitte jamais le serveur."
+      },
+      "fallbackLanguage": {
+        "label": "Seconde langue",
+        "placeholder": "en",
+        "description": "Code de la langue cible quand le texte est déjà dans la langue du visiteur. Vide : l'anglais, ou le français pour les anglophones."
+      }
+    }
+  }
+}

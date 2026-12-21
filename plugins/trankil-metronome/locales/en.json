@@ -1,0 +1,13 @@
+{
+  "trankil-metronome-slot": {
+    "name": "Trankil · Metronome",
+    "description": "A metronome with tap tempo, played by your browser.",
+    "label": "Metronome",
+    "marking": "BPM · {marking}",
+    "tempo": "Tempo in beats per minute",
+    "signature": "Beats per bar, click to change",
+    "start": "Start",
+    "stop": "Stop",
+    "tap": "Tap tempo"
+  }
+}

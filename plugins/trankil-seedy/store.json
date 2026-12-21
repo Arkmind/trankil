@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Seedy",
+  "description": "Your Seedy (Jellyfin) server in your searches: resume \"stardust\", \"continue watching\", \"daredevil next episode\", your requests and watchlist, request missing titles, and !sd to search only your library. Works with a Jellyfin API key or a Seedy personal API key. When the Seedy plugin is on the server it is detected and its own API takes over: reading progress, Seedy's play log for your year, requests through Seedy (Seerr, Lidarr, Readarr). Private by default; artwork is served by the plugin, so LAN servers work.",
+  "version": "0.2.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

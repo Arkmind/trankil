@@ -1,0 +1,29 @@
+{
+  "trankil-stackoverflow-slot": {
+    "name": "Trankil · Stack Overflow",
+    "description": "La meilleure réponse de Stack Overflow pour les questions de programmation, avec son code.",
+    "label": "Réponse de Stack Overflow",
+    "accepted": "Réponse acceptée",
+    "top": "Réponse la mieux notée",
+    "site": "Stack Overflow",
+    "via": "Stack Overflow, via {host}",
+    "copy": "Copier",
+    "copied": "Copié",
+    "votes": "{count} votes",
+    "votesOne": "{count} vote",
+    "source": "API Stack Exchange",
+    "thread": "Fil complet",
+    "settings": {
+      "apiKey": {
+        "label": "Clé d’API Stack Exchange",
+        "placeholder": "Facultatif",
+        "description": "Sans clé, l’instance partage un quota de 300 requêtes par jour. Une clé gratuite sur stackapps.com le porte à 10 000."
+      },
+      "frontend": {
+        "label": "Interface respectueuse de la vie privée",
+        "placeholder": "https://overflow.example.org",
+        "description": "Facultatif. Ouvre les fils sur une instance AnonymousOverflow plutôt que sur stackoverflow.com."
+      }
+    }
+  }
+}

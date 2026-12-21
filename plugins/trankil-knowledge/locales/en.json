@@ -1,0 +1,58 @@
+{
+  "trankil-knowledge-slot": {
+    "name": "Trankil · Knowledge panel",
+    "description": "A panel for people, places and things: summary from Wikipedia, key facts from Wikidata, links out.",
+    "label": "Knowledge panel",
+    "edit": "Edit on Wikidata",
+    "filmographyQuery": "movies with {name}",
+    "withAge": "{date} (age {age})",
+    "withAgeAtDeath": "{date} (aged {age})",
+    "withPlace": "{text}, {place}",
+    "withYear": "{value} ({year})",
+    "married": "{name} (m. {year})",
+    "activeRange": "{start} to {end}",
+    "activeSince": "{start} to now",
+    "unescoSince": "World Heritage Site since {year}",
+    "unescoSite": "World Heritage Site",
+    "pills": {
+      "filmography": "Filmography",
+      "wikipedia": "Wikipedia",
+      "website": "Official site",
+      "directions": "Directions",
+      "photos": "Photos"
+    },
+    "facts": {
+      "born": "Born",
+      "died": "Died",
+      "spouse": "Spouse",
+      "knownFor": "Known for",
+      "active": "Active",
+      "height": "Height",
+      "elevation": "Elevation",
+      "built": "Built",
+      "founded": "Founded",
+      "population": "Population",
+      "area": "Area",
+      "unesco": "UNESCO",
+      "released": "Released",
+      "founders": "Founders",
+      "headquarters": "Headquarters",
+      "director": "Director",
+      "author": "Author",
+      "developer": "Developer",
+      "creator": "Creator",
+      "scientificName": "Scientific name",
+      "conservation": "Conservation status"
+    },
+    "time": {
+      "bce": "{year} BC",
+      "decade": "{year}s",
+      "decadeBce": "{year}s BC",
+      "century": "{n} century",
+      "centuryAd": "{n} century AD",
+      "centuryBce": "{n} century BC",
+      "millennium": "{n} millennium",
+      "millenniumBce": "{n} millennium BC"
+    }
+  }
+}

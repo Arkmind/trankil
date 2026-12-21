@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · GitHub",
+  "description": "\"degoog github\", \"github owner/repo\" or a github.com repository link shows the repository card: description, language, stars, forks, license, latest release and the clone command, from the GitHub API. Optional token for higher rate limits.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

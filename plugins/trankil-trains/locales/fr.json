@@ -1,0 +1,24 @@
+{
+  "trankil-trains-slot": {
+    "name": "Trankil · Trains",
+    "description": "Prochains départs et arrivées dans une gare française, avec les retards en temps réel, via l’API SNCF.",
+    "labelDepartures": "Départs des trains à {station}",
+    "labelArrivals": "Arrivées des trains à {station}",
+    "headingDepartures": "Départs · {station}",
+    "headingArrivals": "Arrivées · {station}",
+    "updated": "Mis à jour à cette heure",
+    "onTime": "À l’heure",
+    "late": "+{min} min",
+    "cancelled": "Supprimé",
+    "scheduled": "Horaire prévu",
+    "noDepartures": "Aucun départ dans les prochaines heures.",
+    "noArrivals": "Aucune arrivée dans les prochaines heures.",
+    "departures": "Départs",
+    "arrivals": "Arrivées",
+    "sncf": "Open data SNCF",
+    "query": {
+      "departures": "départs",
+      "arrivals": "arrivées"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "trankil-plot-slot": {
+    "name": "Trankil · Plot",
+    "description": "Graphs a function of x, with pan and zoom.",
+    "label": "Function graph",
+    "aria": "Graph of {expr} for x from {from} to {to}",
+    "hint": "Drag to pan · scroll to zoom"
+  }
+}

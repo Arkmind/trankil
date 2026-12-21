@@ -1,0 +1,33 @@
+{
+  "trankil-password-slot": {
+    "name": "Trankil · Générateur de mots de passe",
+    "description": "Phrases de passe, mots de passe aléatoires et codes PIN, créés dans votre navigateur.",
+    "label": "Générateur de mots de passe",
+    "pending": "…",
+    "again": "En créer un autre",
+    "copy": "Copier",
+    "copied": "Copié",
+    "kind": "Type de mot de passe",
+    "shorter": "Plus court",
+    "longer": "Plus long",
+    "modes": {
+      "passphrase": "Phrase de passe",
+      "random": "Aléatoire",
+      "pin": "PIN"
+    },
+    "units": {
+      "passphrase": { "one": "{n} mot", "other": "{n} mots" },
+      "random": { "one": "{n} caractère", "other": "{n} caractères" },
+      "pin": { "one": "{n} chiffre", "other": "{n} chiffres" }
+    },
+    "strength": {
+      "weak": "Faible",
+      "fair": "Correct",
+      "strong": "Solide",
+      "great": "Très solide"
+    },
+    "bits": "{strength} · environ {bits} bits",
+    "private": "Créé dans votre navigateur, jamais envoyé.",
+    "wordlist": "Liste de mots EFF (anglais)"
+  }
+}

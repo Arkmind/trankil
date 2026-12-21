@@ -1,0 +1,216 @@
+import { afterAll, beforeEach, describe, expect, test, setSystemTime } from "bun:test";
+import { fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, makeTranslate, readLocale, resolveTemplates } from "../helpers.js";
+
+const { slot, bank, mod } = await loadPlugin("trankil-clock");
+const { parseQuery, offsetMinutes, utcLabel } = mod;
+
+const NOW = new Date("2026-12-20T09:02:00Z");
+
+const geocoded = (name, timezone, country) =>
+  fakeFetch([
+    [
+      /geocoding-api\.open-meteo\.com\/v1\/search\?name=/,
+      { results: [{ name, feature_code: "PPLA", country_code: "JP", timezone, population: 2300000, country, admin1: name }] },
+    ],
+  ]);
+
+const run = async (query, options = {}) => {
+  const out = await slot.execute(query, fakeContext(options));
+  return resolveTemplates(out.html, bank);
+};
+
+beforeEach(() => {
+  setSystemTime(NOW);
+  slot.init(fakePluginContext());
+  slot.configure({ cities: "" });
+});
+
+afterAll(() => setSystemTime());
+
+describe("trankil-clock parsing", () => {
+  test.each([
+    ["time in tokyo", "tokyo"],
+    ["Time in Tokyo?", "tokyo"],
+    ["what time is it in New York", "new york"],
+    ["what's the time in London", "london"],
+    ["current time in Paris now", "paris"],
+    ["time in Europe/Paris", "europe/paris"],
+    ["time in utc", "utc"],
+    ["tokyo time", "tokyo"],
+    ["Japan time", "japan"],
+    ["time in Ushuaia", "ushuaia"],
+    ["time zone tokyo", "tokyo"],
+    ["tokyo timezone", "tokyo"],
+  ])("%s", (query, place) => {
+    expect(parseQuery(query)).toEqual({ place, lang: "" });
+  });
+
+  test.each([
+    "time in a bottle",
+    "time in seconds",
+    "time in python",
+    "time in spanish",
+    "time in 10 minutes",
+    "time in javascript date",
+    "time in",
+    "screen time",
+    "summer time",
+    "time management",
+    "weather tomorrow",
+    "timer 25 min",
+    "days until new year",
+    "time in this very long place name that nobody would ever type in",
+    "heure de pointe",
+    "heure d'été",
+    "heure d’hiver",
+    "heure de prière",
+    "heure du coucher du soleil",
+    "heure dorée",
+    "heure sup",
+    "heures de bureau",
+    "heure ushuaia",
+    "heure",
+    "quelle heure est-il",
+    "fuseau horaire",
+    "heure 10 min",
+  ])("ignores %s", (query) => {
+    expect(slot.trigger(query)).toBe(false);
+  });
+
+  test("offsets and labels", () => {
+    expect(offsetMinutes("Asia/Tokyo", NOW)).toBe(540);
+    expect(offsetMinutes("Asia/Kolkata", NOW)).toBe(330);
+    expect(offsetMinutes("America/New_York", NOW)).toBe(-300);
+    expect(utcLabel("Asia/Tokyo", NOW)).toBe("UTC+9");
+    expect(utcLabel("Asia/Kolkata", NOW)).toBe("UTC+5:30");
+    expect(utcLabel("Europe/London", NOW)).toBe("UTC");
+  });
+});
+
+describe("trankil-clock in French", () => {
+  test.each([
+    ["heure à Tokyo", "tokyo"],
+    ["quelle heure est-il à Londres ?", "londres"],
+    ["heure au Japon", "japon"],
+    ["heure new york", "new york"],
+    ["Heure Japon", "japon"],
+    ["heure locale tokyo", "tokyo"],
+    ["heure actuelle à Montréal", "montreal"],
+    ["l’heure de New York", "new york"],
+    ["l'heure à New York", "new york"],
+    ["il est quelle heure à Tokyo", "tokyo"],
+    ["quelle heure il est au Japon", "japon"],
+    ["quelle heure à Sydney maintenant", "sydney"],
+    ["heure à Ushuaia", "ushuaia"],
+    ["heure à la Réunion", "la reunion"],
+    ["tokyo heure", "tokyo"],
+    ["fuseau horaire tokyo", "tokyo"],
+    ["fuseau horaire du Japon", "japon"],
+    ["quel fuseau horaire au Japon", "japon"],
+    ["fuseau horaire d'Israël", "israel"],
+    ["décalage horaire tokyo", "tokyo"],
+    ["décalage horaire avec le Japon", "le japon"],
+    ["décalage horaire paris new york", "new york"],
+    ["décalage horaire entre la France et le Japon", "japon"],
+  ])("%s", (query, place) => {
+    expect(parseQuery(query)).toEqual({ place, lang: "fr" });
+  });
+
+  test("a French search on an English page answers in French, on a 24-hour clock", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-clock", "fr") });
+    try {
+      const fetch = fakeFetch([]);
+      const out = await slot.execute("heure new york", fakeContext({ fetch, locale: "en-US" }));
+      expect(fetch.calls).toHaveLength(0);
+      expect(out.html).not.toContain("{{");
+      expect(out.html).toContain('data-locale="fr-FR"');
+      expect(out.html).toContain("New York, États-Unis · UTC-5");
+      expect(out.html).toContain(">04:02<");
+      expect(out.html).toContain("dimanche 20 décembre");
+      expect(out.html).toContain(">Londres<");
+      expect(out.html).toContain(">09:02<");
+      expect(out.html).toContain(">Vous<");
+      expect(out.html).toContain("Fuseaux horaires IANA");
+      expect(out.html).toContain("d&#39;avance sur vous");
+      const english = await slot.execute("time in new york", fakeContext({ locale: "en-US" }));
+      expect(english.html).toContain("4:02 AM");
+      expect(english.html).toContain('data-locale="en-US"');
+    } finally {
+      slot.t = makeTranslate(bank);
+    }
+  });
+});
+
+describe("trankil-clock rendering", () => {
+  test("built-in city: no network, the board's layout", async () => {
+    const fetch = fakeFetch([]);
+    const html = await run("time in tokyo", { fetch, locale: "en-GB" });
+    expect(fetch.calls).toHaveLength(0);
+    expect(html).toContain('data-tk="clock"');
+    expect(html).toContain('data-tz="Asia/Tokyo"');
+    expect(html).toContain("Tokyo, Japan · UTC+9");
+    expect(html).toContain(">18:02<");
+    expect(html).toContain("Sunday 20 December");
+    expect(html).toContain(">New York<");
+    expect(html).toContain(">04:02<");
+    expect(html).toContain(">London<");
+    expect(html).toContain(">09:02<");
+    expect(html.match(/tk-clock-ref"/g)).toHaveLength(2);
+    expect(html).toContain('class="tk-panel tk-on tk-clock-you" hidden');
+    expect(html).toContain(">You<");
+    expect(html).toContain('data-ahead="{d} ahead of you"');
+    expect(html).toContain('data-tpl="Good time to call: {from} to {to} your time"');
+    expect(html).toContain('href="https://www.iana.org/time-zones"');
+    expect(html).toContain("IANA time zones");
+    expect(html).not.toContain("Open-Meteo");
+  });
+
+  test("12-hour locales and countries", async () => {
+    const html = await run("japan time", { locale: "en-US" });
+    expect(html).toContain("Japan · UTC+9");
+    expect(html).toContain("6:02 PM");
+  });
+
+  test("French aliases, labels and dates", async () => {
+    slot.t = makeTranslate(await readLocale("trankil-clock", "fr"));
+    try {
+      const out = await slot.execute("quelle heure est-il à Londres", fakeContext({ locale: "fr-FR" }));
+      expect(out.html).toContain("Londres, Royaume-Uni · UTC");
+      expect(out.html).toContain("dimanche 20 décembre");
+      expect(out.html).toContain("d&#39;avance sur vous");
+    } finally {
+      slot.t = makeTranslate(bank);
+    }
+  });
+
+  test("other places go through Open-Meteo geocoding, cached", async () => {
+    const fetch = geocoded("Nagoya", "Asia/Tokyo", "Japan");
+    const html = await run("time in Nagoya", { fetch, locale: "en-GB" });
+    expect(fetch.calls).toHaveLength(1);
+    expect(fetch.calls[0].url).toContain("name=nagoya");
+    expect(fetch.calls[0].url).toContain("language=en");
+    expect(html).toContain("Nagoya, Japan · UTC+9");
+    expect(html).toContain('href="https://open-meteo.com/"');
+    await run("time in Nagoya", { fetch, locale: "en-GB" });
+    expect(fetch.calls).toHaveLength(1);
+  });
+
+  test("a geocoding hit with another name is not used", async () => {
+    const fetch = geocoded("Springfield", "America/Chicago", "United States");
+    expect(await run("time in springfeld", { fetch })).toBe("");
+  });
+
+  test("renders nothing when geocoding fails", async () => {
+    const fetch = fakeFetch([[/open-meteo/, new Response("nope", { status: 503 })]]);
+    expect(await run("time in Ushuaia", { fetch })).toBe("");
+  });
+
+  test("reference cities come from the settings and skip the target's zone", async () => {
+    slot.configure({ cities: "London, Paris, Europe/Berlin, Sydney" });
+    const html = await run("time in paris", { locale: "en-GB" });
+    expect(html).toContain(">London<");
+    expect(html).toContain(">Sydney<");
+    expect(html).not.toContain(">Berlin<");
+    expect(html.match(/tk-clock-ref"/g)).toHaveLength(2);
+  });
+});

@@ -1,0 +1,16 @@
+{
+  "trankil-prices-slot": {
+    "name": "Trankil · Prix",
+    "description": "Compare le prix d'un produit sur les pages marchandes de vos résultats, d'après leurs données schema.org.",
+    "label": "Prix dans vos résultats",
+    "notes": {
+      "free": "livraison offerte",
+      "used": "occasion",
+      "refurbished": "reconditionné",
+      "preorder": "précommande"
+    },
+    "summary": "Prix lus sur {count} pages marchandes de vos résultats. Jamais de ligne sponsorisée.",
+    "source": "Pages marchandes, lues via schema.org",
+    "check": "Les prix bougent, vérifiez sur le site"
+  }
+}

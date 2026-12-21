@@ -1,0 +1,22 @@
+{
+  "trankil-github-slot": {
+    "name": "Trankil · GitHub",
+    "description": "Repository card for \"<name> github\": description, language, stars, forks, latest release and the clone command.",
+    "label": "GitHub repository",
+    "starsTitle": "{count} stars",
+    "forks": "{count} forks",
+    "forksOne": "{count} fork",
+    "archived": "Archived",
+    "latest": "Latest",
+    "source": "GitHub API",
+    "issues": "Issues",
+    "releases": "Releases",
+    "settings": {
+      "token": {
+        "label": "GitHub token",
+        "placeholder": "Optional",
+        "description": "A fine-grained token with no permissions raises the API limit from 60 to 5,000 requests an hour. Name searches are limited to 10 a minute without one."
+      }
+    }
+  }
+}

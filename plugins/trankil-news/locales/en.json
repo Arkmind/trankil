@@ -1,0 +1,14 @@
+{
+  "trankil-news-slot": {
+    "name": "Trankil · News",
+    "description": "Headlines from the RSS and Atom feeds you configure, filtered by the topic you search.",
+    "heading": "From your feeds",
+    "feeds": "{n} feeds you follow",
+    "feedsOne": "1 feed you follow",
+    "coverage": "Full coverage",
+    "ago": {
+      "min": "{n} min",
+      "h": "{n} h"
+    }
+  }
+}

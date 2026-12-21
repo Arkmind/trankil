@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trankil · Maps</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{vars}}; background: var(--bg); color: var(--ink); font-family: Figtree, system-ui, sans-serif; min-height: 960px; box-sizing: border-box; display: flex; flex-direction: column">
+
+  <header style="border-bottom: 1px solid var(--line)">
+    <div style="display: flex; align-items: center; gap: 24px; padding: 18px 40px 10px; flex-wrap: wrap">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink)">
+        <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 32a19 19 0 0 1 38 0z" style="fill: var(--warm)"></path><path d="M6 36h52" style="stroke: var(--acc); stroke-width: 4.5; stroke-linecap: round"></path><path d="M16 44h32M24 51h16" style="stroke: var(--mist); stroke-width: 3.5; stroke-linecap: round"></path></svg>
+        <span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.045em">trankil</span>
+      </a>
+      <div style="flex: 1 1 480px; max-width: 700px; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 6px 0 20px; border-radius: 26px; background: var(--card); border: 1px solid var(--line)">
+        <label for="mq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search places</label>
+        <input id="mq" value="bakeries near croix-rousse, lyon" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--ink); font: inherit; font-size: 17px">
+        <button aria-label="Search" style="width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--acc); color: var(--onAcc); display: grid; place-items: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4-4"></path></svg></button>
+      </div>
+      <div style="margin-left: auto; display: flex; gap: 8px">
+        <button aria-label="{{toggleLabel}}" onClick="{{toggle}}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer">
+          <sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+          <sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+        </button>
+      </div>
+    </div>
+    <nav style="display: flex; align-items: center; gap: 4px; padding: 0 40px 0 clamp(20px, calc(100vw - 1100px), 190px); flex-wrap: wrap; font-size: 15px">
+      <a href="Results.dc.html" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">All</a>
+      <a href="Images.dc.html" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">Images</a>
+      <a href="#" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">Videos</a>
+      <a href="#" style="padding: 12px 14px; color: var(--mut); text-decoration: none; border-bottom: 3px solid transparent">News</a>
+      <a href="#" style="padding: 12px 14px; color: var(--acc); font-weight: 600; text-decoration: none; border-bottom: 3px solid var(--acc)">Maps</a>
+      <span style="margin-left: auto; font-size: 13px; color: var(--mut)">OpenStreetMap · Nominatim · OSRM routing</span>
+    </nav>
+  </header>
+
+  <div style="flex: 1; position: relative; min-height: 820px; overflow: hidden; background: var(--mapLand)">
+    <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+      <path d="M760 40 C 840 30, 930 70, 960 140 C 980 200, 930 250, 860 240 C 790 230, 740 170, 745 110 Z" style="fill: var(--mapPark)"></path>
+      <path d="M470 330 C 500 315, 540 320, 552 345 C 560 370, 530 385, 500 380 C 474 376, 458 350, 470 330 Z" style="fill: var(--mapPark)"></path>
+      <path d="M380 -10 C 360 80, 300 140, 320 230 C 340 320, 420 380, 430 470 C 438 540, 470 600, 520 640" style="fill: none; stroke: var(--mapWater); stroke-width: 34; stroke-linecap: round"></path>
+      <path d="M720 -10 C 700 90, 660 150, 690 250 C 720 350, 640 430, 600 500 C 570 560, 540 600, 520 640" style="fill: none; stroke: var(--mapWater); stroke-width: 46; stroke-linecap: round"></path>
+      <g style="fill: none; stroke: var(--mapRoad); stroke-width: 7; stroke-linecap: round">
+        <path d="M330 120 L700 140"></path><path d="M350 200 L690 215"></path><path d="M345 280 L680 300"></path><path d="M400 360 L630 380"></path>
+        <path d="M420 20 L440 360"></path><path d="M520 30 L530 370"></path><path d="M610 40 L600 360"></path>
+        <path d="M740 40 L990 60"></path><path d="M760 300 L1000 320"></path><path d="M760 420 L1000 450"></path><path d="M0 160 L300 150"></path><path d="M0 330 L330 320"></path><path d="M120 0 L160 620"></path><path d="M230 0 L250 620"></path><path d="M840 250 L860 620"></path>
+      </g>
+      <g style="fill: none; stroke: var(--mapMajor); stroke-width: 12; stroke-linecap: round">
+        <path d="M340 245 C 450 225, 560 230, 690 255"></path>
+        <path d="M480 250 L470 560"></path>
+      </g>
+      <g style="font-family: Figtree, sans-serif; font-size: 15px; font-weight: 600; fill: var(--mapLabel); paint-order: stroke; stroke: var(--mapLand); stroke-width: 5px; stroke-linejoin: round">
+        <text x="470" y="100" style="font-size: 18px; letter-spacing: 3px">CROIX-ROUSSE</text>
+        <text x="455" y="470" style="font-size: 15px; letter-spacing: 2px">PRESQU’ÎLE</text>
+        <text x="790" y="150">Parc de la Tête d’Or</text>
+        <text x="316" y="304" style="font-style: italic; fill: var(--mapWaterLabel); stroke: var(--mapWater)">Saône</text>
+        <text x="712" y="380" style="font-style: italic; fill: var(--mapWaterLabel); stroke: var(--mapLand)">Rhône</text>
+      </g>
+    </svg>
+
+    <sc-for list="{{places}}" as="p" hint-placeholder-count="5">
+      <button onClick="{{p.pick}}" aria-label="{{p.name}}" style="position: absolute; left: {{p.x}}%; top: {{p.y}}%; transform: translate(-50%, -100%); border: 0; background: transparent; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center">
+        <sc-if value="{{p.on}}" hint-placeholder-val="{{ false }}">
+          <span style="margin-bottom: 6px; padding: 6px 12px; border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 18px -6px var(--shadow)">{{p.name}}</span>
+        </sc-if>
+        <svg width="{{p.size}}" height="{{p.sizeH}}" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 39C15 39 2 23.5 2 14a13 13 0 0 1 26 0c0 9.5-13 25-13 25z" style="fill: {{p.fill}}; stroke: var(--card); stroke-width: 2.5"></path><circle cx="15" cy="14" r="5" style="fill: var(--card)"></circle></svg>
+      </button>
+    </sc-for>
+    <span aria-label="You are here" style="position: absolute; left: 60%; top: 52%; width: 18px; height: 18px; border-radius: 50%; background: #3B82C4; border: 3px solid #FFFFFF; box-shadow: 0 0 0 10px rgba(59,130,196,.18)"></span>
+
+    <section aria-label="Places" style="position: absolute; left: 24px; top: 24px; bottom: 24px; width: 400px; background: var(--card); border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 20px 50px -24px var(--shadow); display: flex; flex-direction: column; overflow: hidden">
+      <div style="padding: 20px 20px 12px">
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 600">Bakeries near Croix-Rousse</h1>
+        <div style="display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap">
+          <button style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--accLine); background: var(--accSoft); color: var(--accInk); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Open now</button>
+          <button style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer">Within 10 min walk</button>
+          <button style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer">Sourdough</button>
+        </div>
+      </div>
+      <div style="flex: 1; overflow-y: auto; border-top: 1px solid var(--line)">
+        <sc-for list="{{places}}" as="p" hint-placeholder-count="5">
+          <button onClick="{{p.pick}}" style="width: 100%; display: flex; gap: 14px; padding: 14px 20px; border: 0; border-bottom: 1px solid var(--line); background: {{p.rowBg}}; color: var(--ink); font: inherit; text-align: left; cursor: pointer">
+            <span style="width: 30px; height: 30px; border-radius: 50%; background: {{p.fill}}; color: var(--pinText); font-size: 13px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0">{{p.n}}</span>
+            <span style="flex: 1; min-width: 0">
+              <span style="display: block; font-size: 16px; font-weight: 600">{{p.name}}</span>
+              <span style="display: block; font-size: 13px; color: var(--mut); margin-top: 2px">{{p.rating}} · {{p.dist}}</span>
+              <span style="display: block; font-size: 13px; margin-top: 2px; color: {{p.statusColor}}">{{p.status}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="padding: 16px 20px 18px; border-top: 1px solid var(--line); background: var(--raised)">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+          <h2 style="margin: 0; font-size: 17px; font-weight: 700">{{sel.name}}</h2>
+          <span style="font-size: 13px; color: var(--mut)">{{sel.addr}}</span>
+        </div>
+        <p style="margin: 6px 0 0; font-size: 14px; color: var(--ink2)">{{sel.note}}</p>
+        <div role="group" aria-label="Travel mode" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px">
+          <span style="text-align: center; padding: 8px 0; border-radius: 12px; background: var(--card); border: 1px solid var(--accLine); font-size: 13px"><b style="display: block; font-size: 15px">{{sel.walk}}</b>walk</span>
+          <span style="text-align: center; padding: 8px 0; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 13px"><b style="display: block; font-size: 15px">{{sel.bike}}</b>bike</span>
+          <span style="text-align: center; padding: 8px 0; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 13px"><b style="display: block; font-size: 15px">{{sel.bus}}</b>transit</span>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 12px">
+          <a href="#" style="flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--acc); color: var(--onAcc); font-size: 15px; font-weight: 600; text-decoration: none">Directions</a>
+          <a href="#" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); font-size: 14px; text-decoration: none">Call</a>
+          <a href="#" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); font-size: 14px; text-decoration: none">Open in OSM</a>
+        </div>
+      </div>
+    </section>
+
+    <button style="position: absolute; left: 50%; top: 24px; transform: translateX(-10%); min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 20px -10px var(--shadow)">Search this area</button>
+
+    <div style="position: absolute; right: 24px; top: 24px; display: flex; flex-direction: column; gap: 8px">
+      <button aria-label="Map layers" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"></path><path d="m3 13 9 5 9-5"></path></svg></button>
+      <button aria-label="Show my location" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button>
+    </div>
+    <div style="position: absolute; right: 24px; bottom: 56px; display: flex; flex-direction: column; border-radius: 14px; border: 1px solid var(--line); background: var(--card); overflow: hidden">
+      <button aria-label="Zoom in" style="width: 44px; height: 44px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 22px; cursor: pointer">+</button>
+      <button aria-label="Zoom out" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); font-size: 22px; cursor: pointer">−</button>
+    </div>
+    <div style="position: absolute; right: 24px; bottom: 18px; font-size: 12px; color: var(--mut); background: var(--card); padding: 4px 10px; border-radius: 8px">© OpenStreetMap contributors</div>
+    <div style="position: absolute; left: 448px; bottom: 24px; display: flex; align-items: flex-end; gap: 8px; font-size: 12px; color: var(--mut)"><span style="width: 80px; height: 6px; border: 2px solid var(--mut); border-top: 0"></span>200 m</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dark: null, sel: 0 }; }
+  renderVals() {
+    const dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
+    const L = { bg:'#F3F1EA', card:'#FFFFFF', raised:'#F8F6F0', ink:'#1F2B25', ink2:'#35423B', mut:'#59645E', line:'#E1DDD1', acc:'#3D6B55', accInk:'#2F5D47', accLine:'#B9CFC1', onAcc:'#FFFFFF', accSoft:'#DCE8DF', mist:'#8DB5A0', warm:'#D98B5F', shadow:'rgba(40,50,40,.22)', mapLand:'#EDE8DB', mapPark:'#D2E2CC', mapWater:'#B7D5E1', mapRoad:'#FFFFFF', mapMajor:'#F3DDB8', mapLabel:'#6B6A5F', mapWaterLabel:'#3F7A93', open:'#2F6B4A', closed:'#9A4C27', pin:'#3D6B55', pinOn:'#A4532F', pinText:'#FFFFFF' };
+    const D = { bg:'#0F1417', card:'#182025', raised:'#1F282E', ink:'#E6EAE5', ink2:'#CBD2CD', mut:'#9DA8A2', line:'#2A353B', acc:'#8FC7A8', accInk:'#9FD3B6', accLine:'#2F5442', onAcc:'#0F1417', accSoft:'#1E362C', mist:'#CFE6D8', warm:'#F0B48A', shadow:'rgba(0,0,0,.6)', mapLand:'#161D21', mapPark:'#1C2D25', mapWater:'#1B3442', mapRoad:'#253038', mapMajor:'#3A3328', mapLabel:'#8D978F', mapWaterLabel:'#6FA6BF', open:'#8FC7A8', closed:'#F3BE98', pin:'#8FC7A8', pinOn:'#F0B48A', pinText:'#0F1417' };
+    const t = dark ? D : L;
+    const vars = Object.keys(t).map((k) => '--' + k + ':' + t[k]).join(';');
+    const raw = [
+      ['Mie & Levain', '4.8 ★ (231)', '350 m', 'Open · closes 19:30', true, 47, 30, '12 Rue Dumenge', 'Sourdough loaves, rye and a short queue before 9.', '5 min', '2 min', '8 min'],
+      ['Le Pain Tranquille', '4.6 ★ (148)', '500 m', 'Open · closes 20:00', true, 56, 40, '3 Grande Rue', 'Croissants, fougasse, a bench outside.', '7 min', '3 min', '9 min'],
+      ['Fournil des Pentes', '4.7 ★ (96)', '650 m', 'Closed · opens 7:00', false, 44, 58, '28 Montée de la Grande Côte', 'Wood-fired oven, organic flour, cash only.', '9 min', '4 min', '11 min'],
+      ['Boulangerie du Plateau', '4.4 ★ (312)', '220 m', 'Open · closes 19:00', true, 62, 34, '5 Place de la Croix-Rousse', 'Baguette tradition and pastries all day.', '3 min', '1 min', '6 min'],
+      ['Maison Brioche', '4.5 ★ (77)', '900 m', 'Open · closes 18:30', true, 66, 62, '41 Rue d’Austerlitz', 'Praline brioche, the Lyon classic.', '12 min', '5 min', '10 min']
+    ];
+    const places = raw.map((r, i) => {
+      const on = this.state.sel === i;
+      return { n: i + 1, name: r[0], rating: r[1], dist: r[2], status: r[3], statusColor: r[4] ? t.open : t.closed, x: r[5], y: r[6],
+        on, fill: on ? t.pinOn : t.pin, size: on ? 38 : 28, sizeH: on ? 50 : 37, rowBg: on ? t.accSoft : 'transparent', pick: () => this.setState({ sel: i }) };
+    });
+    const s = raw[this.state.sel];
+    const sel = { name: s[0], addr: s[7], note: s[8], walk: s[9], bike: s[10], bus: s[11] };
+    return {
+      vars, dark, light: !dark, places, sel,
+      toggle: () => this.setState({ dark: !dark }),
+      toggleLabel: dark ? 'Switch to light theme' : 'Switch to dark theme'
+    };
+  }
+}
+</script>
+</body>
+</html>

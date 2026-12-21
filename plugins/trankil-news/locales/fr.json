@@ -1,0 +1,14 @@
+{
+  "trankil-news-slot": {
+    "name": "Trankil · Actualités",
+    "description": "Les titres de vos flux RSS et Atom, filtrés selon le sujet recherché.",
+    "heading": "Dans vos flux",
+    "feeds": "{n} flux suivis",
+    "feedsOne": "1 flux suivi",
+    "coverage": "Toute l’actualité",
+    "ago": {
+      "min": "{n} min",
+      "h": "{n} h"
+    }
+  }
+}

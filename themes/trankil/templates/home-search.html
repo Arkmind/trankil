@@ -1,0 +1,44 @@
+<form action="/search" method="get" id="search-form-home" class="search-form tk-home-form">
+  <div class="search-bar degoog-search-bar" id="search-bar-home">
+    <svg class="search-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+    <label for="search-input" class="tk-sr">{{t:trankil.search.label}}</label>
+    <input
+      type="text"
+      class="search-input"
+      id="search-input"
+      name="q"
+      autocomplete="off"
+      autofocus
+      placeholder="{{t:trankil.search.placeholder}}"
+    />
+    <div class="ac-dropdown" id="ac-dropdown-home"></div>
+    <div id="search-bar-actions-home" class="search-bar-actions"></div>
+    <kbd class="tk-kbd" title="{{t:trankil.search.shortcut}}">/</kbd>
+    <button type="submit" class="search-btn tk-submit" id="btn-search" aria-label="{{t:trankil.search.submit}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </button>
+  </div>
+  <div class="button-row tk-hidden" hidden>
+    <button type="button" class="search-btn lucky-btn" id="btn-lucky" tabindex="-1">
+      <span class="lucky-default">{{t:index-templates.search.feeling-lucky}}</span>
+      <div class="lucky-slot">
+        <div class="lucky-slot-inner" id="lucky-slot-inner">
+          <span>{{t:index-templates.search.feeling-lucky}}</span>
+        </div>
+      </div>
+    </button>
+  </div>
+</form>
+<nav class="tk-try" aria-label="{{t:trankil.try.label}}">
+  <span class="tk-try-label">{{t:trankil.try.label}}</span>
+  <a class="tk-try-chip" href="/search?q=movies%20with%20charlie%20cox">{{t:trankil.try.movies}}</a>
+  <a class="tk-try-chip" href="/search?q=12%20%E2%82%AC%20in%20yen">{{t:trankil.try.currency}}</a>
+  <a class="tk-try-chip" href="/search?q=weather%20tomorrow">{{t:trankil.try.weather}}</a>
+  <a class="tk-try-chip" href="/search?q=sqrt(2)*pi">{{t:trankil.try.math}}</a>
+  <a class="tk-try-chip" href="/search?q=time%20in%20tokyo">{{t:trankil.try.time}}</a>
+</nav>

@@ -1,0 +1,33 @@
+{
+  "trankil-flight-slot": {
+    "name": "Trankil · Vol",
+    "description": "Statut d’un vol par son numéro : aéroports, horaires, terminaux, portes et progression, via AeroDataBox.",
+    "label": "Statut du vol {number}",
+    "progress": "De {from} à {to}, {pct} % du trajet",
+    "track": "Suivre en direct",
+    "status": {
+      "onTime": "À l’heure",
+      "scheduled": "Programmé",
+      "delayed": "Retardé",
+      "delayedBy": "Retard +{min} min",
+      "checkIn": "Enregistrement ouvert",
+      "boarding": "Embarquement",
+      "gateClosed": "Porte fermée",
+      "inFlight": "En vol",
+      "approaching": "Atterrissage imminent",
+      "landed": "Atterri",
+      "landedLate": "Atterri +{min} min",
+      "cancelled": "Annulé",
+      "diverted": "Dérouté"
+    },
+    "note": {
+      "gateMayChange": "La porte peut changer.",
+      "noGate": "Porte pas encore annoncée.",
+      "belt": "Bagages au tapis {belt}.",
+      "codeshare": "Vol en partage de code, opéré par une compagnie partenaire.",
+      "scheduleOnly": "Horaires prévus seulement, pas de données en direct pour ces aéroports.",
+      "updatedNow": "Mis à jour à l’instant.",
+      "updatedAgo": "Mis à jour il y a {min} min."
+    }
+  }
+}

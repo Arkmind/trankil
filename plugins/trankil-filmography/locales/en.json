@@ -1,0 +1,40 @@
+{
+  "trankil-filmography-slot": {
+    "name": "Trankil · Filmography",
+    "description": "\"movies with charlie cox\" or \"tom hanks filmography\" shows the person's movies and shows from TMDB, newest first.",
+    "title": "{name} · Movies & shows",
+    "subtitle": "Newest first · from TMDB",
+    "subtitleDirected": "As director · newest first · from TMDB",
+    "subtitleCrew": "{department} · newest first · from TMDB",
+    "filterLabel": "Filter credits",
+    "filters": {
+      "all": "All",
+      "movie": "Movies",
+      "tv": "Shows"
+    },
+    "kind": {
+      "movie": "Movie",
+      "tv": "Show"
+    },
+    "count": {
+      "one": "{count} credit",
+      "other": "{count} credits"
+    },
+    "seeAll": "See all credits",
+    "departments": {
+      "acting": "Acting",
+      "directing": "Directing",
+      "writing": "Writing",
+      "production": "Production",
+      "sound": "Sound",
+      "camera": "Camera",
+      "editing": "Editing",
+      "art": "Art direction",
+      "costume": "Costume and make-up",
+      "effects": "Visual effects",
+      "crew": "Crew",
+      "lighting": "Lighting",
+      "creator": "Creator"
+    }
+  }
+}

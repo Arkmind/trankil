@@ -1,0 +1,247 @@
+{
+  "trankil-seedy-slot": {
+    "name": "Trankil · Seedy",
+    "description": "Votre serveur Seedy (Jellyfin) dans vos recherches : ce que vous regardez, la suite, vos demandes via Seerr.",
+    "brand": "Seedy",
+    "onServer": "sur votre serveur",
+    "pausedAt": "En pause à {time}",
+    "left": "encore {time}",
+    "resume": "Reprendre",
+    "play": "Lire",
+    "startOver": "Recommencer",
+    "openInSeedy": "Ouvrir dans Seedy",
+    "playCode": "Lire {code}",
+    "upNextCode": "À suivre : {code}",
+    "episodeCode": "S{s} · É{e}",
+    "details": "Détails",
+    "seeAll": "Tout voir",
+    "seasons": { "one": "{count} saison", "other": "{count} saisons" },
+    "chips": { "subs": "sous-titres {lang}" },
+    "labels": { "title": "Sur votre serveur Seedy" },
+    "kinds": { "movie": "Film", "series": "Série", "music": "Musique", "book": "Livre" },
+    "time": { "h": "{h} h", "hm": "{h} h {m} min", "m": "{m} min" },
+    "when": { "today": "aujourd’hui", "yesterday": "hier" },
+    "continue": {
+      "title": "Reprendre",
+      "anyDevice": "reprend sur n’importe quel appareil",
+      "empty": "Rien en cours. Lancez quelque chose, il apparaîtra ici."
+    },
+    "next": {
+      "label": "Prochain épisode",
+      "season": "{name} · Saison {n}",
+      "watched": "Vous en avez vu {n} sur {total}",
+      "upNext": "À suivre",
+      "episode": "Épisode {n}",
+      "play": "Lire l’épisode {n}",
+      "resume": "Reprendre l’épisode {n}",
+      "all": "Tous les épisodes",
+      "caughtUp": "Vous avez vu tous les épisodes de votre serveur.",
+      "done": "À jour"
+    },
+    "search": {
+      "title": "Dans votre bibliothèque",
+      "onServer": "Sur votre serveur · {count}",
+      "notOnServer": "Pas sur votre serveur",
+      "none": "Rien sur votre serveur pour « {term} ».",
+      "hintBefore": "tapez",
+      "hintAfter": "pour ne chercher que là"
+    },
+    "request": {
+      "label": "Demander un titre",
+      "notOnServer": "Pas encore sur votre serveur.",
+      "with": "Avec {names}.",
+      "quality": "Qualité",
+      "titled": "Demander {title}",
+      "short": "Demander",
+      "requested": "Demandé",
+      "failed": "La demande n’est pas passée",
+      "note": "Seedy vous préviendra quand ce sera prêt à regarder.",
+      "source": "Seerr, via Seedy",
+      "onServer": "Déjà sur votre serveur.",
+      "pending": "Demandé, en attente de validation.",
+      "processing": "Demandé, en cours d’arrivée."
+    },
+    "requests": {
+      "title": "Vos demandes",
+      "requested": "demandé {when}",
+      "ready": "Prêt",
+      "downloading": "Téléchargement · {pct} %",
+      "waiting": "en attente de validation",
+      "pending": "En attente",
+      "declined": "Refusé",
+      "failed": "Échec",
+      "partial": "En partie prêt",
+      "onItsWay": "validé, en route",
+      "approved": "Validé",
+      "season": "{name} · Saison {n}",
+      "all": "Toutes les demandes",
+      "via": "{names}, via Seedy",
+      "empty": "Vous n’avez encore rien demandé."
+    },
+    "album": {
+      "label": "Album sur votre serveur",
+      "tracks": { "one": "{count} titre", "other": "{count} titres" },
+      "open": "Album",
+      "artist": "Artiste",
+      "byArtist": {
+        "one": "{count} album de {artist} sur votre serveur",
+        "other": "{count} albums de {artist} sur votre serveur"
+      },
+      "missing": {
+        "one": "{count} album manquant, à demander avec Lidarr",
+        "other": "{count} albums manquants, à demander avec Lidarr"
+      }
+    },
+    "book": {
+      "label": "Livre sur votre serveur",
+      "ebook": "livre numérique",
+      "audiobook": "livre audio",
+      "chapter": "Chapitre {n}",
+      "inProgress": "En cours",
+      "finished": "Terminé.",
+      "continue": "Reprendre la lecture",
+      "read": "Commencer la lecture",
+      "listen": "Écouter",
+      "details": "Fiche du livre"
+    },
+    "similar": {
+      "label": "Titres proches sur votre serveur",
+      "because": "Parce que vous avez vu {title}",
+      "like": "Si vous aimez {title}",
+      "all": { "one": "il est sur votre serveur", "other": "les {count} sont sur votre serveur" },
+      "more": "Plus de titres comme ça"
+    },
+    "watchlist": {
+      "title": "À regarder",
+      "count": { "one": "{count} titre", "other": "{count} titres" },
+      "add": "Ajouter à ma liste",
+      "remove": "Retirer de ma liste",
+      "inProgress": "En cours",
+      "onServer": "Sur le serveur",
+      "requested": "Demandé",
+      "upcoming": "Bientôt",
+      "outIn": "Sortie en {month}",
+      "outYear": "Sortie en {year}",
+      "notOnServer": "pas sur votre serveur",
+      "empty": "Votre liste est vide. Ajoutez un titre aux favoris dans Seedy.",
+      "open": "Ouvrir ma liste"
+    },
+    "latest": {
+      "label": "Ajouts récents sur votre serveur",
+      "week": "Ajouté cette semaine",
+      "recent": "Ajouts récents",
+      "count": { "one": "{count} nouveauté", "other": "{count} nouveautés" },
+      "new": "Nouveau",
+      "seasonTag": "S{n}",
+      "seasonCaption": "{name} · saison {n}",
+      "music": "Musique",
+      "books": "Livres",
+      "more": { "one": "{count} de plus dans {kinds}", "other": "{count} de plus dans {kinds}" },
+      "all": "Ajouts récents"
+    },
+    "status": {
+      "title": "Serveur Seedy",
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "unreachable": "Seedy ne répond pas. Vérifiez que le serveur tourne.",
+      "playing": "En lecture",
+      "idle": "Rien",
+      "nobody": "Personne ne regarde",
+      "streams": { "one": "{count} flux", "other": "{count} flux" },
+      "transcoding": { "one": "{count} en transcodage", "other": "{count} en transcodage" },
+      "directOne": "Lecture directe",
+      "directBoth": "Les deux en lecture directe",
+      "directAll": "Tout en lecture directe",
+      "requests": "Demandes",
+      "open": { "one": "{count} en attente", "other": "{count} en attente" },
+      "needsOk": { "one": "{count} attend votre accord", "other": "{count} attendent votre accord" },
+      "nothingWaiting": "Aucune n’attend votre accord",
+      "storage": "Stockage",
+      "disk": "{used} sur {total} To",
+      "lastScan": "Dernière analyse de la bibliothèque {day} à {time}.",
+      "scanFailed": "Elle n’est pas allée au bout : regardez les journaux dans Seedy.",
+      "restart": "Un redémarrage est en attente.",
+      "update": "Une mise à jour est disponible.",
+      "seedyUpdate": "Une mise à jour de Seedy est disponible.",
+      "seerrDown": "Seedy n’arrive pas à joindre Seerr.",
+      "allGood": "Rien à corriger.",
+      "admins": "réservé aux admins",
+      "version": "Seedy {version}",
+      "dashboard": "Ouvrir le tableau de bord"
+    },
+    "wrapped": {
+      "heading": "Votre année {year} sur Seedy",
+      "hours": "{hours} h",
+      "watched": "regardées cette année",
+      "topShow": "Série préférée",
+      "binge": "Plus longue session",
+      "episodes": { "one": "{count} épisode", "other": "{count} épisodes" },
+      "open": "Ouvrir votre historique",
+      "estimate": "d’après ce que vous avez fini cette année",
+      "fromLog": "d’après votre historique Seedy",
+      "shareLabel": "Partager",
+      "share": "Mon année {year} sur Seedy : {hours} h regardées.",
+      "shareTop": "Mon année {year} sur Seedy : {hours} h regardées, surtout {top}."
+    },
+    "command": {
+      "name": "Seedy",
+      "title": "Seedy : {term}",
+      "notConfigured": "Seedy n’est pas encore configuré. Ajoutez votre serveur dans Paramètres, Plugins, Trankil · Seedy.",
+      "private": "Votre bibliothèque Seedy est privée. Connectez-vous à degoog pour y chercher.",
+      "usage": "Tapez !sd suivi de ce que vous cherchez, par exemple !sd charlie cox.",
+      "failed": "Impossible de joindre Seedy. Vérifiez l’adresse du serveur et la clé d’API dans les réglages du plugin."
+    },
+    "signin": {
+      "needServer": "Renseignez d’abord l’adresse du serveur.",
+      "needUser": "Choisissez d’abord l’utilisateur Jellyfin.",
+      "noSeedy": "Seedy n’est pas installé sur ce serveur : cette connexion ne sert à rien.",
+      "off": "Quick Connect est désactivé sur ce serveur. Activez-le dans le tableau de bord de Jellyfin, ou collez un jeton d’accès.",
+      "code": "Dans Seedy, ouvrez Paramètres > Connecter une TV avec un code et tapez {code}. Puis cliquez de nouveau sur ce bouton.",
+      "waiting": "Le code {code} n’a pas encore été saisi dans Seedy. Cliquez de nouveau une fois que c’est fait.",
+      "signedIn": "Connecté à Seedy en tant que {name}. Enregistrez pour le garder.",
+      "otherUser": "Ce code a connecté {name}, pas l’utilisateur choisi plus haut. Choisissez cet utilisateur, ou reconnectez-vous avec le bon compte.",
+      "failed": "Impossible de joindre le serveur. Vérifiez l’adresse et réessayez.",
+      "notNeeded": "La clé d’API ci-dessus est déjà une clé personnelle Seedy : ce champ ne sert à rien.",
+      "keyUser": "C’est une clé d’API personnelle Seedy de {name} : les widgets montrent la bibliothèque, la progression et les demandes de {name}.",
+      "keyOtherUser": "Cette clé appartient à {name}, pas à l’utilisateur enregistré. {name} est choisi maintenant : enregistrez pour le garder, ou utilisez une clé de l’autre utilisateur."
+    },
+    "settings": {
+      "serverUrl": {
+        "label": "Adresse du serveur Seedy",
+        "placeholder": "http://192.168.1.10:8096",
+        "description": "Le serveur Jellyfin sur lequel tourne Seedy, tel que degoog le joint. Ce peut être une adresse locale : elle n’arrive jamais au navigateur."
+      },
+      "apiKey": {
+        "label": "Clé d’API",
+        "description": "Une clé d’API Jellyfin (tableau de bord Jellyfin > Clés d’API : tout, y compris l’état du serveur et votre année d’après l’historique Seedy) ou une clé d’API personnelle Seedy (Seedy > Paramètres > Clés API : votre bibliothèque, votre progression et vos demandes, sans l’administration). Elle reste sur le serveur degoog."
+      },
+      "userId": {
+        "label": "Utilisateur Jellyfin",
+        "description": "Celui dont les widgets montrent la progression, les favoris et les demandes. Nécessaire avec une clé d’API Jellyfin ; avec une clé d’API personnelle Seedy, l’utilisateur vient de la clé."
+      },
+      "publicUrl": {
+        "label": "Adresse de Seedy pour les liens",
+        "placeholder": "https://seedy.example.com",
+        "description": "L’adresse où votre navigateur ouvre Seedy : celle du serveur quand Seedy remplace l’appli de Jellyfin, ou cette adresse suivie de /seedy. Vide : les cartes s’affichent sans liens."
+      },
+      "seedyToken": {
+        "label": "Clé d’API personnelle Seedy",
+        "description": "Créez une clé d’API personnelle dans Seedy sous Paramètres > Clés API (connecté avec l’utilisateur choisi) et collez-la ici. Facultatif, seulement avec une clé d’API Jellyfin ci-dessus : vous aurez votre progression de lecture, la reprise de Seedy et les demandes via Seedy (Seerr, Lidarr, Readarr) sans remplir Seerr. Ou cliquez sur « Sign in with Quick Connect » et tapez le code dans Seedy sous Paramètres > Connecter une TV avec un code, puis enregistrez."
+      },
+      "seerrUrl": {
+        "label": "Adresse de Seerr",
+        "placeholder": "http://192.168.1.10:5055",
+        "description": "Facultatif. Seerr (ou Jellyseerr, Overseerr) pour les demandes, faites avec le compte Seerr lié à l’utilisateur ci-dessus. Inutile quand Seedy est sur le serveur et qu’une clé d’API personnelle Seedy est renseignée (dans l’un ou l’autre champ) : les demandes passent alors par Seedy."
+      },
+      "seerrKey": { "label": "Clé d’API Seerr", "description": "Dans Seerr, Paramètres > Général." },
+      "showEveryone": {
+        "label": "Montrer à tout le monde",
+        "description": "Désactivé : seules les personnes connectées à degoog voient votre bibliothèque et votre activité. Activé : tous les visiteurs les voient. Les demandes et les favoris demandent toujours une session connectée."
+      }
+    }
+  },
+  "trankil-seedy-command": {
+    "name": "Seedy (!sd)",
+    "description": "!sd cherche uniquement dans votre bibliothèque Seedy, et propose de demander ce qui n’y est pas."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "trankil-movie-slot": {
+    "name": "Trankil · Movie",
+    "description": "A movie card for \"stardust 2007\" or \"dune movie\": poster, TMDB score, cast and where to watch.",
+    "label": "Movie",
+    "score": "TMDB user score",
+    "scoreAria": "User score {score} percent",
+    "directedBy": "Directed by {names}",
+    "whereToWatch": "Where to watch",
+    "trailer": "Watch trailer",
+    "more": "More on TMDB",
+    "runtime": {
+      "hm": "{h} h {m} min",
+      "h": "{h} h",
+      "m": "{m} min"
+    },
+    "providers": {
+      "free": "Free · {name}",
+      "ads": "With ads · {name}",
+      "rent": "Rent · {name}",
+      "buy": "Buy · {name}"
+    },
+    "release": {
+      "past": "Released {date}",
+      "future": "In theaters {date}"
+    },
+    "noProviders": "Not available to stream in {country} right now"
+  }
+}

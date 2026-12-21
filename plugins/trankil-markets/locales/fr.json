@@ -1,0 +1,41 @@
+{
+  "trankil-markets-slot": {
+    "name": "Trankil · Bourse",
+    "description": "Les grands indices boursiers via Yahoo Finance : dernier cours, variation du jour et tendance, d’une séance à tout l’historique.",
+    "label": "Indice {name}",
+    "open": "ouvert",
+    "closed": "fermé",
+    "trading": "Séance en cours",
+    "closeDay": "Clôture de {day}",
+    "closeDate": "Clôture du {date}",
+    "delayed": "cours différés",
+    "trend": "{name} sur la période choisie, pointillés au niveau de référence",
+    "advice": "Pas un conseil financier",
+    "openOn": "Voir sur Yahoo Finance",
+    "ranges": {
+      "1d": "1 J",
+      "5d": "5 J",
+      "1m": "1 M",
+      "1y": "1 A",
+      "max": "Max"
+    },
+    "exchange": {
+      "cac40": "Euronext Paris",
+      "dax": "Xetra",
+      "stoxx50": "STOXX",
+      "ftse100": "Bourse de Londres",
+      "spx": "NYSE",
+      "nasdaq": "Nasdaq",
+      "ndx": "Nasdaq",
+      "dji": "NYSE",
+      "nikkei": "Bourse de Tokyo",
+      "hsi": "Bourse de Hong Kong",
+      "ibex": "Bourse de Madrid",
+      "smi": "SIX Swiss Exchange",
+      "aex": "Euronext Amsterdam",
+      "bel20": "Euronext Bruxelles",
+      "ftsemib": "Borsa Italiana",
+      "tsx": "Bourse de Toronto"
+    }
+  }
+}

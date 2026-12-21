@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Cron",
+  "description": "\"cron 0 9 * * 1-5\" (or a pasted expression like \"*/15 * * * *\") explains the schedule in plain words and lists the next three runs in your time zone. Computed locally, nothing is sent anywhere.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

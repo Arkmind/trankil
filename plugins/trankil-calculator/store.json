@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Calculator",
+  "description": "Type a calculation like \"sqrt(2)*pi\", \"20% of 150\" or \"sin(30°)\" (or just \"calculator\") to get the answer above your results, with a scientific keypad that keeps calculating in your browser. No outside service.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

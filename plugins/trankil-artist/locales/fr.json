@@ -1,0 +1,22 @@
+{
+  "trankil-artist-slot": {
+    "name": "Trankil · Artiste musical",
+    "description": "Affiche la fiche d’un groupe ou d’un musicien quand vous le cherchez : bio, albums studio avec pochettes et où l’écouter.",
+    "label": "Artiste musical",
+    "albums": "Albums",
+    "latestAlbums": "Derniers albums",
+    "listen": "Écouter",
+    "discography": "Discographie",
+    "span": "de {from} à {to}",
+    "since": "depuis {from}",
+    "born": "né·e en {year}",
+    "bornMale": "né en {year}",
+    "bornFemale": "née en {year}",
+    "types": {
+      "person": "Musicien·ne",
+      "group": "Groupe",
+      "orchestra": "Orchestre",
+      "choir": "Chœur"
+    }
+  }
+}

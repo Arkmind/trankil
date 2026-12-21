@@ -1,0 +1,26 @@
+{
+  "trankil-game-slot": {
+    "name": "Trankil · Video game",
+    "description": "\"hollow knight silksong\" shows the game: studio, release date, platforms, Steam Deck status and Steam and GOG prices.",
+    "label": "Video game",
+    "released": "Released {date}",
+    "upcoming": "Release: {date}",
+    "tba": "to be announced",
+    "free": "Free to play",
+    "notYet": "Not on sale yet",
+    "unavailable": "Not sold here",
+    "discount": "−{percent}%",
+    "drmFree": "DRM-free",
+    "history": "Price history",
+    "platforms": {
+      "windows": "Windows",
+      "mac": "macOS",
+      "linux": "Linux"
+    },
+    "deck": {
+      "verified": "Steam Deck verified",
+      "playable": "Steam Deck playable",
+      "unsupported": "Not for Steam Deck"
+    }
+  }
+}

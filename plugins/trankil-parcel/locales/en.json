@@ -1,0 +1,38 @@
+{
+  "trankil-parcel-slot": {
+    "name": "Trankil · Parcel",
+    "description": "Tracks Colissimo, Chronopost and La Poste tracked mail from the tracking number, with the La Poste API.",
+    "label": "Parcel tracking",
+    "letter": "Tracked letter",
+    "todayAt": "Today {time}",
+    "expectedToday": "expected today",
+    "expectedOn": "expected {date}",
+    "deliveredToday": "delivered today at {time}",
+    "deliveredOn": "delivered {date}",
+    "sourceName": "La Poste API",
+    "notStored": "Number is not stored",
+    "open": "Open on laposte.fr",
+    "steps": {
+      "picked": "Picked up",
+      "hub": "At sorting hub",
+      "out": "Out for delivery",
+      "delivered": "Delivered"
+    },
+    "status": {
+      "label": "Label created",
+      "picked": "Picked up",
+      "transit": "On its way",
+      "awaiting": "Waiting to be delivered",
+      "customs": "Going through customs",
+      "held": "Held at customs",
+      "problem": "Delivery problem",
+      "out": "Out for delivery",
+      "pickup": "Ready for pickup",
+      "undeliverable": "Could not be delivered",
+      "returning": "Returning to sender",
+      "delivered": "Delivered",
+      "returned": "Returned to sender",
+      "unknown": "Tracking found"
+    }
+  }
+}

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trankil · Widgets · Knowledge and dev</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.it{break-inside:avoid;margin:0 0 32px;display:flex;flex-direction:column;gap:10px}
+.q{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+.w{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.h{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.m{margin:0;color:var(--mut);font-size:13px;line-height:1.45}
+.p{margin:0;font-size:14px;line-height:1.55;color:var(--ink2)}
+.src{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accSoft);border-color:var(--accLine);color:var(--accInk);font-weight:600}
+.row{display:flex;align-items:center;gap:12px}
+.wrap{display:flex;flex-wrap:wrap;gap:6px}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.code{margin:0;padding:14px 16px;border-radius:14px;background:var(--code);color:var(--codeInk);font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="{{vars}}; background: var(--bg); color: var(--ink); font-family: Figtree, system-ui, sans-serif; width: 1440px; min-height: 1880px; box-sizing: border-box; padding: 56px 56px 32px">
+  <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+    <div>
+      <p class="lab">Widgets · 4 of 4</p>
+      <h1 style="margin: 8px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 52px; font-weight: 600; letter-spacing: -0.03em; line-height: 1">Knowledge, shopping &amp; dev</h1>
+      <p style="margin: 12px 0 0; font-size: 17px; color: var(--mut); max-width: 760px">Facts with their source, things to buy without the ads, and the developer answers you’d otherwise dig through three tabs for.</p>
+    </div>
+    <button class="ib" aria-label="{{toggleLabel}}" onClick="{{toggle}}">
+      <sc-if value="{{dark}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+      <sc-if value="{{light}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+    </button>
+  </header>
+
+  <div style="column-count: 3; column-gap: 24px; margin-top: 44px">
+
+    <div class="it">
+      <div class="q">When you type <b>pont du gard</b></div>
+      <section class="w">
+        <svg viewBox="0 0 380 150" role="img" aria-label="Drawing of the three tiers of arches" style="width: 100%; height: auto; border-radius: 16px; background: var(--sky)">
+          <path d="M0 132 C 90 122, 290 124, 380 134 V150 H0 Z" style="fill: var(--river)"></path>
+          <g style="fill: var(--stone)">
+            <rect x="20" y="30" width="340" height="10"></rect>
+            <path d="M20 40 H360 V58 H20 Z M24 58 H356 V60 H24 Z"></path>
+            <path d="M40 72 H340 V96 H40 Z"></path>
+            <path d="M60 104 H320 V132 H60 Z"></path>
+          </g>
+          <g style="fill: var(--sky)">
+            <path d="M28 58 a6 6 0 0 1 12 0 v2 h-12z M48 58 a6 6 0 0 1 12 0 v2 h-12z M68 58 a6 6 0 0 1 12 0 v2 h-12z M88 58 a6 6 0 0 1 12 0 v2 h-12z M108 58 a6 6 0 0 1 12 0 v2 h-12z M128 58 a6 6 0 0 1 12 0 v2 h-12z M148 58 a6 6 0 0 1 12 0 v2 h-12z M168 58 a6 6 0 0 1 12 0 v2 h-12z M188 58 a6 6 0 0 1 12 0 v2 h-12z M208 58 a6 6 0 0 1 12 0 v2 h-12z M228 58 a6 6 0 0 1 12 0 v2 h-12z M248 58 a6 6 0 0 1 12 0 v2 h-12z M268 58 a6 6 0 0 1 12 0 v2 h-12z M288 58 a6 6 0 0 1 12 0 v2 h-12z M308 58 a6 6 0 0 1 12 0 v2 h-12z M328 58 a6 6 0 0 1 12 0 v2 h-12z"></path>
+            <path d="M48 96 v-10 a14 14 0 0 1 28 0 v10z M92 96 v-10 a14 14 0 0 1 28 0 v10z M136 96 v-10 a14 14 0 0 1 28 0 v10z M180 96 v-10 a14 14 0 0 1 28 0 v10z M224 96 v-10 a14 14 0 0 1 28 0 v10z M268 96 v-10 a14 14 0 0 1 28 0 v10z M304 96 v-10 a14 14 0 0 1 28 0 v10z"></path>
+            <path d="M72 132 v-12 a20 20 0 0 1 40 0 v12z M130 132 v-14 a30 30 0 0 1 60 0 v14z M208 132 v-12 a20 20 0 0 1 40 0 v12z M264 132 v-12 a20 20 0 0 1 40 0 v12z"></path>
+          </g>
+        </svg>
+        <div><h2 class="h" style="font-size: 26px">Pont du Gard</h2><p class="m" style="margin-top: 2px">Roman aqueduct bridge · Gard, France</p></div>
+        <p class="p">Three tiers of arches carrying water across the Gardon river toward Nîmes, built in the 1st century AD without mortar.</p>
+        <div style="display: grid; grid-template-columns: 96px 1fr; gap: 8px 12px; font-size: 14px">
+          <span class="m">Height</span><span>About 49 m</span>
+          <span class="m">Built</span><span>1st century AD</span>
+          <span class="m">UNESCO</span><span>World Heritage Site since 1985</span>
+        </div>
+        <div class="wrap"><a href="Maps.dc.html" class="chip on">Directions</a><a href="#" class="chip">Visiting hours</a><a href="#" class="chip">Photos</a></div>
+        <div class="src"><span>Wikipedia · Wikidata · OpenStreetMap</span><span>Edit on Wikidata</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>what is a metasearch engine</b></div>
+      <section class="w">
+        <p class="lab">Quick answer</p>
+        <p style="margin: 0; font-size: 18px; line-height: 1.5">A search engine that sends your query to several other engines at once and merges what comes back into one ranked list.</p>
+        <p class="p">It keeps no index of its own, or only a small one. Examples: SearXNG, degoog, Dogpile.</p>
+        <div class="src"><span>Wikipedia · “Metasearch engine”</span><span>Read more</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>helium</b></div>
+      <section class="w">
+        <div class="row" style="gap: 16px; align-items: flex-start">
+          <div style="width: 104px; height: 116px; border-radius: 16px; background: var(--accSoft); color: var(--accInk); padding: 10px 12px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0">
+            <span style="font-size: 13px; font-weight: 600">2</span>
+            <span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 44px; font-weight: 700; line-height: 1">He</span>
+            <span style="font-size: 12px; margin-top: auto">4.0026</span>
+          </div>
+          <div><h2 class="h">Helium</h2><p class="m" style="margin-top: 2px">Noble gas · period 1, group 18</p><p class="p" style="margin-top: 8px">The second most common element in the universe, first spotted in the Sun’s light in 1868.</p></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--raised)"><div class="m">Boiling point</div><div style="font-size: 16px; font-weight: 600">−268.9 °C</div></div>
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--raised)"><div class="m">State at 20 °C</div><div style="font-size: 16px; font-weight: 600">Gas</div></div>
+        </div>
+        <div class="src"><span>Wikidata · PubChem</span><span>Periodic table</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>pain perdu recipe</b></div>
+      <section class="w">
+        <h2 class="h">Recipes</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <a href="#" style="text-decoration: none; color: var(--ink)"><div style="aspect-ratio: 1; border-radius: 14px; background: #E9C48E; position: relative"><span style="position: absolute; left: 18%; top: 26%; width: 64%; height: 48%; border-radius: 10px; background: #C98A4B"></span></div><div style="font-size: 13px; font-weight: 600; margin-top: 8px; line-height: 1.3">Classic pain perdu</div><div class="m">20 min · 4.8 ★</div></a>
+          <a href="#" style="text-decoration: none; color: var(--ink)"><div style="aspect-ratio: 1; border-radius: 14px; background: #F2D9B6; position: relative"><span style="position: absolute; left: 14%; top: 22%; width: 72%; height: 56%; border-radius: 40%; background: #D9A15E"></span></div><div style="font-size: 13px; font-weight: 600; margin-top: 8px; line-height: 1.3">Brioche, salted caramel</div><div class="m">25 min · 4.7 ★</div></a>
+          <a href="#" style="text-decoration: none; color: var(--ink)"><div style="aspect-ratio: 1; border-radius: 14px; background: #DCE3C8; position: relative"><span style="position: absolute; left: 18%; top: 28%; width: 64%; height: 44%; border-radius: 10px; background: #B88B4A"></span><span style="position: absolute; left: 30%; top: 36%; width: 40%; height: 12%; border-radius: 6px; background: #F1D57A"></span></div><div style="font-size: 13px; font-weight: 600; margin-top: 8px; line-height: 1.3">Savoury, with comté</div><div class="m">30 min · 4.6 ★</div></a>
+        </div>
+        <div class="wrap"><button class="chip on">Under 30 min</button><button class="chip">Vegetarian</button><button class="chip">No oven</button></div>
+        <div class="src"><span>Recipe sites, read from schema.org · no pop-ups</span><span>More recipes</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>calories in an apple</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between; align-items: baseline"><h2 class="h">Apple, raw</h2><button class="chip">1 medium (182 g) ▾</button></div>
+        <div class="row" style="align-items: baseline; gap: 8px"><span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 44px; font-weight: 600">95</span><span class="m">kcal</span></div>
+        <table class="t">
+          <thead><tr>
+            <th scope="col" style="width: 60%; text-align: left; font-size: 12px; font-weight: 500; color: var(--mut); padding: 6px 0; border-bottom: 1px solid var(--line)">Nutrient</th>
+            <th scope="col" style="width: 40%; text-align: right; font-size: 12px; font-weight: 500; color: var(--mut); padding: 6px 0; border-bottom: 1px solid var(--line)">Amount</th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row" style="text-align: left; font-weight: 500; padding: 8px 0; border-bottom: 1px solid var(--line)">Carbohydrates</th><td style="text-align: right; padding: 8px 0; border-bottom: 1px solid var(--line)">25 g</td></tr>
+            <tr><th scope="row" style="text-align: left; font-weight: 400; padding: 8px 0 8px 16px; border-bottom: 1px solid var(--line); color: var(--ink2)">of which sugars</th><td style="text-align: right; padding: 8px 0; border-bottom: 1px solid var(--line)">19 g</td></tr>
+            <tr><th scope="row" style="text-align: left; font-weight: 400; padding: 8px 0 8px 16px; border-bottom: 1px solid var(--line); color: var(--ink2)">fibre</th><td style="text-align: right; padding: 8px 0; border-bottom: 1px solid var(--line)">4.4 g</td></tr>
+            <tr><th scope="row" style="text-align: left; font-weight: 500; padding: 8px 0; border-bottom: 1px solid var(--line)">Protein</th><td style="text-align: right; padding: 8px 0; border-bottom: 1px solid var(--line)">0.5 g</td></tr>
+            <tr><th scope="row" style="text-align: left; font-weight: 500; padding: 8px 0; border-bottom: 1px solid var(--line)">Fat</th><td style="text-align: right; padding: 8px 0; border-bottom: 1px solid var(--line)">0.3 g</td></tr>
+          </tbody>
+        </table>
+        <div class="src"><span>USDA FoodData Central</span><span>Compare foods</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>calmboard 75 price</b></div>
+      <section class="w">
+        <div class="row" style="gap: 14px"><div style="width: 72px; height: 52px; border-radius: 12px; background: var(--raised); display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 8px; box-sizing: border-box"><span style="background: var(--line); border-radius: 2px"></span><span style="background: var(--line); border-radius: 2px"></span><span style="background: var(--line); border-radius: 2px"></span><span style="background: var(--line); border-radius: 2px"></span><span style="background: var(--line); border-radius: 2px"></span><span style="background: var(--warm); border-radius: 2px"></span><span style="background: var(--line); border-radius: 2px"></span><span style="background: var(--line); border-radius: 2px"></span><span style="background: var(--line); border-radius: 2px"></span><span style="background: var(--line); border-radius: 2px"></span><span style="background: var(--line); border-radius: 2px"></span><span style="background: var(--line); border-radius: 2px"></span></div><div><h2 class="h">Calmboard 75</h2><p class="m">Mechanical keyboard · fictional product</p></div></div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <a href="#" class="row" style="justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: var(--accSoft); color: var(--accInk); text-decoration: none"><span style="font-size: 14px; font-weight: 600">Clavier &amp; Co <span style="font-weight: 400">· free delivery</span></span><span style="font-size: 15px; font-weight: 700">119 €</span></a>
+          <a href="#" class="row" style="justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: var(--raised); color: var(--ink); text-decoration: none"><span style="font-size: 14px; font-weight: 600">Kbd Shop</span><span style="font-size: 15px">124 €</span></a>
+          <a href="#" class="row" style="justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: var(--raised); color: var(--ink); text-decoration: none"><span style="font-size: 14px; font-weight: 600">Le Bon Matos <span class="m">· used, like new</span></span><span style="font-size: 15px">92 €</span></a>
+        </div>
+        <p class="m">Lowest new price in 90 days. No sponsored rows, ever.</p>
+        <div class="src"><span>Shops you allowed · sample prices</span><span>Price alert</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>degoog github</b></div>
+      <section class="w">
+        <div class="row" style="gap: 12px"><span style="width: 40px; height: 40px; border-radius: 10px; background: var(--raised); display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="8" r="2.5"></circle><path d="M6 8.5v7M18 10.5c0 4-6 3-10 6"></path></svg></span><div><h2 class="h mono" style="font-family: 'JetBrains Mono', monospace; font-size: 16px">degoog-org/degoog</h2><p class="m">Search engine aggregator with a plugin system</p></div></div>
+        <div class="row" style="gap: 16px; font-size: 13px; flex-wrap: wrap"><span class="row" style="gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #3178C6"></span>TypeScript</span><span>★ 940</span><span>57 forks</span><span class="m">Bun runtime</span></div>
+        <div class="row" style="padding: 12px; border-radius: 14px; background: var(--raised)"><span class="tag" style="background: var(--accSoft); color: var(--accInk)">Latest</span><span style="font-size: 14px; font-weight: 600">0.20.0 · Stable Beta</span><span class="m" style="margin-left: auto">adds a local indexer</span></div>
+        <pre class="code">git clone https://github.com/degoog-org/degoog</pre>
+        <div class="src"><span>GitHub API · sample counts</span><span>Issues · Releases</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>npm zod</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><div><h2 class="h mono" style="font-family: 'JetBrains Mono', monospace; font-size: 18px">zod</h2><p class="m">TypeScript-first schema validation with static types</p></div><span class="tag" style="background: var(--raised); color: var(--ink)">v4</span></div>
+        <div class="wrap"><button class="chip">npm</button><button class="chip">pnpm</button><button class="chip on">bun</button><button class="chip">deno</button></div>
+        <pre class="code">bun add zod</pre>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--raised)"><div class="m">Weekly</div><div style="font-size: 15px; font-weight: 600">38 M</div></div>
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--raised)"><div class="m">Deps</div><div style="font-size: 15px; font-weight: 600">0</div></div>
+          <div style="padding: 10px 12px; border-radius: 14px; background: var(--raised)"><div class="m">Types</div><div style="font-size: 15px; font-weight: 600">Built in</div></div>
+        </div>
+        <div class="row" style="padding: 10px 12px; border-radius: 14px; border: 1px solid var(--accLine)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accInk)"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="m9 12 2 2 4-4"></path></svg><span style="font-size: 13px">No install scripts · published with provenance</span></div>
+        <div class="src"><span>npm registry · Socket · sample counts</span><span>Changelog</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>js remove duplicates array</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><span class="tag" style="background: var(--accSoft); color: var(--accInk)">Accepted answer</span><span class="m">Stack Overflow, via AnonymousOverflow</span></div>
+        <pre class="code">const unique = [...new Set(items)];</pre>
+        <p class="p">For objects, keep the last one per key:</p>
+        <pre class="code">const byId = [...new Map(
+  items.map((i) =&gt; [i.id, i])
+).values()];</pre>
+        <div class="row" style="justify-content: space-between"><button class="chip">Copy</button><span class="m">Works in every current browser and runtime</span></div>
+        <div class="src"><span>CC BY-SA 4.0 · sample votes</span><span>Full thread</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>array.prototype.at</b></div>
+      <section class="w">
+        <div class="row" style="justify-content: space-between"><h2 class="h mono" style="font-family: 'JetBrains Mono', monospace; font-size: 17px">Array.prototype.at()</h2><span class="tag" style="background: var(--accSoft); color: var(--accInk)">Baseline · widely available</span></div>
+        <p class="p">Returns the item at an index. Negative numbers count back from the end.</p>
+        <pre class="code">[10, 20, 30].at(-1); // 30</pre>
+        <div class="src"><span>MDN Web Docs</span><span>Browser support</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>cron 0 9 * * 1-5</b></div>
+      <section class="w">
+        <pre class="code" style="font-size: 20px; text-align: center">0 9 * * 1-5</pre>
+        <p style="margin: 0; font-size: 18px; font-weight: 600">At 09:00, Monday to Friday</p>
+        <div><p class="lab">Next runs</p><p class="mono" style="margin: 8px 0 0; font-size: 13px; line-height: 1.7">Mon 21 Dec 09:00<br>Tue 22 Dec 09:00<br>Wed 23 Dec 09:00</p></div>
+        <div class="src"><span>Runs in the page</span><span>Your time zone</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>best self hosted search engine</b></div>
+      <section class="w">
+        <h2 class="h">Discussions</h2>
+        <div style="display: flex; flex-direction: column">
+          <a href="#" style="padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink)"><div style="font-size: 15px; font-weight: 600">SearXNG or degoog in 2026?</div><div class="m">r/selfhosted · 184 comments</div></a>
+          <a href="#" style="padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink)"><div style="font-size: 15px; font-weight: 600">What does your search stack look like?</div><div class="m">!selfhosted on Lemmy · 62 comments</div></a>
+          <a href="#" style="padding: 10px 0; text-decoration: none; color: var(--ink)"><div style="font-size: 15px; font-weight: 600">Show HN: a meta search engine with plugins</div><div class="m">Hacker News · 97 comments</div></a>
+        </div>
+        <div class="src"><span>Reddit via Redlib · Lemmy · HN · sample threads</span><span>More</span></div>
+      </section>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1880}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dark: null }; }
+  renderVals() {
+    const dark = this.state.dark === null ? (this.props.dark ?? true) : this.state.dark;
+    const L = { bg:'#F3F1EA', card:'#FFFFFF', raised:'#F1EEE6', ink:'#1F2B25', ink2:'#35423B', mut:'#59645E', line:'#E1DDD1', acc:'#3D6B55', accInk:'#2F5D47', accLine:'#B9CFC1', onAcc:'#FFFFFF', accSoft:'#DCE8DF', warm:'#D98B5F', code:'#1F2B25', codeInk:'#E6EAE5', sky:'#DCEAF0', river:'#8FC3CF', stone:'#D9C7A3' };
+    const D = { bg:'#0F1417', card:'#182025', raised:'#222C32', ink:'#E6EAE5', ink2:'#CBD2CD', mut:'#9DA8A2', line:'#2A353B', acc:'#8FC7A8', accInk:'#9FD3B6', accLine:'#2F5442', onAcc:'#0F1417', accSoft:'#1E362C', warm:'#F0B48A', code:'#0B0F11', codeInk:'#D8E0DA', sky:'#1C2A33', river:'#24495A', stone:'#8C7C60' };
+    const t = dark ? D : L;
+    return {
+      vars: Object.keys(t).map((k) => '--' + k + ':' + t[k]).join(';'), dark, light: !dark,
+      toggle: () => this.setState({ dark: !dark }),
+      toggleLabel: dark ? 'Switch to light theme' : 'Switch to dark theme'
+    };
+  }
+}
+</script>
+</body>
+</html>

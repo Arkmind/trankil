@@ -1,0 +1,51 @@
+{
+  "trankil": {
+    "home": {
+      "tagline": "Tout le web, sur une page tranquille."
+    },
+    "search": {
+      "label": "Rechercher",
+      "placeholder": "Cherchez, ou tapez ! pour un raccourci",
+      "submit": "Rechercher",
+      "clear": "Effacer",
+      "shortcut": "Appuyez sur / pour chercher depuis n’importe où"
+    },
+    "try": {
+      "label": "Essayez",
+      "movies": "movies with charlie cox",
+      "currency": "12 € in yen",
+      "weather": "weather tomorrow",
+      "math": "sqrt(2)*pi",
+      "time": "time in tokyo"
+    },
+    "toggle": {
+      "label": "Basculer entre clair et sombre"
+    },
+    "footer": {
+      "private": "Pas de pistage, pas de pub",
+      "proxy": "Les requêtes passent par votre proxy",
+      "theme": "thème Trankil"
+    },
+    "header": {
+      "status": "Hébergé chez vous",
+      "nav": "Instance",
+      "engines": "Moteurs",
+      "store": "Boutique"
+    },
+    "result": {
+      "engines": "moteurs"
+    },
+    "sitelinks": {
+      "label": "Pages de {host}",
+      "more": "Autres résultats sur {host}"
+    },
+    "related": {
+      "title": "Recherches associées"
+    }
+  },
+  "search-templates": {
+    "tabs": {
+      "web": "Tout"
+    }
+  }
+}

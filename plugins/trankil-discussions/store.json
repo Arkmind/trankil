@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Discussions",
+  "description": "\"best self hosted search engine\", \"searxng vs degoog\" or \"plex alternatives\" lists the forum threads worth reading: Reddit threads from your results (opened through your Redlib if set), Lemmy posts and Hacker News stories, with comment counts.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

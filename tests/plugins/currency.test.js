@@ -1,0 +1,160 @@
+import { describe, expect, test } from "bun:test";
+import { callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
+
+const { slot, routes, bank, mod } = await loadPlugin("trankil-currency");
+const { parseQuery, parseAmount } = mod;
+
+const SERIES = {
+  amount: 1,
+  base: "EUR",
+  start_date: "2026-11-20",
+  end_date: "2026-12-18",
+  rates: {
+    "2026-11-20": { JPY: 159.58 },
+    "2026-12-01": { JPY: 162.71 },
+    "2026-12-18": { JPY: 161.08 },
+  },
+};
+
+const frankfurter = () => fakeFetch([[/api\.frankfurter\.dev\/v1\/\d{4}-\d{2}-\d{2}\.\.\?base=EUR&symbols=JPY/, SERIES]]);
+
+describe("trankil-currency parsing", () => {
+  test.each([
+    ["12 € in yen", { amount: 12, from: "EUR", to: "JPY" }],
+    ["12€ to jpy", { amount: 12, from: "EUR", to: "JPY" }],
+    ["$100 in eur", { amount: 100, from: "USD", to: "EUR" }],
+    ["100 usd en euros", { amount: 100, from: "USD", to: "EUR", lang: "fr" }],
+    ["1 000,50 eur to chf", { amount: 1000.5, from: "EUR", to: "CHF" }],
+    ["1,250 gbp in usd", { amount: 1250, from: "GBP", to: "USD" }],
+    ["eur to usd", { amount: 1, from: "EUR", to: "USD" }],
+    ["20 swiss francs in euros", { amount: 20, from: "CHF", to: "EUR" }],
+  ])("%s", (query, expected) => {
+    expect(parseQuery(query)).toEqual(expected);
+  });
+
+  test.each(["5 miles in km", "10 kgs to lbs", "eur in eur", "12 € 5 in yen", "weather tomorrow", "100 xyz in eur"])(
+    "ignores %s",
+    (query) => {
+      expect(slot.trigger(query)).toBe(false);
+    },
+  );
+
+  test("amount parsing", () => {
+    expect(parseAmount("12,5")).toBe(12.5);
+    expect(parseAmount("1.234.567")).toBe(1234567);
+    expect(parseAmount("0")).toBe(null);
+  });
+});
+
+describe("trankil-currency in French", () => {
+  const fr = (amount, from, to) => ({ amount, from, to, lang: "fr" });
+
+  test.each([
+    ["12 € en yen", fr(12, "EUR", "JPY")],
+    ["100 dollars en euros", fr(100, "USD", "EUR")],
+    ["50 eur en usd", fr(50, "EUR", "USD")],
+    ["convertir 50 livres en euros", fr(50, "GBP", "EUR")],
+    ["50 livres en euros", fr(50, "GBP", "EUR")],
+    ["12,5 € en livres", fr(12.5, "EUR", "GBP")],
+    ["100 € en livres sterling", fr(100, "EUR", "GBP")],
+    ["10 livres turques en euros", fr(10, "TRY", "EUR")],
+    ["taux de change euro dollar", fr(1, "EUR", "USD")],
+    ["taux de change eur/usd", fr(1, "EUR", "USD")],
+    ["taux euro dollar", fr(1, "EUR", "USD")],
+    ["cours du dollar en euro", fr(1, "USD", "EUR")],
+    ["convertisseur euro dollar", fr(1, "EUR", "USD")],
+    ["combien font 20 euros en dollars", fr(20, "EUR", "USD")],
+    ["Combien fait 20 € en $ ?", fr(20, "EUR", "USD")],
+    ["20 euros ça fait combien en dollars", fr(20, "EUR", "USD")],
+    ["20 euros c’est combien en dollars", fr(20, "EUR", "USD")],
+    ["20 euros = combien de dollars", fr(20, "EUR", "USD")],
+    ["combien de dollars pour 20 euros", fr(20, "EUR", "USD")],
+    ["combien de yens pour 100 euros", fr(100, "EUR", "JPY")],
+    ["un euro en dollar", fr(1, "EUR", "USD")],
+    ["euro en dollar", fr(1, "EUR", "USD")],
+    ["1 000 euros en dollars", fr(1000, "EUR", "USD")],
+    ["1 000,50 € en $", fr(1000.5, "EUR", "USD")],
+    ["1,500 euros en dollars", fr(1.5, "EUR", "USD")],
+    ["100 dollars canadiens en euros", fr(100, "CAD", "EUR")],
+    ["100 dollars américains en euros", fr(100, "USD", "EUR")],
+    ["50 francs suisses en euros", fr(50, "CHF", "EUR")],
+    ["100 couronnes suédoises en euros", fr(100, "SEK", "EUR")],
+    ["100 reais en euros", fr(100, "BRL", "EUR")],
+  ])("%s", (query, expected) => {
+    expect(parseQuery(query)).toEqual(expected);
+  });
+
+  test.each([
+    ["12 € in yen", 12],
+    ["conversion euro dollar", 1],
+    ["1,500 eur to usd", 1500],
+  ])("%s keeps the page language", (query, amount) => {
+    const parsed = parseQuery(query);
+    expect(parsed.amount).toBe(amount);
+    expect(parsed.lang).toBeUndefined();
+  });
+
+  test.each(["10 livres en kg", "livres en anglais", "euro dollar", "eur/usd", "taux de change", "cours de l'euro", "1 bitcoin en euros", "taux d'intérêt", "cours d'anglais en ligne"])(
+    "ignores %s",
+    (query) => {
+      expect(slot.trigger(query)).toBe(false);
+    },
+  );
+
+  test("answers in French on an English page, with French amounts and the swap link in French", async () => {
+    const frBank = await readLocale("trankil-currency", "fr");
+    const saved = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: frBank });
+    try {
+      const fetch = frankfurter();
+      const out = await slot.execute("12 € en yen", fakeContext({ fetch, locale: "en-US" }));
+      expect(out.html).toContain("12 euros, ça fait");
+      expect(out.html).toContain("1\u202f933\u00a0¥");
+      expect(out.html).toContain("1 EUR = 161,08 JPY · taux BCE du 18 déc.");
+      expect(out.html).toContain("Entre 159,58 et 162,71");
+      expect(out.html).toContain("Banque centrale européenne");
+      expect(out.html).toContain(">Inverser les devises</a>");
+      expect(out.html).toContain('href="?q=12%20JPY%20en%20EUR"');
+      expect(out.html).toContain('data-locale="fr-FR"');
+      expect(out.html).toContain(">7 J<");
+      expect(out.html).not.toContain("{{ t:");
+    } finally {
+      slot.t = saved;
+    }
+  });
+});
+
+describe("trankil-currency rendering", () => {
+  test("shows the converted amount, the ECB rate, the trend and the source", async () => {
+    const fetch = frankfurter();
+    const out = await slot.execute("12 € in yen", fakeContext({ fetch }));
+    const html = resolveTemplates(out.html, bank);
+    expect(fetch.calls).toHaveLength(1);
+    expect(html).toContain('data-tk="currency"');
+    expect(html).toContain("12 euros equals");
+    expect(html).toContain("¥1,933");
+    expect(html).toContain("1 EUR = 161.08 JPY · ECB rate, Dec 18");
+    expect(html).toContain("Range 159.58 to 162.71");
+    expect(html).toContain('class="tk-spark"');
+    expect(html).toContain("Frankfurter · European Central Bank");
+    expect(html).toContain('href="?q=12%20JPY%20in%20EUR"');
+    expect(html).toContain('data-range="1m"');
+  });
+
+  test("renders nothing when the rate service fails", async () => {
+    const fetch = fakeFetch([[/frankfurter/, new Response("nope", { status: 503 })]]);
+    const out = await slot.execute("12 € in yen", fakeContext({ fetch }));
+    expect(out.html).toBe("");
+  });
+
+  test("series route validates input and returns a path", async () => {
+    slot.init(fakePluginContext({ fetch: frankfurter() }));
+    expect((await callRoute(routes, "get", "/series", { from: "EUR", to: "XXX" })).status).toBe(400);
+    const { status, body } = await callRoute(routes, "get", "/series", { from: "EUR", to: "JPY", range: "1y" });
+    expect(status).toBe(200);
+    expect(body.ok).toBe(true);
+    expect(body.d.startsWith("M")).toBe(true);
+    expect(body.min).toBe(159.58);
+    expect(body.max).toBe(162.71);
+  });
+});

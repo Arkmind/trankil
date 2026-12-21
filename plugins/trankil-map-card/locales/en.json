@@ -1,0 +1,6 @@
+{
+  "trankil-map-card-slot": {
+    "name": "Trankil · Map card",
+    "description": "A small map above the results for searches about places. Needs Trankil · Maps, which holds the settings."
+  }
+}

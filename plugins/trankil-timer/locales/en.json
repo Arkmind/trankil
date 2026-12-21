@@ -1,0 +1,28 @@
+{
+  "trankil-timer-slot": {
+    "name": "Trankil · Timer",
+    "description": "A timer, a stopwatch and a pomodoro that run in your browser and ring softly.",
+    "label": "Timer",
+    "modeGroup": "Mode",
+    "modes": {
+      "timer": "Timer",
+      "stopwatch": "Stopwatch",
+      "pomodoro": "Pomodoro"
+    },
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "restart": "Restart",
+    "reset": "Reset",
+    "ready": "Ready when you are",
+    "rings": "Rings softly at {time}",
+    "paused": "Paused",
+    "done": "Time's up",
+    "started": "Started at {time}",
+    "focus": "Focus · round {n} of {rounds}",
+    "shortBreak": "Short break",
+    "longBreak": "Long break",
+    "aria": "{mode}, {percent} percent elapsed",
+    "ariaStopwatch": "Stopwatch, {time} elapsed"
+  }
+}

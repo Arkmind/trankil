@@ -1,0 +1,25 @@
+{
+  "trankil-random-slot": {
+    "name": "Trankil · Coin, dice & numbers",
+    "description": "Flip a coin, roll dice or draw a random number, in your browser.",
+    "label": "Coin, dice and random numbers",
+    "heads": "Heads",
+    "tails": "Tails",
+    "modes": {
+      "coin": "Coin",
+      "dice": "Dice",
+      "number": "Number"
+    },
+    "again": {
+      "coin": "Flip again",
+      "dice": "Roll again",
+      "number": "Draw again"
+    },
+    "count": {
+      "coin": { "one": "Flipped once this session", "other": "Flipped {n} times this session" },
+      "dice": { "one": "Rolled once this session", "other": "Rolled {n} times this session" },
+      "number": { "one": "Drawn once this session", "other": "Drawn {n} times this session" }
+    },
+    "between": "Between {min} and {max}"
+  }
+}

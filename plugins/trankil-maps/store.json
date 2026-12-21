@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Maps",
+  "description": "A Maps tab: places from OpenStreetMap (Nominatim or Photon) with opening hours, on an interactive map whose tiles are served and cached by your own instance.",
+  "version": "0.1.0",
+  "type": "tab",
+  "minDegoogVersion": "1.3.0"
+}

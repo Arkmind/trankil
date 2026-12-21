@@ -1,0 +1,4 @@
+eff-large-wordlist.txt is the EFF Large Wordlist for passphrases (https://www.eff.org/dice),
+by the Electronic Frontier Foundation, licensed under CC BY 3.0 US
+(https://creativecommons.org/licenses/by/3.0/us/). Dice numbers removed and the few
+hyphenated words dropped so that "-" can separate words.

@@ -1,0 +1,26 @@
+{
+  "trankil-npm-slot": {
+    "name": "Trankil · npm",
+    "description": "Fiche de paquet pour « npm <paquet> » : commande d’installation par gestionnaire, téléchargements hebdomadaires, dépendances, types et signaux de chaîne d’approvisionnement.",
+    "label": "Paquet npm",
+    "deprecated": "Obsolète",
+    "managers": "Gestionnaire de paquets",
+    "weekly": "Par semaine",
+    "deps": "Dépendances",
+    "types": "Types",
+    "typesBuiltin": "Intégrés",
+    "typesNone": "Aucun",
+    "noScripts": "Aucun script d’installation",
+    "scripts": "Exécute des scripts d’installation ({hooks})",
+    "provenance": "publié avec provenance",
+    "noProvenance": "sans attestation de provenance",
+    "source": "Registre npm",
+    "changelog": "Journal des versions",
+    "settings": {
+      "manager": {
+        "label": "Gestionnaire de paquets par défaut",
+        "description": "La commande d’installation affichée d’abord. Les visiteurs peuvent changer sur la carte."
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Colour",
+  "description": "\"#5b8a72\", \"rgb(91, 138, 114)\", \"hsl(149, 21%, 45%)\" or \"color teal\" shows the colour with its RGB and HSL values, the nearest colour name, seven darker and lighter shades to click through, and how readable white or black text is on it (WCAG contrast). Computed on your instance, nothing is sent.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}

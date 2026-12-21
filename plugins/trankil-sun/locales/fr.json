@@ -1,0 +1,41 @@
+{
+  "trankil-sun-slot": {
+    "name": "Trankil · Lever et coucher du soleil",
+    "description": "Lever et coucher du soleil, durée du jour et heure dorée pour un lieu, calculés sur l’instance.",
+    "label": "Lever et coucher du soleil à {place}",
+    "placeDay": "{place} · {day}",
+    "sunrise": "Lever",
+    "sunset": "Coucher",
+    "dayLength": "Durée du jour",
+    "duration": "{h} h {m}",
+    "path": "Course du soleil : lever à {rise}, coucher à {set}.",
+    "pathUp": "Course du soleil : il reste levé toute la journée.",
+    "pathDown": "Course du soleil : il reste sous l’horizon toute la journée.",
+    "now": {
+      "beforeSunrise": "Le soleil n’est pas encore levé.",
+      "morning": "Nous sommes en milieu de matinée.",
+      "midday": "Il est environ midi.",
+      "afternoon": "Nous sommes l’après-midi.",
+      "afterSunset": "Le soleil est couché."
+    },
+    "when": {
+      "today": "aujourd’hui",
+      "tomorrow": "demain",
+      "yesterday": "hier"
+    },
+    "shortest": "Le jour le plus court, c’est {when}.",
+    "longest": "Le jour le plus long, c’est {when}.",
+    "longer": "Les jours rallongent, de {min} min par jour.",
+    "shorter": "Les jours raccourcissent, de {min} min par jour.",
+    "longerLittle": "Les jours rallongent, de moins d’une minute par jour.",
+    "shorterLittle": "Les jours raccourcissent, de moins d’une minute par jour.",
+    "goldenEvening": "Heure dorée à partir de {time}.",
+    "goldenMorning": "Heure dorée jusqu’à {time}.",
+    "goldenBoth": "Heure dorée jusqu’à {morning}, puis à partir de {evening}.",
+    "lowSun": "Le soleil reste bas toute la journée : lumière dorée du lever au coucher.",
+    "noSet": "Le soleil ne se couche pas.",
+    "noRise": "Le soleil ne se lève pas.",
+    "computed": "Calculé sur cette instance",
+    "more": "Carte de la course du soleil"
+  }
+}

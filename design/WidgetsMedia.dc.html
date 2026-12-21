@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trankil · Widgets · Media</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&amp;family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.it{break-inside:avoid;margin:0 0 32px;display:flex;flex-direction:column;gap:10px}
+.q{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q b{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+.w{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.h{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.m{margin:0;color:var(--mut);font-size:13px;line-height:1.45}
+.p{margin:0;font-size:14px;line-height:1.55;color:var(--ink2)}
+.src{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accSoft);border-color:var(--accLine);color:var(--accInk);font-weight:600}
+.row{display:flex;align-items:center;gap:12px}
+.wrap{display:flex;flex-wrap:wrap;gap:6px}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.tile{border-radius:12px;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;box-sizing:border-box;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;line-height:1.05;flex-shrink:0}
+.av{width:40px;height:40px;border-radius:50%;background:var(--raised);color:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:700;flex-shrink:0}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+</style>
+</helmet>
+<div style="{{vars}}; background: var(--bg); color: var(--ink); font-family: Figtree, system-ui, sans-serif; width: 1440px; min-height: 1410px; box-sizing: border-box; padding: 56px 56px 32px">
+  <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+    <div>
+      <p class="lab">Widgets · 1 of 4</p>
+      <h1 style="margin: 8px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 52px; font-weight: 600; letter-spacing: -0.03em; line-height: 1">Movies, shows &amp; media</h1>
+      <p style="margin: 12px 0 0; font-size: 17px; color: var(--mut); max-width: 760px">Shown above the links when the query is about something to watch, hear, read or play. Each one checks your own servers first.</p>
+    </div>
+    <button class="ib" aria-label="{{toggleLabel}}" onClick="{{toggle}}">
+      <sc-if value="{{dark}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+      <sc-if value="{{light}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+    </button>
+  </header>
+
+  <div style="column-count: 3; column-gap: 24px; margin-top: 44px">
+
+    <div class="it">
+      <div class="q">When you type <b>stardust 2007</b></div>
+      <section class="w">
+        <div class="row" style="align-items: flex-start; gap: 16px">
+          <div class="tile" style="width: 96px; height: 142px; background: #1F3557; color: #F4E3A1; font-size: 17px">Stardust</div>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <h2 class="h">Stardust</h2>
+            <p class="m">2007 · Fantasy, adventure · 2 h 7 min · PG-13</p>
+            <div class="row" style="gap: 10px; margin-top: 4px">
+              <svg width="46" height="46" viewBox="0 0 46 46" role="img" aria-label="User score 71 percent"><circle cx="23" cy="23" r="19" style="fill: none; stroke: var(--raised); stroke-width: 5"></circle><circle cx="23" cy="23" r="19" transform="rotate(-90 23 23)" style="fill: none; stroke: var(--acc); stroke-width: 5; stroke-dasharray: 85 120; stroke-linecap: round"></circle><text x="23" y="28" text-anchor="middle" style="font-family: Figtree, sans-serif; font-size: 14px; font-weight: 700; fill: var(--ink)">71</text></svg>
+              <span class="m">TMDB user score</span>
+            </div>
+            <p class="m">Directed by Matthew Vaughn</p>
+          </div>
+        </div>
+        <p class="p">A young man crosses the wall around his village to bring back a fallen star for the girl he loves, and finds the star is a woman named Yvaine.</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <div class="row" style="gap: 10px"><span class="av">CC</span><span style="font-size: 13px; line-height: 1.3"><b>Charlie Cox</b><br><span style="color: var(--mut)">Tristan</span></span></div>
+          <div class="row" style="gap: 10px"><span class="av">CD</span><span style="font-size: 13px; line-height: 1.3"><b>Claire Danes</b><br><span style="color: var(--mut)">Yvaine</span></span></div>
+          <div class="row" style="gap: 10px"><span class="av">MP</span><span style="font-size: 13px; line-height: 1.3"><b>Michelle Pfeiffer</b><br><span style="color: var(--mut)">Lamia</span></span></div>
+          <div class="row" style="gap: 10px"><span class="av">RD</span><span style="font-size: 13px; line-height: 1.3"><b>Robert De Niro</b><br><span style="color: var(--mut)">Captain Shakespeare</span></span></div>
+        </div>
+        <p class="lab">Where to watch</p>
+        <div class="wrap">
+          <a href="#" class="chip on"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"></path></svg>On Seedy</a>
+          <a href="#" class="chip">Paramount+</a>
+          <a href="#" class="chip">Rent · Apple TV</a>
+        </div>
+        <div class="src"><span>TMDB · JustWatch FR</span><a href="#" style="color: var(--accInk); text-decoration: none">Watch trailer</a></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>daredevil born again</b></div>
+      <section class="w">
+        <div class="row" style="gap: 14px">
+          <div class="tile" style="width: 64px; height: 92px; background: #6E1F24; color: #F3D9C9; font-size: 11px">Daredevil: Born Again</div>
+          <div style="flex: 1; min-width: 0">
+            <h2 class="h">Daredevil: Born Again</h2>
+            <p class="m" style="margin-top: 4px">Series · 2025 to now · Disney+ · Crime, superhero</p>
+          </div>
+        </div>
+        <div class="wrap">
+          <button class="chip on">Season 1</button>
+          <button class="chip">Season 2</button>
+        </div>
+        <div>
+          <div class="row" style="justify-content: space-between"><span style="font-size: 14px; font-weight: 600">You’ve watched 3 of 9</span><span class="m">from Seedy</span></div>
+          <div style="display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; margin-top: 10px">
+            <span style="height: 34px; border-radius: 9px; background: var(--acc); color: var(--onAcc); display: grid; place-items: center; font-size: 12px; font-weight: 700">1</span>
+            <span style="height: 34px; border-radius: 9px; background: var(--acc); color: var(--onAcc); display: grid; place-items: center; font-size: 12px; font-weight: 700">2</span>
+            <span style="height: 34px; border-radius: 9px; background: var(--acc); color: var(--onAcc); display: grid; place-items: center; font-size: 12px; font-weight: 700">3</span>
+            <span style="height: 34px; border-radius: 9px; border: 2px solid var(--warm); color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 700; box-sizing: border-box">4</span>
+            <span style="height: 34px; border-radius: 9px; background: var(--raised); color: var(--mut); display: grid; place-items: center; font-size: 12px">5</span>
+            <span style="height: 34px; border-radius: 9px; background: var(--raised); color: var(--mut); display: grid; place-items: center; font-size: 12px">6</span>
+            <span style="height: 34px; border-radius: 9px; background: var(--raised); color: var(--mut); display: grid; place-items: center; font-size: 12px">7</span>
+            <span style="height: 34px; border-radius: 9px; background: var(--raised); color: var(--mut); display: grid; place-items: center; font-size: 12px">8</span>
+            <span style="height: 34px; border-radius: 9px; background: var(--raised); color: var(--mut); display: grid; place-items: center; font-size: 12px">9</span>
+          </div>
+        </div>
+        <div class="row" style="padding: 12px; border-radius: 16px; background: var(--raised)">
+          <div style="flex: 1"><div style="font-size: 14px; font-weight: 600">Up next: S1 · E4</div><div class="m">First aired 11 March 2025</div></div>
+          <button class="ib" aria-label="Play episode 4" style="background: var(--acc); color: var(--onAcc); border: 0"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"></path></svg></button>
+        </div>
+        <div class="src"><span>TMDB · Seedy</span><span>Notify me of new episodes</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>cinema tonight</b></div>
+      <section class="w">
+        <h2 class="h">Showtimes near you</h2>
+        <div class="wrap">
+          <button class="chip on">The Quiet Harbour</button>
+          <button class="chip">Paper Moons</button>
+          <button class="chip">North of Nowhere</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div>
+            <div class="row" style="justify-content: space-between"><b style="font-size: 15px">Ciné Calme</b><span class="m">600 m</span></div>
+            <div class="wrap" style="margin-top: 8px"><a href="#" class="chip">16:30</a><a href="#" class="chip">18:45 · VO</a><a href="#" class="chip on">21:00 · VO</a></div>
+          </div>
+          <div style="border-top: 1px solid var(--line); padding-top: 12px">
+            <div class="row" style="justify-content: space-between"><b style="font-size: 15px">Le Studio des Pentes</b><span class="m">1.2 km</span></div>
+            <div class="wrap" style="margin-top: 8px"><a href="#" class="chip">17:15</a><a href="#" class="chip">20:10</a><a href="#" class="chip">22:20 · VO</a></div>
+          </div>
+        </div>
+        <div class="src"><span>Allociné listings · Sunday 20 Dec</span><span>VO = original language</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>daft punk</b></div>
+      <section class="w">
+        <div class="row" style="gap: 14px">
+          <div style="width: 64px; height: 64px; border-radius: 50%; background: #2A2A2E; color: #F2C14E; display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 700; flex-shrink: 0">DP</div>
+          <div><h2 class="h">Daft Punk</h2><p class="m" style="margin-top: 4px">French electronic duo · 1993 to 2021</p></div>
+        </div>
+        <p class="p">Thomas Bangalter and Guy-Manuel de Homem-Christo, the Paris pair behind French house, the robot helmets and Random Access Memories.</p>
+        <p class="lab">Albums</p>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+          <div><div class="tile" style="width: 100%; aspect-ratio: 1; background: #1D1D20; color: #E8E3D9; font-size: 13px">Homework</div><div class="m" style="margin-top: 6px">1997</div></div>
+          <div><div class="tile" style="width: 100%; aspect-ratio: 1; background: #233B6E; color: #F5D97A; font-size: 13px">Discovery</div><div class="m" style="margin-top: 6px">2001</div></div>
+          <div><div class="tile" style="width: 100%; aspect-ratio: 1; background: #E7E1D3; color: #1D1D20; font-size: 13px">Human After All</div><div class="m" style="margin-top: 6px">2005</div></div>
+          <div><div class="tile" style="width: 100%; aspect-ratio: 1; background: #3B3326; color: #E9CF95; font-size: 13px">Random Access Memories</div><div class="m" style="margin-top: 6px">2013</div></div>
+        </div>
+        <p class="lab">Listen</p>
+        <div class="wrap"><a href="#" class="chip on">On Seedy</a><a href="#" class="chip">Spotify</a><a href="#" class="chip">Deezer</a><a href="#" class="chip">Qobuz</a></div>
+        <div class="src"><span>MusicBrainz · Wikipedia</span><span>Discography</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>the hobbit book</b></div>
+      <section class="w">
+        <div class="row" style="align-items: flex-start; gap: 16px">
+          <div class="tile" style="width: 84px; height: 126px; background: #3F5A3A; color: #F1E6C8; font-size: 15px">The Hobbit</div>
+          <div style="flex: 1; min-width: 0">
+            <h2 class="h">The Hobbit</h2>
+            <p class="m" style="margin-top: 4px">J. R. R. Tolkien · 1937 · Fantasy novel</p>
+            <p class="p" style="margin-top: 10px">Bilbo Baggins, who likes his armchair, is talked into a long walk east with thirteen dwarves and a wizard to rob a dragon.</p>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <a href="#" class="chip on" style="justify-content: center">Borrow</a>
+          <a href="#" class="chip" style="justify-content: center">Find a library</a>
+          <a href="#" class="chip" style="justify-content: center">Editions</a>
+        </div>
+        <div class="src"><span>Open Library · WorldCat</span><span>Part of Middle-earth</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>hollow knight silksong</b></div>
+      <section class="w">
+        <div style="height: 120px; border-radius: 16px; background: #2B2236; position: relative; overflow: hidden; padding: 16px; box-sizing: border-box; display: flex; align-items: flex-end">
+          <svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="M0 120 L0 80 Q60 60 110 82 T220 74 T330 86 T400 70 L400 120 Z" fill="#3E2F4E"></path><path d="M0 120 L0 98 Q80 84 160 100 T300 96 T400 92 L400 120 Z" fill="#514063"></path></svg>
+          <span style="position: relative; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 700; color: #F1E3F2">Hollow Knight: Silksong</span>
+        </div>
+        <p class="m">Team Cherry · Released 4 September 2025 · Action, metroidvania</p>
+        <div class="wrap"><span class="chip">PC</span><span class="chip">Switch 2</span><span class="chip">Switch</span><span class="chip">PS5</span><span class="chip">PS4</span><span class="chip">Xbox</span></div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div class="row" style="justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: var(--raised)"><span style="font-size: 14px; font-weight: 600">Steam</span><span style="font-size: 14px">19,50 €</span></div>
+          <div class="row" style="justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: var(--raised)"><span style="font-size: 14px; font-weight: 600">GOG <span class="m">· DRM-free</span></span><span style="font-size: 14px">19,50 €</span></div>
+        </div>
+        <div class="src"><span>IGDB · IsThereAnyDeal</span><span>Price history</span></div>
+      </section>
+    </div>
+
+    <div class="it">
+      <div class="q">When you type <b>frieren anime</b></div>
+      <section class="w">
+        <div class="row" style="align-items: flex-start; gap: 16px">
+          <div class="tile" style="width: 84px; height: 120px; background: #D9E4EC; color: #2E4A5E; font-size: 13px">Frieren</div>
+          <div style="flex: 1; min-width: 0">
+            <h2 class="h">Frieren: Beyond Journey’s End</h2>
+            <p class="m" style="margin-top: 4px">TV · 2023 · Madhouse · 28 episodes</p>
+            <div class="wrap" style="margin-top: 10px"><span class="chip">Adventure</span><span class="chip">Drama</span><span class="chip">Fantasy</span></div>
+          </div>
+        </div>
+        <p class="p">After the hero’s party wins, the elf mage who outlives them all sets out to understand the friends she barely got to know.</p>
+        <div class="row" style="padding: 12px; border-radius: 16px; background: var(--raised)">
+          <div style="flex: 1"><div style="font-size: 14px; font-weight: 600">Season 2 is out</div><div class="m">Tracked on your AniList</div></div>
+          <a href="#" class="chip on">Open list</a>
+        </div>
+        <div class="src"><span>AniList · Jikan</span><span>Where to stream</span></div>
+      </section>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1410}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dark: null }; }
+  renderVals() {
+    const dark = this.state.dark === null ? (this.props.dark ?? true) : this.state.dark;
+    const L = { bg:'#F3F1EA', card:'#FFFFFF', raised:'#F1EEE6', ink:'#1F2B25', ink2:'#35423B', mut:'#59645E', line:'#E1DDD1', acc:'#3D6B55', accInk:'#2F5D47', accLine:'#B9CFC1', onAcc:'#FFFFFF', accSoft:'#DCE8DF', warm:'#D98B5F' };
+    const D = { bg:'#0F1417', card:'#182025', raised:'#222C32', ink:'#E6EAE5', ink2:'#CBD2CD', mut:'#9DA8A2', line:'#2A353B', acc:'#8FC7A8', accInk:'#9FD3B6', accLine:'#2F5442', onAcc:'#0F1417', accSoft:'#1E362C', warm:'#F0B48A' };
+    const t = dark ? D : L;
+    return {
+      vars: Object.keys(t).map((k) => '--' + k + ':' + t[k]).join(';'), dark, light: !dark,
+      toggle: () => this.setState({ dark: !dark }),
+      toggleLabel: dark ? 'Switch to light theme' : 'Switch to dark theme'
+    };
+  }
+}
+</script>
+</body>
+</html>

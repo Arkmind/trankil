@@ -1,0 +1,9 @@
+{
+  "trankil-answer-slot": {
+    "name": "Trankil · Quick answer",
+    "description": "Answers “what is”, “who is” and “why” questions with the opening lines of the matching Wikipedia article.",
+    "label": "Quick answer",
+    "quick": "Quick answer",
+    "more": "Read more"
+  }
+}
