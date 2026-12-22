@@ -22,7 +22,7 @@ export const findSeries = async (context, parsed, loc, minVotes) => {
   });
   const now = today();
   const titles = (r) => [r.name, r.original_name];
-  const fits = parsed.generic || parsed.intent === "count" ? (r) => exactTitle(parsed.term, titles(r)) : (r) => titleMatches(parsed.term, titles(r));
+  const fits = parsed.generic || parsed.exact || parsed.intent === "count" ? (r) => exactTitle(parsed.term, titles(r)) : (r) => titleMatches(parsed.term, titles(r));
   const exact = (r) => titles(r).some((t) => norm(t) === norm(parsed.term));
   const hits = (data?.results || [])
     .filter((r) => r?.id && fits(r))

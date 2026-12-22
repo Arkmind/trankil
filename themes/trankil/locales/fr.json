@@ -12,11 +12,11 @@
     },
     "try": {
       "label": "Essayez",
-      "movies": "movies with charlie cox",
-      "currency": "12 € in yen",
-      "weather": "weather tomorrow",
+      "movies": "films avec charlie cox",
+      "currency": "12 € en yens",
+      "weather": "météo demain",
       "math": "sqrt(2)*pi",
-      "time": "time in tokyo"
+      "time": "heure à tokyo"
     },
     "toggle": {
       "label": "Basculer entre clair et sombre"

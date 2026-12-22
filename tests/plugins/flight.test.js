@@ -69,6 +69,12 @@ describe("trankil-flight parsing", () => {
     ["6e 1234", { iata: "6E", number: "1234" }],
     ["af 7644 today", { iata: "AF", number: "7644" }],
     ["af 7644 tomorrow", { iata: "AF", number: "7644", day: 1 }],
+    ["easyjet 4801", { iata: "U2", number: "4801" }],
+    ["Air France 7644", { iata: "AF", number: "7644" }],
+    ["air france af 7644", { iata: "AF", number: "7644" }],
+    ["ryanair FR 1234", { iata: "FR", number: "1234" }],
+    ["british airways 304", { iata: "BA", number: "304" }],
+    ["flight united 93", { iata: "UA", number: "93" }],
   ])("%s", (query, expected) => {
     expect(parseQuery(query)).toEqual(expected);
   });
@@ -101,6 +107,9 @@ describe("trankil-flight parsing", () => {
     ["vol af 7644 demain", { day: 1 }],
     ["vol af 7644 hier", { day: -1 }],
     ["vol afr 7644", {}],
+    ["numéro de vol af 7644", {}],
+    ["vol air france 7644", {}],
+    ["statut du vol Air France 7644 demain", { day: 1 }],
   ])("French: %s", (query, extra) => {
     expect(parseQuery(query)).toEqual({ iata: "AF", number: "7644", ...extra, lang: "fr" });
     configure();
@@ -139,6 +148,13 @@ describe("trankil-flight parsing", () => {
     "le fr 24",
     "af 7644 plan des sièges",
     "vol paris new york",
+    "delta 8",
+    "delta 9 thc",
+    "united 93",
+    "lot 123",
+    "swiss 1291",
+    "air france",
+    "easyjet 12",
   ])("ignores %s", (query) => {
     configure();
     expect(slot.trigger(query)).toBe(false);

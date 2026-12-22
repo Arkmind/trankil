@@ -44,8 +44,10 @@ const _phase = (t) => {
   return "afternoon";
 };
 
+const _hour = (locale) => (new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hour12 ? "numeric" : "2-digit");
+
 const _time = (ms, place, locale) =>
-  ms === null ? "–" : new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: place.tz }).format(ms);
+  ms === null ? "–" : new Intl.DateTimeFormat(locale, { hour: _hour(locale), minute: "2-digit", timeZone: place.tz }).format(Math.round(ms / MINUTE_MS) * MINUTE_MS);
 
 const _duration = (tr, ms, locale) => {
   let h = Math.floor(ms / HOUR_MS);
@@ -61,7 +63,10 @@ const _when = (slot, k, today, locale) => {
   if (k === 0) return _plain(slot, "when.today", {}, locale);
   if (k === 1) return _plain(slot, "when.tomorrow", {}, locale);
   if (k === -1) return _plain(slot, "when.yesterday", {}, locale);
-  return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(Date.UTC(today.y, today.m - 1, today.d + k, 12));
+  const ms = Date.UTC(today.y, today.m - 1, today.d + k, 12);
+  if (k > 1 && k < 7) return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(ms);
+  const year = new Date(ms).getUTCFullYear() !== today.y ? { year: "numeric" } : {};
+  return new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", ...year, timeZone: "UTC" }).format(ms);
 };
 
 const _dayName = (slot, offset, today, target, targetMs, locale) => {
@@ -70,9 +75,9 @@ const _dayName = (slot, offset, today, target, targetMs, locale) => {
   return new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", ...year, timeZone: "UTC" }).format(targetMs);
 };
 
-export const seasonNote = (place, today) => {
+export const seasonNote = (place, today, offset = 0) => {
   const lengths = [];
-  for (let k = -1; k <= EXTREMUM_WINDOW + 1; k++) lengths.push(dayLength(solarNoonOf(today, place.lon, k), place.lat, place.lon));
+  for (let k = -1; k <= EXTREMUM_WINDOW + 1; k++) lengths.push(dayLength(solarNoonOf(today, place.lon, offset + k), place.lat, place.lon));
   for (let k = 0; k < EXTREMUM_WINDOW; k++) {
     const [prev, cur, next] = [lengths[k], lengths[k + 1], lengths[k + 2]];
     if (cur > 0 && cur < 24 * HOUR_MS && cur <= prev && cur < next) return { kind: "shortest", k };
@@ -106,15 +111,15 @@ const _svg = (tr, slot, times, isToday, now, place, locale) => {
   return `<svg class="tk-sun-path" viewBox="0 0 360 130" role="img" aria-label="${esc(label)}">${base}${marks}</svg>`;
 };
 
-const _note = (tr, slot, mode, times, today, place, locale) => {
+const _note = (tr, slot, mode, times, today, offset, place, locale) => {
   const sun = times[HORIZON];
   const golden = times[GOLDEN];
   const parts = [];
   if (sun.always) parts.push(tr(sun.always === "up" ? "noSet" : "noRise", {}, locale));
   else {
-    const season = seasonNote(place, today);
+    const season = seasonNote(place, today, offset);
     if (season?.kind === "shortest" || season?.kind === "longest") {
-      parts.push(tr(season.kind, { when: _when(slot, season.k, today, locale) }, locale));
+      parts.push(tr(season.kind, { when: _when(slot, offset + season.k, today, locale) }, locale));
     } else if (season) {
       parts.push(season.minutes < 1 ? tr(`${season.kind}Little`, {}, locale) : tr(season.kind, { min: season.minutes }, locale));
     }
@@ -149,7 +154,7 @@ export const render = (slot, place, parsed, locale, now = Date.now()) => {
   const body = `<p class="tk-m"${where ? ` title="${esc(where)}"` : ""}>${tr("placeDay", { place: place.name, day: dayName }, locale)}</p>
 ${_svg(tr, slot, times, offset === 0, now, place, locale)}
 <div class="tk-sun-tiles">${tile("sunrise", esc(_time(sun.rise, place, locale)))}${tile("dayLength", _duration(tr, length, locale))}${tile("sunset", esc(_time(sun.set, place, locale)))}</div>
-${_note(tr, slot, parsed.mode, times, today, place, locale)}`;
+${_note(tr, slot, parsed.mode, times, today, offset, place, locale)}`;
   const src = `<div class="tk-src"><span>${tr("computed", {}, locale)} · ${link(NOAA, "NOAA")}</span>${link(_sunCalcUrl(place, target), tr("more", {}, locale))}</div>`;
   return widget({ kind: KIND, label: tr("label", { place: place.name }, locale), data: { mode: parsed.mode }, body, src });
 };

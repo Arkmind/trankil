@@ -1,7 +1,7 @@
 {
   "name": "Trankil · Nutrition",
   "description": "\"calories in an apple\", \"banana nutrition\" or \"calories dans une pomme\" shows calories, carbs, sugars, fibre, protein and fat for a portion you pick, from a bundled copy of USDA FoodData Central's SR Legacy table (no key needed; a free key adds the rest of FoodData Central).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

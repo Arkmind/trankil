@@ -1,4 +1,5 @@
 import { fold } from "../_kit/kit.js";
+import { englishTerm } from "./foods-en.js";
 import { translate } from "./foods-fr.js";
 
 const ART_EN = "(?:an?\\s+|the\\s+|some\\s+)?";
@@ -121,7 +122,7 @@ export const parseQuery = (query, locale = "") => {
     if (words.some((w) => STOP.has(w.replace(/'/g, "")))) return null;
     const fr = translate(food, raw);
     const french = lang === "fr" || (lang === "any" && (fr.french || /^fr\b/i.test(String(locale))));
-    const term = (french ? fr.en : food).trim();
+    const term = (french ? fr.en : englishTerm(food) || food).trim();
     if (!term) return null;
     const name = french && (lang === "fr" || fr.hits) ? fr.fr : "";
     return { food, term, lang: french ? "fr" : "", name, quantity: amount.quantity };

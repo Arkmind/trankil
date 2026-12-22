@@ -19,7 +19,7 @@ export const MARKINGS = [
 ];
 
 const KEYWORD = /^(?:metronome|metronomes|metronom|metronomo|metrnome|metronone)$/;
-const FILLER = /^(?:online|free|gratuit|gratuitement|en|ligne|bpm|at|a|pour|de|du|d'un|un|une|le|la|avec|tempo|battements?|beats?|par|per|minute|min|pulsations?|piano|guitare|guitar|batterie|drums?|violon|violin|basse|bass|musique|music|chant|ukulele|simple|virtuel|virtual)$/;
+const FILLER = /^(?:online|free|for|the|with|noires?|gratuit|gratuitement|en|ligne|bpm|at|a|pour|de|du|d'un|un|une|le|la|avec|tempo|battements?|beats?|par|per|minute|min|pulsations?|piano|guitare|guitar|batterie|drums?|violon|violin|basse|bass|musique|music|chant|ukulele|simple|virtuel|virtual)$/;
 const TAP = /^(?:tap\s+tempo|tempo\s+tap(?:per)?|bpm\s+tap(?:per)?|tap\s+bpm|bpm\s+counter|(?:taper|tapoter|trouver|calculer|mesurer)\s+(?:le\s+)?(?:tempo|bpm)|compteur\s+(?:de\s+)?(?:bpm|tempo))$/;
 const FRENCH = /(?:^|\s)(?:gratuit|gratuitement|en\s+ligne|a|pour|de|du|d'un|un|une|le|la|avec|battements?|par|pulsations?|guitare|batterie|violon|basse|musique|chant|virtuel|temps|valse|taper|tapoter|trouver|calculer|mesurer|compteur)(?=\s|$)/;
 const ACCENTED = /métr[oô]nome|metrônome/i;

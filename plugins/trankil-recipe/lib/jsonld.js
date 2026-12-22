@@ -13,7 +13,14 @@ const SKIP_HOST = /(^|\.)(youtube\.com|youtu\.be|wikipedia\.org|wikimedia\.org|w
 const SKIP_PATH = /\.(pdf|jpe?g|png|gif|webp|avif|svg|mp4|webm|mp3|zip|gz|docx?|xlsx?|pptx?|json|xml|txt)$/i;
 const BINARY_TYPE = /^(image|video|audio|font)\/|^application\/(pdf|zip|gzip|octet-stream|json)/i;
 const LD_SCRIPT = /<script\b[^>]*\btype\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script\s*>/gi;
-const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const ENTITIES = {
+  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", shy: "", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“",
+  laquo: "«", raquo: "»", hellip: "…", ndash: "–", mdash: "—", middot: "·", bull: "•", deg: "°", euro: "€", copy: "©",
+  reg: "®", trade: "™", times: "×", frac12: "½", frac14: "¼", frac34: "¾", eacute: "é", Eacute: "É", egrave: "è",
+  Egrave: "È", ecirc: "ê", Ecirc: "Ê", euml: "ë", agrave: "à", Agrave: "À", acirc: "â", Acirc: "Â", auml: "ä", aring: "å",
+  ccedil: "ç", Ccedil: "Ç", icirc: "î", iuml: "ï", ocirc: "ô", Ocirc: "Ô", ouml: "ö", oslash: "ø", ugrave: "ù", ucirc: "û",
+  uuml: "ü", ntilde: "ñ", oelig: "œ", OElig: "Œ", aelig: "æ", szlig: "ß", iexcl: "¡", iquest: "¿",
+};
 
 const _privateV4 = (ip) => {
   const [a, b] = ip.split(".").map(Number);
@@ -188,7 +195,7 @@ export const jsonLdNodes = (html) => {
 export const typesOf = (node) =>
   [].concat(node?.["@type"] ?? []).map((t) => String(t).replace(/^.*[/:#]/, ""));
 
-export const isType = (node, types) => typesOf(node).some((t) => types.includes(t));
+export const isType = (node, types) => typesOf(node).some((t) => types.some((type) => type.toLowerCase() === t.toLowerCase()));
 
 export const makeResolver = (nodes) => {
   const byId = new Map();
@@ -210,7 +217,7 @@ export const cleanText = (value, max = 200) => {
         const code = entity[1].toLowerCase() === "x" ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10);
         return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : "";
       }
-      return ENTITIES[entity.toLowerCase()] ?? match;
+      return ENTITIES[entity] ?? ENTITIES[entity.toLowerCase()] ?? match;
     })
     .replace(/\s+/g, " ")
     .trim();

@@ -5,6 +5,8 @@
     "label": "Quick answer",
     "quick": "Quick answer",
     "more": "Read more",
+    "wikipedia": "Wikipedia",
+    "quoted": "“{title}”",
     "ai": {
       "found": "Wikipedia: {title}",
       "none": "No Wikipedia article for “{topic}”"

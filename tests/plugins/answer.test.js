@@ -70,7 +70,7 @@ describe("trankil-answer triggers", () => {
     ["what is apollo 11", "apollo 11"],
     ["how does a metasearch engine work", "metasearch engine"],
   ])("%s", (query, subject) => {
-    expect(parseQuery(query)).toEqual({ subject });
+    expect(parseQuery(query)).toEqual({ subject, lang: "en" });
   });
 
   test.each([
@@ -100,7 +100,7 @@ describe("trankil-answer triggers", () => {
     ["pourquoi le ciel est bleu", ["ciel", "bleu"], "fr"],
     ["Pourquoi le ciel est bleu ?", ["ciel", "bleu"], "fr"],
     ["pourquoi les feuilles tombent en automne", ["feuilles", "tombent", "automne"], "fr"],
-    ["why is the sky blue", ["sky", "blue"], undefined],
+    ["why is the sky blue", ["sky", "blue"], "en"],
   ])("why: %s", (query, terms, lang) => {
     const parsed = parseQuery(query);
     expect(parsed.kind).toBe("why");
@@ -181,6 +181,22 @@ describe("trankil-answer rendering", () => {
     expect(out.html).toContain('href="https://fr.wikipedia.org/wiki/Aqueduc"');
   });
 
+  test("an English question on a French page reads the English Wikipedia and answers in English", async () => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-answer", "fr") });
+    try {
+      const fetch = fakeFetch(routes());
+      const out = await slot.execute("who is charlie cox", fakeContext({ fetch, locale: "fr-FR" }));
+      expect(fetch.calls[0].url).toStartWith("https://en.wikipedia.org/");
+      expect(out.html).not.toContain("{{ t:");
+      expect(out.html).toContain("Charles Thomas Cox is an English actor.");
+      expect(out.html).toContain("<span>Wikipedia · “Charlie Cox”</span>");
+      expect(out.html).not.toContain("Réponse rapide");
+    } finally {
+      slot.t = t;
+    }
+  });
+
   test("a French question on an English page reads the French Wikipedia and answers in French", async () => {
     const t = slot.t;
     slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-answer", "fr") });
@@ -193,9 +209,27 @@ describe("trankil-answer rendering", () => {
       expect(out.html).toContain('<p class="tk-lab">Réponse rapide</p>');
       expect(out.html).toContain("Un aqueduc est un canal artificiel");
       expect(out.html).toContain(">Lire la suite</a>");
+      expect(out.html).toContain("<span>Wikipédia · « Aqueduc »</span>");
+      expect(out.html).not.toContain("Wikipedia ·");
     } finally {
       slot.t = t;
     }
+  });
+
+  test("the source names the article by its display title, not the capitalised page key", async () => {
+    const fetch = fakeFetch([
+      [`${EN}/w/rest.php/v1/search/title?q=iphone%2015%20pro&`, { pages: [{ id: 7, key: "IPhone_15_Pro", title: "IPhone 15 Pro", matched_title: null }] }],
+      [`${EN}/api/rest_v1/page/summary/IPhone_15_Pro`, {
+        type: "standard",
+        title: "IPhone 15 Pro",
+        displaytitle: '<span class="mw-page-title-main">iPhone 15 Pro</span>',
+        content_urls: { desktop: { page: "https://en.wikipedia.org/wiki/IPhone_15_Pro" } },
+        extract: "The iPhone 15 Pro and iPhone 15 Pro Max are smartphones developed and marketed by Apple.",
+      }],
+    ]);
+    const html = await run("what is the iphone 15 pro", fetch);
+    expect(html).toContain("Wikipedia · “iPhone 15 Pro”");
+    expect(html).not.toContain("“IPhone");
   });
 
   test("why questions take the first full-text hit whose title and excerpt carry the question's words", async () => {
@@ -225,7 +259,7 @@ describe("trankil-answer rendering", () => {
       ]);
       const out = await slot.execute("pourquoi le ciel est bleu", fakeContext({ fetch, locale: "en-US" }));
       expect(out.html).toContain("La couleur du ciel résulte de l&#39;interaction");
-      expect(out.html).toContain("Wikipedia · “Couleur du ciel”");
+      expect(out.html).toContain("Wikipédia · « Couleur du ciel »");
       expect(out.html).toContain('<p class="tk-lab">Réponse rapide</p>');
       const none = fakeFetch([[/search\/page/, { pages: [{ key: "Christian_Signol", title: "Christian Signol", excerpt: "ciel bleu" }] }]]);
       expect((await slot.execute("pourquoi le ciel est bleu", fakeContext({ fetch: none }))).html).toBe("");
@@ -233,6 +267,23 @@ describe("trankil-answer rendering", () => {
     } finally {
       slot.t = t;
     }
+  });
+
+  test("why questions skip articles about a named thing: the Dead Sea does not answer why the sea is salty", async () => {
+    const fetch = fakeFetch([
+      [
+        /search\/page\?q=pourquoi%20la%20mer%20est%20sal%C3%A9e&limit=5$/,
+        {
+          pages: [
+            { key: "Sébastien_Lecornu", title: "Sébastien Lecornu", excerpt: "ministre de la Transition écologique" },
+            { key: "Chlorure_de_sodium", title: "Chlorure de sodium", excerpt: "salé (mer salée)" },
+            { key: "Mer_Morte", title: "Mer Morte", excerpt: "autour de la mer Morte, sur Sciences et Avenir. « Pourquoi la mer Morte est-elle si salée »" },
+          ],
+        },
+      ],
+    ]);
+    expect((await slot.execute("pourquoi la mer est salée", fakeContext({ fetch }))).html).toBe("");
+    expect(fetch.calls).toHaveLength(1);
   });
 
   test("no answer when no title matches the question", async () => {

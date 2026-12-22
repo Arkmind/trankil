@@ -1,6 +1,6 @@
 import { SLOT_POSITIONS, esc, fetchJson, json, link, localize, makeT, offerAiTools, queryLocale, widget } from "./_kit/kit.js";
 import { toolsFor } from "./lib/ai.js";
-import { COUNTRIES, COUNTRY_CODES } from "./lib/countries.js";
+import { COUNTRIES, COUNTRY_CODES, REGIONS, namedIn, nationwide, regionName } from "./lib/countries.js";
 import { HOLIDAY_IDS, NAME_LANGS } from "./lib/names.js";
 import { MAX_YEAR, MIN_YEAR, parseQuery } from "./lib/parse.js";
 
@@ -45,7 +45,7 @@ const _namesFor = (locale, country) => {
   const lang = locale.split("-")[0].toLowerCase();
   const own = NAME_LANGS[country];
   const local = own ? own === lang : _localeCountry(locale) === country || LANG_COUNTRY[lang] === country;
-  if (local && lang !== "en") return "local";
+  if (local) return "local";
   return lang === "fr" ? "fr" : "en";
 };
 
@@ -53,7 +53,8 @@ const _name = (slot, h, names, locale) => {
   if (names === "local") return h.localName;
   const id = names === "fr" ? HOLIDAY_IDS[h.name] : "";
   const translated = id ? _plain(slot, `holidayNames.${id}`, {}, locale) : "";
-  return translated && !translated.endsWith(`holidayNames.${id}`) ? translated : h.name;
+  if (translated && !translated.endsWith(`holidayNames.${id}`)) return translated;
+  return names === "fr" && namedIn(h.counties, "fr") ? h.localName : h.name;
 };
 
 export const fetchHolidays = async (context, country, year) => {
@@ -68,7 +69,8 @@ export const fetchHolidays = async (context, country, year) => {
       date: h.date,
       name: String(h.name || h.localName || ""),
       localName: String(h.localName || h.name || ""),
-      global: h.global !== false,
+      global: h.global !== false || nationwide(country, h.counties),
+      counties: Array.isArray(h.counties) ? h.counties.filter((c) => typeof c === "string") : [],
       working: (h.types || ["Public"]).some((t) => WORKING_TYPES.has(t)),
     }));
   await _cache?.set(key, list);
@@ -104,7 +106,24 @@ const _countryName = (country, locale) => {
   }
 };
 
-const _icsUrl = (country, year, names) => `${_routeBase}/ics?country=${country}&year=${year}&names=${names}`;
+const _icsUrl = (country, year, names, region) => `${_routeBase}/ics?country=${country}&year=${year}&names=${names}${region ? `&region=${region}` : ""}`;
+
+const _key = (h) => `${h.date}:${h.localName}`;
+
+export const holidaysIn = (holidays, region = "") => {
+  const seen = new Set();
+  const shown = [];
+  for (const h of holidays) {
+    if (!h.global && !(region && h.counties?.includes(region))) continue;
+    if (seen.has(_key(h))) continue;
+    seen.add(_key(h));
+    shown.push({ ...h, global: true });
+  }
+  const regional = new Set(holidays.filter((h) => !seen.has(_key(h))).map((h) => h.localName)).size;
+  return { shown, regional };
+};
+
+const _placeName = (country, region, locale) => (region ? `${regionName(region, locale)}, ${_countryName(country, locale)}` : _countryName(country, locale));
 
 const _nextLine = (slot, tr, holiday, names, today, locale) => {
   if (!holiday) return "";
@@ -115,12 +134,12 @@ const _nextLine = (slot, tr, holiday, names, today, locale) => {
   return `<p class="tk-p tk-hol-next">${tr("next", { name, day: _day(holiday.date, locale), when }, locale)}</p>`;
 };
 
-const _render = (slot, country, year, holidays, locale, wantsNext = false) => {
+const _render = (slot, country, year, holidays, locale, wantsNext = false, region = "") => {
   const tr = makeT(slot, NS);
   const names = _namesFor(locale, country);
   const today = _iso(Date.now());
-  const shown = holidays.filter((h) => h.global);
-  const regional = new Set(holidays.filter((h) => !h.global).map((h) => h.localName)).size;
+  const { shown, regional } = holidaysIn(holidays, region);
+  const place = _placeName(country, region, locale);
   const next = shown.find((h) => h.date >= today)?.date;
   const rows = shown
     .map((h) => {
@@ -128,21 +147,21 @@ const _render = (slot, country, year, holidays, locale, wantsNext = false) => {
       return `<dt class="tk-m${cls}"><time datetime="${h.date}">${esc(_day(h.date, locale))}</time></dt><dd${cls ? ` class="${cls.trim()}"` : ""}>${esc(_name(slot, h, names, locale))}</dd>`;
     })
     .join("");
-  const bridges = bridgeDays(holidays);
+  const bridges = bridgeDays(shown);
   const notes = [];
   if (bridges.length) notes.push(tr("bridges", { days: bridges.map((d) => _day(d, locale)).join(", ").replace(/\.$/, "") }, locale));
   if (regional) notes.push(tr(regional === 1 ? "regionalOne" : "regional", { n: regional }, locale));
-  const body = `<h2 class="tk-h">${tr("heading", { country: _countryName(country, locale), year }, locale)}</h2>
+  const body = `<h2 class="tk-h">${tr("heading", { country: place, year }, locale)}</h2>
 ${wantsNext ? _nextLine(slot, tr, shown.find((h) => h.date >= today), names, today, locale) : ""}
 ${rows ? `<dl class="tk-hol-list">${rows}</dl>` : `<p class="tk-m">${tr("none", {}, locale)}</p>`}
 ${notes.length ? `<p class="tk-m">${notes.join(" ")}</p>` : ""}`;
-  const src = `<div class="tk-src"><span>${link(`https://date.nager.at/PublicHoliday/Country/${country}/${year}`, "Nager.Date")}</span><a href="${esc(_icsUrl(country, year, names))}" download="holidays-${country}-${year}.ics">${tr("calendar", {}, locale)}</a></div>`;
-  return widget({ kind: KIND, label: tr("label", { country: _countryName(country, locale), year }, locale), data: { country, year }, body, src });
+  const src = `<div class="tk-src"><span>${link(`https://date.nager.at/PublicHoliday/Country/${country}/${year}`, "Nager.Date")}</span><a href="${esc(_icsUrl(country, year, names, region))}" download="holidays-${region || country}-${year}.ics">${tr("calendar", {}, locale)}</a></div>`;
+  return widget({ kind: KIND, label: tr("label", { country: place, year }, locale), data: { country, year }, body, src });
 };
 
 const _icsText = (value) => String(value).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 
-export const toIcs = (country, year, holidays, names, nameOf = (h) => (names === "local" ? h.localName : h.name)) => {
+export const toIcs = (country, year, holidays, names, nameOf = (h) => (names === "local" ? h.localName : h.name), region = "") => {
   const stamp = `${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`;
   const lines = [
     "BEGIN:VCALENDAR",
@@ -150,9 +169,9 @@ export const toIcs = (country, year, holidays, names, nameOf = (h) => (names ===
     "PRODID:-//Trankil//Public holidays//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    `X-WR-CALNAME:${_icsText(`${country} ${year}`)}`,
+    `X-WR-CALNAME:${_icsText(`${region || country} ${year}`)}`,
   ];
-  for (const h of holidays.filter((x) => x.global)) {
+  for (const h of holidaysIn(holidays, region).shown) {
     const start = h.date.replace(/-/g, "");
     const end = _iso(_ms(h.date) + DAY_MS).replace(/-/g, "");
     lines.push(
@@ -224,7 +243,8 @@ export const slot = {
         year += 1;
         holidays = await fetchHolidays(context, country, year);
       }
-      return { html: localize(this, _render(this, country, year, holidays, locale, parsed.next), locale) };
+      const region = parsed.region && parsed.region.startsWith(`${country}-`) ? parsed.region : "";
+      return { html: localize(this, _render(this, country, year, holidays, locale, parsed.next, region), locale) };
     } catch (err) {
       console.debug(`[${NS}] ${err?.message || err}`);
       return { html: "" };
@@ -241,17 +261,21 @@ export const routes = [
       const country = String(params.get("country") || "").toUpperCase();
       const year = Number(params.get("year"));
       const names = String(params.get("names") || "en");
+      const region = String(params.get("region") || "").toUpperCase();
       if (!COUNTRIES.has(country) || !Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR || !NAME_MODES.has(names)) {
+        return json({ ok: false, error: "bad-request" }, 400);
+      }
+      if (region && !(REGIONS[region] && region.startsWith(`${country}-`))) {
         return json({ ok: false, error: "bad-request" }, 400);
       }
       try {
         const holidays = await fetchHolidays({ fetch: _routeFetch }, country, year);
         const nameOf = (h) => _name(slot, h, names, names === "fr" ? "fr-FR" : "en");
-        return new Response(toIcs(country, year, holidays, names, nameOf), {
+        return new Response(toIcs(country, year, holidays, names, nameOf, region), {
           status: 200,
           headers: {
             "Content-Type": "text/calendar; charset=utf-8",
-            "Content-Disposition": `attachment; filename="holidays-${country}-${year}.ics"`,
+            "Content-Disposition": `attachment; filename="holidays-${region || country}-${year}.ics"`,
             "Cache-Control": "public, max-age=86400",
           },
         });

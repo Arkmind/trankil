@@ -8,7 +8,7 @@ const code = await readFile(join(THEME, "results.js"), "utf-8");
 
 const lib = new Function(
   "t",
-  `${code}\nreturn { _isNavigational, _pickSitelinks, _shortTitle, _brandParts, _compact, _siteLabel };`,
+  `${code}\nreturn { _isNavigational, _pickSitelinks, _shortTitle, _brandParts, _compact, _siteLabel, _siteDomain, _sameSite, _anchorIndex };`,
 )(() => "");
 
 const row = (href, title = "", snippet = "") => ({ url: new URL(href), title, snippet });
@@ -33,7 +33,7 @@ describe("theme results.js: sitelinks", () => {
     expect(lib._isNavigational("hn thread", row("https://news.ycombinator.com/item?id=1"))).toBe(false);
   });
 
-  test("picks the other pages of the top result's site, www or not, without duplicates", () => {
+  test("picks the other pages of the top result's site, www, subdomains or not, without duplicates", () => {
     const rows = [
       row("https://trankilclothing.com/"),
       row("https://www.facebook.com/trankil"),
@@ -44,7 +44,58 @@ describe("theme results.js: sitelinks", () => {
       row("https://shop.trankilclothing.com/cart"),
     ];
     const picked = lib._pickSitelinks("trankil", rows).map((r) => r.url.pathname);
-    expect(picked).toEqual(["/collections", "/pages/notre-histoire"]);
+    expect(picked).toEqual(["/collections", "/pages/notre-histoire", "/cart"]);
+  });
+
+  test("a site's pages on its subdomains count, as for github", () => {
+    const rows = [
+      row("https://github.com/"),
+      row("https://github.com/github"),
+      row("https://gist.github.com/search?ref=simplesearch"),
+      row("https://help.github.com/"),
+      row("https://en.wikipedia.org/wiki/GitHub"),
+      row("https://docs.github.com/fr/get-started"),
+      row("https://www.githubstatus.com/"),
+    ];
+    expect(lib._pickSitelinks("github", rows).map((r) => r.url.hostname)).toEqual(["github.com", "gist.github.com", "help.github.com", "docs.github.com"]);
+  });
+
+  test("the site's home page a little lower, under a Wikipedia article, takes the sitelinks", () => {
+    const rows = [
+      row("https://en.wikipedia.org/wiki/GitHub"),
+      row("https://github.com/"),
+      row("https://github.com/github"),
+      row("https://github.com/login"),
+      row("https://en.wikipedia.org/wiki/GitHub_Copilot"),
+      row("https://gist.github.com/search?ref=simplesearch"),
+    ];
+    expect(lib._anchorIndex("github", rows)).toBe(1);
+    expect(lib._pickSitelinks("github", rows).map((r) => r.url.href)).toEqual(["https://github.com/github", "https://github.com/login", "https://gist.github.com/search?ref=simplesearch"]);
+  });
+
+  test("lower down only the site's own home page anchors, and never past the third result", () => {
+    const deep = [row("https://en.wikipedia.org/wiki/GitHub"), row("https://github.com/features"), row("https://github.com/a"), row("https://github.com/b")];
+    expect(lib._anchorIndex("github", deep)).toBe(-1);
+    const other = [row("https://en.wikipedia.org/wiki/Paris"), row("https://www.example.org/"), row("https://www.example.org/a"), row("https://www.example.org/b")];
+    expect(lib._anchorIndex("paris", other)).toBe(-1);
+    const far = [row("https://a.org/x"), row("https://b.org/y"), row("https://c.org/z"), row("https://github.com/"), row("https://github.com/a"), row("https://github.com/b")];
+    expect(lib._anchorIndex("github", far)).toBe(-1);
+    expect(lib._pickSitelinks("github", far)).toEqual([]);
+  });
+
+  test("the site is the registrable domain, and shared hosts keep each subdomain apart", () => {
+    expect(lib._siteDomain("www.bbc.co.uk")).toBe("bbc.co.uk");
+    expect(lib._siteDomain("news.bbc.co.uk")).toBe("bbc.co.uk");
+    expect(lib._siteDomain("www.service-public.gouv.fr")).toBe("service-public.gouv.fr");
+    expect(lib._siteDomain("fr.m.wikipedia.org")).toBe("wikipedia.org");
+    expect(lib._sameSite("www.bbc.co.uk", "news.bbc.co.uk")).toBe(true);
+    expect(lib._sameSite("impots.gouv.fr", "www.service-public.gouv.fr")).toBe(false);
+    expect(lib._sameSite("alice.github.io", "bob.github.io")).toBe(false);
+    expect(lib._sameSite("alice.github.io", "alice.github.io")).toBe(true);
+    expect(lib._sameSite("foo.blogspot.com", "bar.blogspot.com")).toBe(false);
+    expect(lib._sameSite("github.com", "githubstatus.com")).toBe(false);
+    const blogs = [row("https://alice.github.io/"), row("https://bob.github.io/a"), row("https://carol.github.io/b")];
+    expect(lib._pickSitelinks("alice", blogs)).toEqual([]);
   });
 
   test("needs at least two pages and keeps six at most", () => {
@@ -88,6 +139,23 @@ describe("theme results.js: wiring", () => {
   test("search.html loads it through the theme path", async () => {
     const html = await readFile(join(THEME, "search.html"), "utf-8");
     expect(html).toContain('<script src="__THEME_PATH__/results.js"></script>');
+  });
+
+  test("the home page's try chips search what they say, in each language", async () => {
+    const html = await readFile(join(THEME, "templates", "home-search.html"), "utf-8");
+    const chips = [...html.matchAll(/<a class="tk-try-chip" href="([^"]*)">([^<]*)<\/a>/g)];
+    expect(chips).toHaveLength(5);
+    const banks = Object.fromEntries(await Promise.all(["en", "fr"].map(async (lang) => [lang, JSON.parse(await readFile(join(THEME, "locales", `${lang}.json`), "utf-8"))])));
+    for (const [, href, label] of chips) {
+      const key = /^\{\{t:(trankil\.try\.[a-z]+)\}\}$/.exec(label)?.[1];
+      expect(key).toBeTruthy();
+      expect(href).toBe(`/search?q={{t:${key}}}`);
+      const [en, fr] = ["en", "fr"].map((lang) => key.split(".").reduce((node, part) => node?.[part], banks[lang]));
+      expect(typeof en).toBe("string");
+      expect(typeof fr).toBe("string");
+      expect(/["<>&#+]/.test(en + fr)).toBe(false);
+      if (key !== "trankil.try.math") expect(fr).not.toBe(en);
+    }
   });
 
   test("its strings exist in every theme locale", async () => {

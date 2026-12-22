@@ -16,6 +16,7 @@ const EN = new RegExp(
   [
     "^(?:(?<q1>random|strong|secure|safe|new)\\s+)?",
     "(?:(?<verb>generate|create|make)\\s+(?:an?\\s+)?(?:(?<q2>random|strong|secure|safe|new)\\s+)?)?",
+    "(?:(?<n2>\\d{1,3})\\s*-?\\s*(?<unit2>characters?|chars?|letters?|words?|digits?)\\s+(?:(?<q3>random|strong|secure|safe|new)\\s+)?)?",
     "(?<subject>password|passphrase|pass\\s+phrase|pin(?:\\s+code)?)",
     "(?:\\s+(?<gen>generator|gen|maker))?",
     "(?:\\s+(?:of\\s+|with\\s+)?(?<n>\\d{1,3})(?:\\s*(?<unit>characters?|chars?|letters?|words?|digits?))?)?$",
@@ -39,13 +40,13 @@ const FR = new RegExp(
   "u",
 );
 
-const _modeFor = (subject, qualifier, unit) => {
+const _modeFor = (subject, qualifier, unit, n) => {
   const s = fold(subject);
   const u = fold(unit);
   if (/^(?:pin|codes?\s)/.test(s) || /^(?:digit|chiffre)/.test(u)) return "pin";
   if (/^(?:pass\s*phrase|phrases?\s)/.test(s) || /^(?:word|mot)/.test(u)) return "passphrase";
   if (/^(?:char|caract|letter|lettre|signe)/.test(u) || /^(?:random|aleatoire|au\s+hasard)/.test(fold(qualifier))) return "random";
-  return "passphrase";
+  return n && !u && Number(n) > LENGTHS.passphrase.max ? "random" : "passphrase";
 };
 
 const _length = (mode, n) => {
@@ -59,10 +60,12 @@ export const parseQuery = (query) => {
   if (!q || q.length > 80) return null;
   const en = q.match(EN);
   if (en) {
-    const { q1, q2, verb, gen, subject, n, unit } = en.groups;
-    const qualifier = q1 || q2;
-    if (!qualifier && !verb && !gen) return null;
-    const mode = _modeFor(subject, qualifier, unit);
+    const { q1, q2, q3, verb, gen, subject, n2, unit2 } = en.groups;
+    const n = en.groups.n ?? n2;
+    const unit = en.groups.unit ?? unit2;
+    const qualifier = q1 || q2 || q3;
+    if (!qualifier && !verb && !gen && !(n && unit)) return null;
+    const mode = _modeFor(subject, qualifier, unit, n);
     const length = _length(mode, n);
     return length === null ? null : { mode, length };
   }
@@ -71,7 +74,7 @@ export const parseQuery = (query) => {
   const { gen, subject, q1, q2, n, unit } = fr.groups;
   const qualifier = q1 || q2;
   if (!gen && !qualifier && !(n && unit)) return null;
-  const mode = _modeFor(subject, qualifier, unit);
+  const mode = _modeFor(subject, qualifier, unit, n);
   const length = _length(mode, n);
   return length === null ? null : { mode, length, lang: "fr" };
 };

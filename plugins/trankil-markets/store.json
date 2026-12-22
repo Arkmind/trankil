@@ -1,7 +1,7 @@
 {
   "name": "Trankil · Markets",
   "description": "\"cac 40\", \"euro stoxx 50\", \"dow jones\" or \"nikkei 225\" shows the index from Yahoo Finance: last value, day change, open or closed, and a trend from one day to the full history. No API key needed.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

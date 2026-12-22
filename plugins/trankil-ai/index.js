@@ -10,6 +10,7 @@ import { DEFAULT_OFF, SECTION_OF, availableGroups, groupLabels } from "./lib/gro
 const NS = "trankil-ai-slot";
 const KIND = "ai";
 const MAX_QUERY = 500;
+const LANGS = Object.freeze(["en", "fr"]);
 
 export const CLIENT_KEYS = Object.freeze({
   failed: null,
@@ -185,10 +186,22 @@ const _raw = (slot, key, vars, locale) => {
   return typeof value === "string" ? value : full;
 };
 
-const _strings = (slot, locale) =>
-  JSON.stringify(Object.fromEntries(Object.entries(CLIENT_KEYS).map(([key, vars]) => [key, _raw(slot, `client.${key}`, vars, locale)])));
+const _stringMap = (slot, locale) =>
+  Object.fromEntries(Object.entries(CLIENT_KEYS).map(([key, vars]) => [key, _raw(slot, `client.${key}`, vars, locale)]));
 
-const _render = (slot, { token, where, host, locale, tools, labels = {} }) => {
+const _strings = (slot, locale) => JSON.stringify(_stringMap(slot, locale));
+
+const _base = (locale) => String(locale || "").split("-")[0].toLowerCase();
+
+const _otherLanguages = (slot, locale, page) =>
+  Object.fromEntries(
+    LANGS.filter((lang) => lang !== _base(locale)).map((lang) => {
+      const other = queryLocale(lang, page);
+      return [lang, { locale: other, strings: _stringMap(slot, other) }];
+    }),
+  );
+
+const _render = (slot, { token, where, host, locale, page, tools, labels = {} }) => {
   const tr = makeT(slot, NS);
   const { model } = config();
   const subtitle = tr(`here.${where}`, { model, host }, locale);
@@ -218,6 +231,7 @@ const _render = (slot, { token, where, host, locale, tools, labels = {} }) => {
       "tool-sections": JSON.stringify(Object.fromEntries(tools.map((group) => [group, SECTION_OF[group] || "more"]))),
       "tool-labels": JSON.stringify(labels),
       strings: _strings(slot, locale),
+      langs: JSON.stringify(_otherLanguages(slot, locale, page)),
     },
     body,
   });
@@ -228,6 +242,7 @@ export const slot = {
   name: "Trankil · AI mode",
   description: "AI mode: a chat in the right column that answers questions about the current results with your own model.",
   position: SLOT_POSITIONS.ABOVE_SIDEBAR,
+  slotPositions: [SLOT_POSITIONS.ABOVE_SIDEBAR, SLOT_POSITIONS.BELOW_SIDEBAR],
   waitForResults: true,
   settingsSchema,
 
@@ -261,7 +276,7 @@ export const slot = {
       const { where, host } = await whereIs(config().baseUrl);
       const tools = availableGroups(context?.authenticated === true);
       const labels = groupLabels(context?.authenticated === true);
-      return { html: localize(this, _render(this, { token, where, host, locale, tools, labels }), locale) };
+      return { html: localize(this, _render(this, { token, where, host, locale, page: context?.locale, tools, labels }), locale) };
     } catch (err) {
       console.debug(`[${NS}] ${err?.message || err}`);
       return { html: "" };

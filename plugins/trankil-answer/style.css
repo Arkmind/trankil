@@ -95,7 +95,8 @@
   color: var(--tk-mut);
 }
 
-.tk-mono {
+.tk-mono,
+.tk-mono * {
   font-family: var(--tk-font-mono);
 }
 

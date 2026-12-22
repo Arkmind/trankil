@@ -17,7 +17,7 @@ const BEST_BLOCK = new Set([
 
 const ART = "(?:(?:le|la|les)\\s+|l'\\s*)?";
 const PATTERNS = [
-  { kind: "best", re: /^(?:what(?:'s| is| are)\s+the\s+)?best\s+(?<subject>.+)$/iu },
+  { kind: "best", lang: "en", re: /^(?:what(?:'s| is| are)\s+the\s+)?best\s+(?<subject>.+)$/iu },
   {
     kind: "best",
     lang: "fr",
@@ -32,10 +32,10 @@ const PATTERNS = [
     lang: "fr",
     re: /^(?:alternatives?|equivalents?)(?:\s+(?:libres?|gratuites?|gratuits?|open\s*source|opensource|auto-hebergee?s?|auto-heberges?))?\s+(?:a|au|aux|de|du|d')\s*(?<subject>.+)$/iu,
   },
-  { kind: "alt", re: /^alternatives?(?:\s+(?:free|open\s*source|self-hosted))?\s+(?:to|for)\s+(?<subject>.+)$/iu },
-  { kind: "alt", re: /^(?<subject>.+?)\s+alternatives?$/iu },
-  { kind: "rec", re: /^recommendations?\s+(?:for|on)\s+(?<subject>.+)$/iu },
-  { kind: "rec", re: /^(?<subject>.+?)\s+recommendations?$/iu },
+  { kind: "alt", lang: "en", re: /^alternatives?(?:\s+(?:free|open\s*source|self-hosted))?\s+(?:to|for)\s+(?<subject>.+)$/iu },
+  { kind: "alt", lang: "en", re: /^(?<subject>.+?)\s+alternatives?$/iu },
+  { kind: "rec", lang: "en", re: /^recommendations?\s+(?:for|on)\s+(?<subject>.+)$/iu },
+  { kind: "rec", lang: "en", re: /^(?<subject>.+?)\s+recommendations?$/iu },
   { kind: "rec", lang: "fr", re: /^recommandations?\s+(?:de\s+|pour\s+|d'\s*)?(?<subject>.+)$/iu },
   { kind: "rec", lang: "fr", re: /^(?<subject>.+?)\s+(?:recommandations?|comparatif|avis)$/iu },
   { kind: "rec", lang: "fr", re: /^(?:comparatif|comparaison)\s+(?:des\s+|de\s+|du\s+|d'\s*)?(?<subject>.+)$/iu },
@@ -44,6 +44,7 @@ const PATTERNS = [
   { kind: "rec", lang: "fr", re: /^retours?\s+d'experiences?\s+(?:sur\s+|de\s+|du\s+|d'\s*)?(?<subject>.+)$/iu },
   { kind: "rec", lang: "fr", re: /^(?<subject>.+?)\s+retours?\s+d'experiences?$/iu },
 ];
+const SITE_TAIL = /\s+(?:sur\s+|on\s+)?(?:reddit|hacker\s*news|lemmy)$/iu;
 const OPINION = /^(?:(?:votre|vos)\s+)?avis\s+(?!de\s|d'|du\s|des\s)(?:sur\s+(?:le\s+|la\s+|les\s+|l'\s*)?)?/iu;
 
 const MAX_LEN = 90;
@@ -93,11 +94,19 @@ const _match = (q) => {
     const subject = _clean(_group(q, flat, re, "subject"));
     if (!_valid(subject)) return null;
     const words = subject.split(" ");
-    if (kind === "best" && (words.length < 2 || BEST_BLOCK.has(words[0].toLowerCase()))) return null;
+    if (kind === "best" && BEST_BLOCK.has(words[0].toLowerCase())) return null;
     if (!keywords(subject).length) return null;
-    return { kind, subject, term: subject, lang };
+    const term = kind === "alt" ? `${subject} alternative` : subject;
+    return kind === "best" && words.length < 2 ? { kind, subject, term, lang, loose: true } : { kind, subject, term, lang };
   }
   return null;
+};
+
+const _site = (q) => {
+  const m = _flat(q).match(SITE_TAIL);
+  if (!m) return null;
+  const inner = _match(q.slice(0, m.index).trim());
+  return inner && inner.kind !== "site" ? { ...inner, loose: false } : null;
 };
 
 export const parseQuery = (query) => {
@@ -113,8 +122,8 @@ export const parseQuery = (query) => {
     if (!_valid(subject) || !keywords(subject).length) return null;
     return { kind: "rec", subject, term: subject, lang: "fr" };
   }
-  const found = _match(q);
+  const found = _site(q) || _match(q);
   if (!found) return null;
-  const { lang, ...rest } = found;
-  return lang ? found : rest;
+  const { lang, loose, ...rest } = found;
+  return { ...rest, ...(lang ? { lang } : {}), ...(loose ? { loose } : {}) };
 };

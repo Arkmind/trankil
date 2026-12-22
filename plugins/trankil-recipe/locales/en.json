@@ -12,16 +12,16 @@
     },
     "empty": "No recipe here matches those filters.",
     "time": {
-      "minutes": "{m} min",
-      "hours": "{h} h",
-      "hoursMinutes": "{h} h {m} min"
+      "minutes": "{m} min",
+      "hours": "{h} h",
+      "hoursMinutes": "{h} h {m} min"
     },
-    "rating": "{value} ★",
+    "rating": "{value} ★",
     "source": "Recipe sites, read from schema.org",
     "more": "More on {host}",
     "servings": {
-      "one": "{count} serving",
-      "other": "{count} servings"
+      "one": "{count} serving",
+      "other": "{count} servings"
     },
     "ai": {
       "none": "No recipe found"

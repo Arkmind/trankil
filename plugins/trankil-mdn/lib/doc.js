@@ -3,6 +3,7 @@ const PRE = /<pre\b[^>]*class="([^"]*)"[^>]*>([\s\S]*?)<\/pre>/gi;
 const BRUSH = /\bbrush:\s*(js|javascript|ts|typescript|css|html|json|sh|bash)\b/i;
 const MAX_CODE_LINES = 10;
 const MAX_SUMMARY = 360;
+const FORMATTING = /<\/?(?:a|abbr|b|br|code|em|i|kbd|p|samp|span|strong|sub|sup|var)\b[^>]*>/gi;
 
 export const decode = (s) =>
   String(s ?? "").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
@@ -12,6 +13,8 @@ export const decode = (s) =>
   });
 
 const _strip = (s) => String(s).replace(/<[^>]*>/g, "");
+
+const _stripFormatting = (s) => String(s).replace(FORMATTING, "");
 
 const _lines = (html) =>
   decode(_strip(html))
@@ -35,8 +38,8 @@ export const pickCode = (body) => {
   return pick ? _cap(pick.lines) : "";
 };
 
-const _summary = (s) => {
-  const text = decode(_strip(s)).replace(/\s+/g, " ").trim();
+const _summary = (s, strip = _stripFormatting) => {
+  const text = decode(strip(s)).replace(/\s+/g, " ").trim();
   if (text.length <= MAX_SUMMARY) return text;
   const cut = text.slice(0, MAX_SUMMARY);
   const stop = cut.lastIndexOf(". ");
@@ -58,12 +61,12 @@ const _baseline = (doc) => {
 };
 
 export const extractDoc = (doc) => ({
-  title: decode(_strip(doc?.title || "")),
+  title: decode(_stripFormatting(doc?.title || "")),
   summary: _summary(doc?.summary || ""),
   baseline: _baseline(doc),
   compat: Array.isArray(doc?.browserCompat) && doc.browserCompat.length > 0,
   code: pickCode(doc?.body),
   syntax: _syntax(doc?.body),
-  returns: _summary(_section(doc?.body, "return_value")),
+  returns: _summary(_section(doc?.body, "return_value"), _strip),
   path: String(doc?.mdn_url || ""),
 });

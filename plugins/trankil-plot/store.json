@@ -1,7 +1,7 @@
 {
   "name": "Trankil · Plot",
   "description": "\"plot sin(x)/x\", \"graph x^2 from -3 to 3\" or \"y = 1/x\" draws the function with its axes, handles gaps and asymptotes, marks where it crosses x = 0, and lets you drag to pan and scroll to zoom. Evaluated by a built-in parser, no external service.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

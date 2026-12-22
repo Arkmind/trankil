@@ -16,7 +16,7 @@ const MAX_GLOSS = 40;
 const SHORT_WORDS = 3;
 // A cold LibreTranslate (first use of a language pair, a restarted worker) can take seconds. Past SLOW_MS the card
 // shows anyway and the browser finishes the translation through the plugin's route, which may wait ROUTE_TIMEOUT_MS.
-export const timing = { slowMs: 3000, routeTimeoutMs: 20000 };
+export const timing = { slowMs: 3000, routeTimeoutMs: 20000, glossMs: 1200 };
 const SLOW = Symbol("slow");
 // Below this detection confidence (LibreTranslate says 45 for "calme", 90 to 100 for clear words) the guess is a
 // coin toss: a visitor whose language isn't English most likely typed a word of their own language.
@@ -98,6 +98,14 @@ const _wiktionaryAlso = (wiki, lang) => {
 };
 
 const _words = (text) => text.trim().split(/\s+/).length;
+
+const _within = (promise, ms) => {
+  let timer;
+  const late = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+};
 
 const _also = (translation, original, candidates) => {
   const seen = new Set(
@@ -282,7 +290,7 @@ const _view = async (context, parsed, userLang) => {
     result = await _translate(context, parsed.text, from, target, alternatives);
   }
   if (!result.text) return null;
-  const glossed = wiki && from !== "auto" ? _wiktionaryAlso(await wiki, from) : { list: [], language: "" };
+  const glossed = wiki && from !== "auto" ? _wiktionaryAlso(await _within(wiki, timing.glossMs), from) : { list: [], language: "" };
   const also = _also(result.text, parsed.text, [...result.alternatives, ...glossed.list]);
   const usedWiki = glossed.list.length && also.some((a) => glossed.list.includes(a));
   return {

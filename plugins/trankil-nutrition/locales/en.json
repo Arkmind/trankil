@@ -281,7 +281,8 @@
       "bite": "bite",
       "fl": "fl",
       "quartered": "quartered",
-      "cup-slices": "cup slices"
+      "cup-slices": "cup slices",
+      "avocado": "avocado"
     },
     "ai": {
       "summary": "{food}: {kcal} kcal per {portion}",

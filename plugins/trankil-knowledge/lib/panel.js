@@ -5,6 +5,18 @@ export const NS = "trankil-knowledge-slot";
 export const KIND = "knowledge";
 
 const WORLD_HERITAGE = "Q9259";
+const NO_DIRECTIONS = new Set(["Q6256", "Q3624078", "Q5107", "Q7275"]);
+const FOCUS = {
+  height: ["height", "stature", "elevation"],
+  elevation: ["elevation", "height"],
+  population: ["population"],
+  area: ["area"],
+  born: ["born"],
+  died: ["died"],
+  spouse: ["spouse"],
+  founders: ["founders", "founded"],
+  headquarters: ["headquarters"],
+};
 const MAX_FACTS = 5;
 const MAX_PILLS = 3;
 const UNITS = {
@@ -22,6 +34,10 @@ const UNITS = {
 const METRIC = new Set(["Q11573", "Q828224", "Q174728", "Q712226", "Q25343", "Q35852"]);
 const ROMAN = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
 const EN_SUFFIX = { one: "st", two: "nd", few: "rd" };
+const FILM_JOBS = new Set([
+  "Q33999", "Q10800557", "Q10798782", "Q2405480", "Q2259451", "Q948329", "Q970153", "Q465501", "Q2526255",
+  "Q3455803", "Q28389", "Q3282637", "Q245068", "Q947873",
+]);
 
 export const BLOCKED_CLASSES = new Set(["Q11344", "Q4167410", "Q13406463", "Q4167836", "Q11266439", "Q577", "Q3186692", "Q47150325"]);
 
@@ -33,6 +49,8 @@ export const ENTITY_CLASSES = new Set([
   "Q9143", "Q3220391", "Q4438121", "Q476028", "Q12973014", "Q13393265", "Q847017", "Q3918", "Q875538",
   "Q902104", "Q431289", "Q167270", "Q95074", "Q15632617", "Q16521", "Q3231690", "Q19723451", "Q1656682",
   "Q178561", "Q46970", "Q1616075", "Q1110794", "Q1137809", "Q1331793", "Q15265344", "Q2085381",
+  "Q752783", "Q2133344", "Q198", "Q103495", "Q645883", "Q11446", "Q15056995", "Q18608583", "Q500834",
+  "Q13406554", "Q11032", "Q41298", "Q9135", "Q166142", "Q620615", "Q634", "Q3504248", "Q30014",
 ]);
 
 export const variantOf = (claims) => {
@@ -45,12 +63,21 @@ export const variantOf = (claims) => {
 
 export const labelIds = (variant, claims) => {
   if (variant === "person") return [...ids(claims, "P19", 1), ...ids(claims, "P20", 1), ...ids(claims, "P26", 2), ...ids(claims, "P800", 3)];
-  if (variant === "place") return [...ids(claims, "P131", 1), ...ids(claims, "P17", 1)];
+  if (variant === "place") return [...ids(claims, "P131", 1), ...ids(claims, "P17", 1), ..._currentIds(claims, "P36", 1)];
   return [
     ...ids(claims, "P112", 3), ...ids(claims, "P159", 1), ...ids(claims, "P57", 2), ...ids(claims, "P50", 2),
     ...ids(claims, "P178", 2), ...ids(claims, "P170", 2), ...ids(claims, "P141", 1),
   ];
 };
+
+const _currentIds = (claims, p, limit) =>
+  all(claims, p)
+    .filter((s) => !s.q?.P582)
+    .map((s) => s.value?.id)
+    .filter(Boolean)
+    .slice(0, limit);
+
+export const currentCapital = (claims) => _currentIds(claims, "P36", 1)[0] || "";
 
 const _roman = (n) => {
   let rest = n;
@@ -118,12 +145,12 @@ const _quantity = (claims, p, locale) => {
 const _population = (claims, locale, raw) => {
   const list = all(claims, "P1082");
   if (!list.length) return "";
-  const pick = list.find((s) => s.preferred) || [...list].sort((a, b) => (parseTime(b.q?.P585)?.year ?? 0) - (parseTime(a.q?.P585)?.year ?? 0))[0];
+  const year = (s) => parseTime(s.q?.P585)?.year ?? 0;
+  const pick = [...list].sort((a, b) => year(b) - year(a) || Number(b.preferred) - Number(a.preferred))[0];
   const n = Number(pick?.value?.amount);
   if (!Number.isFinite(n)) return "";
-  const year = parseTime(pick.q?.P585)?.year;
   const value = formatNumber(n, locale);
-  return year ? raw("withYear", { value, year }) : value;
+  return year(pick) ? raw("withYear", { value, year: year(pick) }) : value;
 };
 
 const _capitalize = (s) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : "");
@@ -157,6 +184,8 @@ const _personFacts = (claims, labels, locale, raw, now) => {
   if (spouses.length) facts.push(["spouse", spouses.join(", ")]);
   const works = _names(claims, "P800", labels, 3);
   if (works) facts.push(["knownFor", works]);
+  const stature = _quantity(claims, "P2048", locale);
+  if (stature) facts.push(["stature", stature]);
   const start = parseTime(first(claims, "P2031"));
   const end = parseTime(first(claims, "P2032"));
   if (start && start.year > 0) {
@@ -166,8 +195,10 @@ const _personFacts = (claims, labels, locale, raw, now) => {
   return facts;
 };
 
-const _placeFacts = (claims, locale, raw) => {
+const _placeFacts = (claims, labels, locale, raw) => {
   const facts = [];
+  const capital = labels[currentCapital(claims)];
+  if (capital) facts.push(["capital", capital]);
   const height = _quantity(claims, "P2048", locale);
   const elevation = height ? "" : _quantity(claims, "P2044", locale);
   if (height) facts.push(["height", height]);
@@ -188,10 +219,24 @@ const _placeFacts = (claims, locale, raw) => {
   return facts;
 };
 
+const _period = (start, end, locale, raw) => {
+  const from = formatTime(start, locale, raw);
+  const to = formatTime(end, locale, raw);
+  if (!from || !to) return from || "";
+  if (from === to) return from;
+  return raw(start.precision >= 11 && end.precision >= 11 ? "dateRange" : "activeRange", { start: from, end: to });
+};
+
 const _thingFacts = (claims, labels, locale, raw) => {
   const facts = [];
   const founded = parseTime(first(claims, "P571"));
   if (founded) facts.push(["founded", formatTime(founded, locale, raw)]);
+  const launched = parseTime(first(claims, "P619"));
+  if (launched) facts.push(["launched", formatTime(launched, locale, raw)]);
+  const date = parseTime(first(claims, "P585"));
+  if (date) facts.push(["date", formatTime(date, locale, raw)]);
+  const start = parseTime(first(claims, "P580"));
+  if (start) facts.push(["period", _period(start, parseTime(first(claims, "P582")), locale, raw)]);
   const released = all(claims, "P577")
     .map((s) => parseTime(s.value))
     .filter(Boolean)
@@ -208,15 +253,16 @@ const _thingFacts = (claims, labels, locale, raw) => {
   return facts;
 };
 
-export const factsFor = (data, locale, raw, now) => {
+export const factsFor = (data, locale, raw, now, focus = "") => {
   const { variant, claims, labels } = data;
   const list =
     variant === "person"
       ? _personFacts(claims, labels, locale, raw, now)
       : variant === "place"
-        ? _placeFacts(claims, locale, raw)
+        ? _placeFacts(claims, labels, locale, raw)
         : _thingFacts(claims, labels, locale, raw);
-  return list.filter(([, v]) => v).slice(0, MAX_FACTS);
+  const wanted = list.filter(([key, v]) => v && FOCUS[focus]?.includes(key));
+  return [...wanted, ...list.filter((fact) => fact[1] && !wanted.includes(fact))].slice(0, MAX_FACTS);
 };
 
 export const subtitleFor = (data) => {
@@ -228,6 +274,8 @@ export const subtitleFor = (data) => {
   const where = parts.join(", ");
   return [description, where].filter(Boolean).join(" · ");
 };
+
+const _filmPerson = (claims) => all(claims, "P106").some((s) => FILM_JOBS.has(s.value?.id));
 
 const _localChip = (query, label, on) =>
   `<a class="tk-chip${on ? " tk-on" : ""}" href="?q=${esc(encodeURIComponent(query))}">${label}</a>`;
@@ -248,12 +296,14 @@ export const pillsFor = (data, raw) => {
   const wikipedia = { href: data.url, label: tKey(NS, "pills.wikipedia") };
   const websitePill = site ? { href: site, label: tKey(NS, "pills.website") } : null;
   if (variant === "person") {
-    const tmdb = _id(claims, "P4985");
-    if (tmdb || first(claims, "P345")) pills.push({ query: raw("filmographyQuery", { name: data.title }), label: tKey(NS, "pills.filmography") });
+    const film = _filmPerson(claims);
+    const tmdb = film ? _id(claims, "P4985") : "";
+    if (film && (tmdb || first(claims, "P345"))) pills.push({ query: raw("filmographyQuery", { name: data.title }), label: tKey(NS, "pills.filmography") });
     pills.push(wikipedia);
     pills.push(tmdb ? { href: `https://www.themoviedb.org/person/${tmdb}`, label: "TMDB" } : websitePill);
   } else if (variant === "place") {
-    if (data.coords) pills.push({ href: _osm(data.coords), label: tKey(NS, "pills.directions"), osm: true });
+    const wide = all(claims, "P31").some((s) => NO_DIRECTIONS.has(s.value?.id));
+    if (data.coords && !wide) pills.push({ href: _osm(data.coords), label: tKey(NS, "pills.directions"), osm: true });
     pills.push(websitePill);
     const category = first(claims, "P373");
     if (typeof category === "string" && category) pills.push({ href: _commons(category), label: tKey(NS, "pills.photos") });
@@ -281,7 +331,7 @@ const _initials = (title) =>
     .join("");
 
 const _shape = (image) => {
-  const ratio = image?.width && image?.height ? image.width / image.height : 2;
+  const ratio = image?.width && image?.height ? image.width / image.height : 16 / 9;
   return ratio >= 2 ? "wide" : ratio >= 1.5 ? "mid" : "tall";
 };
 
@@ -297,8 +347,8 @@ const _avatar = (data, context) => {
   return `<div class="tk-kn-av" aria-hidden="true">${esc(_initials(data.title))}</div>`;
 };
 
-export const renderPanel = (data, { raw, locale, context, now }) => {
-  const facts = factsFor(data, locale, raw, now);
+export const renderPanel = (data, { raw, locale, context, now, focus }) => {
+  const facts = factsFor(data, locale, raw, now, focus);
   const pills = pillsFor(data, raw);
   const subtitle = subtitleFor(data);
   const title = `<h2 class="tk-h tk-kn-title"><a href="${esc(data.url)}" target="_blank" rel="noopener noreferrer">${esc(data.title)}</a></h2>`;
@@ -318,7 +368,7 @@ export const renderPanel = (data, { raw, locale, context, now }) => {
     data: { variant: data.variant, qid: data.qid },
     body,
     src: source({
-      names: ["Wikipedia", "Wikidata", ...(pills.some((p) => p.osm) ? ["OpenStreetMap"] : [])],
+      names: [tKey(NS, "pills.wikipedia"), "Wikidata", ...(pills.some((p) => p.osm) ? ["OpenStreetMap"] : [])],
       action: tKey(NS, "edit"),
       href: `https://www.wikidata.org/wiki/${data.qid}`,
     }),

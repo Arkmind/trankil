@@ -95,7 +95,8 @@
   color: var(--tk-mut);
 }
 
-.tk-mono {
+.tk-mono,
+.tk-mono * {
   font-family: var(--tk-font-mono);
 }
 
@@ -512,8 +513,14 @@
 
 .tk-w[data-tk="qr"] .tk-qr-wifi {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .tk-w[data-tk="qr"] .tk-qr-wifi {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .tk-w[data-tk="qr"] .tk-qr-wifi[hidden] {

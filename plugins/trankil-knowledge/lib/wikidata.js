@@ -31,6 +31,14 @@ export const fetchLabels = async (context, ids, lang) => {
   return out;
 };
 
+export const fetchSitelink = async (context, qid, lang) => {
+  if (!isQid(qid) || !/^[a-z]{2,3}$/.test(String(lang))) return "";
+  const site = `${lang}wiki`;
+  const data = await wikiJson(context, `${API}?action=wbgetentities&ids=${qid}&props=sitelinks&sitefilter=${site}&format=json`);
+  const title = data?.entities?.[qid]?.sitelinks?.[site]?.title;
+  return typeof title === "string" ? title.replace(/ /g, "_") : "";
+};
+
 const _slimValue = (value) => {
   if (value && typeof value === "object") {
     if (value.id) return { id: value.id };

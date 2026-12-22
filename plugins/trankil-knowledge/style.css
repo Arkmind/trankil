@@ -95,7 +95,8 @@
   color: var(--tk-mut);
 }
 
-.tk-mono {
+.tk-mono,
+.tk-mono * {
   font-family: var(--tk-font-mono);
 }
 
@@ -550,6 +551,7 @@
 }
 
 .tk-w[data-tk="knowledge"] .tk-kn-av.tk-kn-logo img {
+  box-sizing: border-box;
   object-fit: contain;
   object-position: center;
   padding: 10px;
@@ -627,4 +629,8 @@
 .tk-w[data-tk="knowledge"] .tk-kn-facts dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.tk-w[data-tk="knowledge"] .tk-src a {
+  white-space: nowrap;
 }

@@ -6,6 +6,7 @@ const URL_PARAM = "ai";
 const WIDE_CLASS = "tk-ai-wide";
 const SIDE_CLASS = "tk-ai-side";
 const PANELS_CLASS = "tk-ai-panels";
+const PIN_CLASS = "tk-ai-pin";
 const DESKTOP = "(min-width: 768px)";
 const WIDE_MIN_PX = 520;
 const WIDE_OVERLAY_PX = 420;
@@ -21,6 +22,9 @@ const MAX_TOKEN = 200_000;
 const SAVED_STATUS = new Set(["done", "stopped"]);
 const ENDED_STEPS = new Set(["done", "failed", "cut"]);
 const GROUP_ID = /^[a-z][a-z0-9-]{1,29}$/;
+const LOCALE_ID = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
+const MAX_LOCALE = 35;
+const MAX_STRING = 400;
 const SHOW_STEP = "show";
 const SECTION_IDS = Object.freeze(["search", "server", "media", "live", "places", "everyday", "code", "more"]);
 const OTHER_SECTION = "more";
@@ -369,6 +373,37 @@ const _readLabels = (text, available) => {
     const name = _str(label.name, MAX_LABEL);
     return name ? [[group, { name, desc: _str(label.desc, MAX_DESC) }]] : [];
   }));
+};
+
+const _isLocale = (value) => typeof value === "string" && value.length <= MAX_LOCALE && LOCALE_ID.test(value);
+
+const _base = (locale) => (typeof locale === "string" ? locale.split("-")[0].toLowerCase() : "");
+
+const _readLangs = (text, known) => {
+  const map = _parseJson(text, {});
+  return Object.fromEntries(Object.keys(_isRecord(map) ? map : {}).flatMap((lang) => {
+    const bank = _own(map, lang);
+    if (!/^[a-z]{2,3}$/.test(lang) || !_isRecord(bank) || !_isLocale(bank.locale) || _base(bank.locale) !== lang || !_isRecord(bank.strings)) return [];
+    const strings = Object.fromEntries(Object.keys(known).flatMap((key) => {
+      const value = _own(bank.strings, key);
+      return typeof value === "string" && value.length <= MAX_STRING ? [[key, value]] : [];
+    }));
+    return [[lang, { locale: bank.locale, strings }]];
+  }));
+};
+
+const _voice = (state, turn) => {
+  const base = _base(turn?.locale);
+  const bank = base && base !== _base(state.locale) ? _own(state.langs, base) : null;
+  if (!bank) return state;
+  const voices = state.voices || (state.voices = {});
+  if (!voices[base]) {
+    const voice = Object.create(state);
+    voice.S = { ...state.S, ...bank.strings };
+    voice.locale = bank.locale;
+    voices[base] = voice;
+  }
+  return voices[base];
 };
 
 const _toolChoice = (available, off, stored) =>
@@ -778,6 +813,7 @@ function _applyWide(state, on) {
 function _setWide(state, on) {
   _storeWide(on);
   _applyWide(state, on);
+  _placePanels(_movesPanels(state, true));
   _fit(state.input);
   _sizeTools(state);
   _follow(state);
@@ -814,6 +850,7 @@ const _ms = (value) => (typeof value === "number" && Number.isFinite(value) && v
 
 const _packTurn = (turn) => ({
   q: turn.q,
+  locale: _isLocale(turn.locale) ? turn.locale : "",
   text: turn.text,
   status: turn.status,
   ms: _ms(turn.ms),
@@ -853,6 +890,7 @@ const _unpackTurn = (raw) => {
   });
   return {
     q: raw.q,
+    locale: _isLocale(raw.locale) ? raw.locale : "",
     text: raw.text.slice(0, MAX_ANSWER),
     status: raw.status,
     error: "",
@@ -967,6 +1005,8 @@ const _stateOf = (card) => {
   const off = _readGroups(card.dataset.toolsOff).filter((group) => available.includes(group));
   const state = {
     card,
+    langs: _readLangs(card.dataset.langs, strings),
+    voices: null,
     key: _chatKey(ctx, location.search),
     savedAt: 0,
     ctx: card.dataset.ctx,
@@ -1202,8 +1242,9 @@ function _openTools(state, open, focusBack = false) {
     _sizeTools(state);
     const list = state.toolsPop.querySelector(".tk-ai-pop-list");
     if (list) list.scrollTop = 0;
+    state.toolsPop.scrollIntoView?.({ block: "nearest" });
     const typing = Boolean(window.matchMedia?.(FINE_POINTER).matches);
-    (typing ? state.toolsFind : state.toolsPop.querySelector("[data-group]:not([hidden])"))?.focus();
+    (typing ? state.toolsFind : state.toolsPop.querySelector("[data-group]:not([hidden])"))?.focus({ preventScroll: true });
   } else if (focusBack) state.toolsBtn.focus();
 }
 
@@ -1483,7 +1524,7 @@ function _paintRows(view, rows) {
 function _paintRun(state, turn) {
   const view = turn.view;
   if (!view) return;
-  const model = _timeline(state, turn, { cited: turn.cited || [], latest: state.turns[state.turns.length - 1] === turn, results: state.results });
+  const model = _timeline(_voice(state, turn), turn, { cited: turn.cited || [], latest: state.turns[state.turns.length - 1] === turn, results: state.results });
   view.run.hidden = model.hidden;
   if (model.hidden) return;
   view.run.dataset.state = model.state;
@@ -1504,18 +1545,19 @@ function _paintRun(state, turn) {
 
 function _paint(state, turn) {
   const { answer, meta, body, sources, tools, copy, retry } = turn.view;
+  const L = _voice(state, turn);
   const blocks = _blocks(turn.text, state.results.length);
   answer.dataset.state = turn.status;
-  body.replaceChildren(..._bodyNodes(state, blocks));
+  body.replaceChildren(..._bodyNodes(L, blocks));
   const cited = _cited(blocks).filter((n) => state.results[n - 1]?.url);
   turn.cited = cited;
   _paintRun(state, turn);
-  if (turn.status === "error") meta.textContent = state.S[turn.error] || state.S.failed || "";
-  else if (turn.status === "stopped" && !turn.text) meta.textContent = state.S.stoppedEmpty || "";
+  if (turn.status === "error") meta.textContent = L.S[turn.error] || L.S.failed || "";
+  else if (turn.status === "stopped" && !turn.text) meta.textContent = L.S.stoppedEmpty || "";
   else meta.textContent = "";
   meta.hidden = !meta.textContent;
   const settled = turn.status === "done" || turn.status === "stopped";
-  if (settled) _paintSources(state, sources, [...cited].sort((a, b) => a - b));
+  if (settled) _paintSources(L, sources, [...cited].sort((a, b) => a - b));
   sources.hidden = !settled || !cited.length;
   const last = state.turns[state.turns.length - 1] === turn;
   tools.hidden = turn.status === "wait" || turn.status === "stream";
@@ -1602,6 +1644,11 @@ const _readStream = async (state, turn, res, signal) => {
         turn.text += payload.t;
         turn.status = "stream";
         _repaint(state, turn);
+      } else if (event === "lang") {
+        if (_isLocale(payload?.locale)) {
+          turn.locale = payload.locale;
+          _repaint(state, turn);
+        }
       } else if (event === "reset") {
         turn.text = "";
         turn.write = null;
@@ -1721,7 +1768,7 @@ function _paintCards(state, turn) {
     }
     main.append(poster, text);
     row.append(main);
-    const tag = _cardTag(state, card, cards.rq);
+    const tag = _cardTag(_voice(state, turn), card, cards.rq);
     if (tag) row.append(tag);
     nodes.push(row);
   }
@@ -1741,13 +1788,15 @@ async function _request(state, button) {
     });
     ok = res.ok && (await res.json().catch(() => null))?.ok === true;
   } catch {}
-  button.textContent = (ok ? state.S.requested : state.S.requestFailed) || "";
+  const turn = _turnOf(state, button);
+  const L = _voice(state, turn);
+  button.textContent = (ok ? L.S.requested : L.S.requestFailed) || "";
   button.classList.toggle("tk-ai-tag-on", ok);
   if (!ok) {
     button.disabled = false;
     return;
   }
-  const item = _turnOf(state, button)?.cards?.items.find((card) => card.req?.t === button.dataset.t && String(card.req.id) === button.dataset.id);
+  const item = turn?.cards?.items.find((card) => card.req?.t === button.dataset.t && String(card.req.id) === button.dataset.id);
   if (item) item.sent = true;
   _saveChat(state);
 }
@@ -1824,6 +1873,7 @@ async function _ask(state, question) {
   if (state.busy || state.gone || (question !== null && _full(state))) return;
   const turn = {
     q: question,
+    locale: "",
     text: "",
     status: "wait",
     error: "",
@@ -2010,6 +2060,21 @@ const _panelsMove = (on) =>
   !document.getElementById("results-page")?.classList.contains("centered-mode") &&
   !document.getElementById("results-layout")?.classList.contains("media-mode");
 
+const _othersIn = (slot, card) => (slot ? [...slot.children].filter((el) => !el.hidden && !el.contains(card) && el.getClientRects().length > 0) : []);
+
+function _pin(state, on) {
+  const column = document.getElementById("sidebar-col");
+  const above = document.getElementById("slot-above-sidebar");
+  const below = document.getElementById("slot-below-sidebar");
+  const card = on && state && !state.card.hidden ? state.card : null;
+  const low = Boolean(card?.closest("#slot-below-sidebar"));
+  column?.classList.toggle(PIN_CLASS, Boolean(card) && !low && !_othersIn(above, card).length && !_othersIn(below, card).length);
+  below?.classList.toggle(PIN_CLASS, Boolean(card) && low && !_othersIn(below, card).length);
+}
+
+const _movesPanels = (state, on) =>
+  on && Boolean(state) && !state.card.hidden && (!state.card.closest("#slot-below-sidebar") || state.card.hasAttribute("data-wide"));
+
 function _placePanels(on) {
   const panels = document.getElementById("results-sidebar");
   const main = document.getElementById("results-main");
@@ -2047,7 +2112,8 @@ function _sync() {
     _show(state, on);
     _applyWide(state, on && _isWide());
   } else document.documentElement.classList.remove(WIDE_CLASS, SIDE_CLASS);
-  _placePanels(on && !state.card.hidden);
+  _placePanels(_movesPanels(state, on));
+  _pin(state, on);
   _syncBadges(on ? state : null);
 }
 

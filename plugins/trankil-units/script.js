@@ -37,8 +37,8 @@ const _format = (n, locale) => {
       : abs >= 1e15 || abs < 1e-6
         ? { notation: "scientific", maximumSignificantDigits: 6 }
         : abs >= 1
-          ? { maximumFractionDigits: 4 }
-          : { maximumSignificantDigits: 4 };
+          ? { maximumFractionDigits: 4, maximumSignificantDigits: 6, roundingPriority: "morePrecision" }
+          : { maximumSignificantDigits: 6 };
   return new Intl.NumberFormat(locale, opts).format(n);
 };
 

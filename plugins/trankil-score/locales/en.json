@@ -12,6 +12,12 @@
     "today": "Today",
     "matchday": "Matchday {n}",
     "round": "Round {n}",
+    "stage": {
+      "quarter": "Quarter-final",
+      "semi": "Semi-final",
+      "playoff": "Play-offs",
+      "final": "Final"
+    },
     "goal": "Goal · {player} ({team})",
     "penalty": "Goal · {player} ({team}), penalty",
     "ownGoal": "Own goal · {player} ({team})",

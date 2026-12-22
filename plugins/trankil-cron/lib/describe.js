@@ -1,4 +1,5 @@
 const MAX_LISTED_TIMES = 6;
+const MAX_LISTED_MINUTES = 12;
 const MAX_DURING_HOURS = 3;
 const MIN_RUN = 3;
 
@@ -64,6 +65,14 @@ export const describeCron = (parsed, tr, locale) => {
       const hours = list(H.values.map((h) => `${time(h, 0)}–${time(h, 59)}`));
       if (M.star) return tr("time.everyMinuteDuring", { hours }, locale);
       if (_stepAll(M, 0, 59)) return tr("time.everyNMinutesDuring", { n, hours }, locale);
+    }
+    if (!M.star && M.values.length * H.values.length <= MAX_LISTED_TIMES) {
+      specific = true;
+      return tr("time.at", { times: list(H.values.flatMap((h) => M.values.map((m) => time(h, m)))) }, locale);
+    }
+    if (H.star) {
+      const minutes = M.values.length <= MAX_LISTED_MINUTES ? list(M.values) : fieldText(M, 0, 59);
+      return tr("time.hourlyAtMinutes", { minutes }, locale);
     }
     return tr("time.generic", { minutes: fieldText(M, 0, 59), hours: fieldText(H, 0, 23) }, locale);
   };

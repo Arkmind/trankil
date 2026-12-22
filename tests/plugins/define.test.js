@@ -145,6 +145,7 @@ const SERENDIPITY_FR = `== {{langue|en}} ==
 const FR_RAW = /fr\.wiktionary\.org\/w\/index\.php\?title=/;
 const REST = /en\.wiktionary\.org\/api\/rest_v1\/page\/definition\//;
 const RAW = /en\.wiktionary\.org\/w\/index\.php\?title=/;
+const FR_SEARCH = /fr\.wiktionary\.org\/w\/api\.php\?action=query&list=search/;
 
 const _fresh = () => slot.init(fakePluginContext());
 
@@ -246,6 +247,25 @@ describe("trankil-define parsing", () => {
 });
 
 describe("trankil-define rendering", () => {
+  test("an English word asked in English on a French page reads in English", async () => {
+    _fresh();
+    const fetch = fakeFetch([
+      [REST, SERENE_DEF],
+      [RAW, SERENE_WIKI],
+    ]);
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-define", "fr") });
+    try {
+      const out = await slot.execute("define serene", fakeContext({ fetch, locale: "fr-FR" }));
+      expect(out.html).not.toContain("{{ t:");
+      expect(out.html).toContain('aria-label="Definition of serene"');
+      expect(out.html).toContain("Wiktionary");
+      expect(out.html).not.toContain("Wiktionnaire");
+    } finally {
+      slot.t = t;
+    }
+  });
+
   test("shows the word, IPA, meanings, synonyms, etymology and links to Wiktionary", async () => {
     _fresh();
     const fetch = fakeFetch([
@@ -383,6 +403,86 @@ describe("trankil-define rendering", () => {
     expect(out.html).toContain("https://fr.wiktionary.org/wiki/ephemere");
   });
 
+  test("an English word whose entry opens with a Translingual symbol shows its English meanings", async () => {
+    _fresh();
+    const fetch = fakeFetch([
+      [REST, {
+        en: [
+          { partOfSpeech: "Symbol", language: "Translingual", definitions: [{ definition: "ISO 639-2 &amp; ISO 639-3 language code for Kirundi." }] },
+          {
+            partOfSpeech: "Verb",
+            language: "English",
+            definitions: [
+              { definition: "To move swiftly.\n<ol><li>To move forward quickly upon two feet.", examples: ["Run, and you might still catch the train!"] },
+              { definition: "To move forward quickly upon two feet.", examples: ["Run, and you might still catch the train!"] },
+              { definition: "To move forward quickly upon two feet." },
+            ],
+          },
+          { partOfSpeech: "Noun", language: "English", definitions: [{ definition: "Act or instance of running." }] },
+        ],
+      }],
+      [RAW, ""],
+    ]);
+    const html = resolveTemplates((await slot.execute("define run", fakeContext({ fetch }))).html, bank);
+    expect(html).toContain('<p class="tk-lab">Verb</p>');
+    expect(html).toContain("<li>To move swiftly.</li>");
+    expect(html).toContain('<li>To move forward quickly upon two feet. <span class="tk-def-ex">“Run, and you might still catch the train!”</span></li>');
+    expect(html.match(/To move forward quickly/g)).toHaveLength(1);
+    expect(html).toContain('<p class="tk-lab">Noun</p>');
+    expect(html).not.toContain("Kirundi");
+    expect(html).toContain("#English");
+  });
+
+  test("a French word typed without its accents finds the accented entry", async () => {
+    _fresh();
+    const fetch = fakeFetch([
+      [/title=flaner&/, new Response("", { status: 404 })],
+      [FR_SEARCH, { query: { search: [{ title: "flaner" }, { title: "Flâner" }, { title: "flâner" }, { title: "flânerie" }] } }],
+      [/title=fl%C3%A2ner&/, RAPIDE_FR.replace(/rapide/g, "flâner")],
+    ]);
+    const out = await slot.execute("definition de flaner", fakeContext({ fetch }));
+    expect(out.html).toContain('lang="fr">flâner</h2>');
+    expect(out.html).toContain("https://fr.wiktionary.org/wiki/fl%C3%A2ner");
+    expect(fetch.calls.find((c) => FR_SEARCH.test(c.url)).url).toEndWith("&srsearch=flaner");
+    _fresh();
+    const german = "== {{langue|de}} ==\n=== {{S|adjectif|de}} ===\n'''ephemere''' {{pron|ˌefeˈmeːʁə|de}}\n# ''Accusatif féminin singulier de'' [[ephemer]].\n";
+    const notFrench = fakeFetch([
+      [/title=ephemere&/, german],
+      [FR_SEARCH, { query: { search: [{ title: "ephemere" }, { title: "éphémère" }, { title: "éphémères" }] } }],
+      [/title=%C3%A9ph%C3%A9m%C3%A8re&/, RAPIDE_FR.replace(/rapide/g, "éphémère")],
+    ]);
+    const shown = (await slot.execute("que veut dire ephemere", fakeContext({ fetch: notFrench }))).html;
+    expect(shown).toContain('lang="fr">éphémère</h2>');
+    expect(shown).not.toContain("Accusatif");
+    _fresh();
+    const accented = fakeFetch([[/title=%C3%A9ph%C3%A9m%C3%A8re&/, RAPIDE_FR.replace(/rapide/g, "éphémère")]]);
+    expect((await slot.execute("définition de éphémère", fakeContext({ fetch: accented }))).html).toContain(">éphémère</h2>");
+    expect(accented.calls).toHaveLength(1);
+  });
+
+  test("French Wiktionary usage labels, regions and ordinal suffixes read as words", async () => {
+    const { parseEntry } = await import("../../plugins/trankil-define/lib/frwiktionary.js");
+    const entry = parseEntry(
+      [
+        "== {{langue|fr}} ==",
+        "=== {{S|étymologie}} ===",
+        ": Du verbe normand flaner, passé en français au <small>XIX{{e}}</small> siècle.",
+        "",
+        "=== {{S|verbe|fr}} ===",
+        "'''flâner''' {{pron|flɑ.ne|fr}} {{i|fr}}",
+        "# Se [[promener]] sans [[but]].",
+        "# {{trans|fr}} {{Suisse|fr}} Donner, appliquer, sangler, flanquer.",
+        "# {{pronl|fr}} {{Wikipédia}} Se donner.",
+        "",
+      ].join("\n"),
+      "fr",
+    );
+    const texts = entry.parts[0].defs.map((d) => d.text);
+    expect(texts).toContain("(Transitif) (Suisse) Donner, appliquer, sangler, flanquer.");
+    expect(texts).toContain("(Pronominal) Se donner.");
+    expect(entry.etymology.map((p) => p.t ?? p.i).join("")).toContain("au XIXe siècle");
+  });
+
   test("falls back to the lowercase title and caches the entry", async () => {
     _fresh();
     const fetch = fakeFetch([
@@ -487,6 +587,7 @@ describe("trankil-define: the define_word tool for AI mode", () => {
       [REST, new Response('{"type":"not_found"}', { status: 404 })],
       [RAW, new Response("", { status: 404 })],
       [FR_RAW, new Response("", { status: 404 })],
+      [FR_SEARCH, { query: { search: [] } }],
     ]);
     const tool = await _tool(fetch);
     const out = await tool.run({ word: "zzzqqq" }, aiContext());
@@ -516,6 +617,7 @@ describe("trankil-define: the define_word tool for AI mode", () => {
       [REST, new Response("{}", { status: 404 })],
       [RAW, new Response("", { status: 404 })],
       [FR_RAW, new Response("", { status: 404 })],
+      [FR_SEARCH, { query: { search: [] } }],
     ]);
     await (await _tool(fetch)).run({ word: "a".repeat(500) }, aiContext());
     expect(fetch.calls.every((c) => !c.url.includes("a".repeat(61)))).toBe(true);

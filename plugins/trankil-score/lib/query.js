@@ -9,12 +9,15 @@ const WEEKDAYS = "lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche";
 const WHEN_NEXT = new RegExp(`^(?:demain(?: soir)?|ce week-?end|ce we|cette semaine|(?:ce )?(?:${WEEKDAYS})(?: soir)?)$`);
 const WHEN_LAST = /^(?:yesterday|hier(?: soir)?)$/;
 const WHEN_EN = /^(?:today|tonight|yesterday|live|now)$/;
+const ENGLISH_WHEN = /^(?:today|tonight|yesterday|now)$/;
+const NEXT_LAST_EN = "(?:next|last|latest) (?:match|matches|game|games|fixture|fixtures|result|results)";
+const ENGLISH_WORD = new RegExp(`^(?:results?|${NEXT_LAST_EN})$`);
 const WHEN = new RegExp(
   `\\s+(?:de |d')?(?:today|tonight|yesterday|live|now|aujourd'?hui|hier soir|hier|ce soir|en direct|en live|demain soir|demain|ce week-?end|ce we|cette semaine|(?:ce )?(?:${WEEKDAYS})(?: soir)?)$`,
 );
 
 const RESULT_FR = "resultats?|resulats?|resultas?|resulta";
-const NEXT_LAST = "(?:prochaine?|derniere?)s? (?:match|matchs|rencontre)";
+const NEXT_LAST = `(?:prochaine?|derniere?)s? (?:match|matchs|rencontre)|derniere?s? (?:${RESULT_FR})|${NEXT_LAST_EN}`;
 const NEUTRAL_WORD = /^(?:scores?|results?|match|live ?score|livescore)$/;
 const HEAD = new RegExp(
   `^(?:(?:le|les|la) )?(?<word>live ?score|livescore|scores?|results?|${RESULT_FR}|match|classement|${NEXT_LAST})` +
@@ -27,6 +30,8 @@ const Q_NEXT = /^(?:c'est quand|quand (?:est|a lieu|commence)|(?:a )?quelle heur
 const Q_PLAY = /^(?:quand|a quelle heure|contre qui|sur quelle chaine|ou) (?:joue|jouent|joue-t-il|joue-t-elle) (?:le |la |les |l' ?)?/;
 const Q_WON = /^qui a gagne (?:le match |la rencontre |le derby |le classique )?(?:entre )?(?:le |la |les |l' ?)?/;
 const Q_WHAT = /^(?:quel est|quel etait|quels sont|c'est quoi|c'etait quoi) (?=le |les |la )/;
+const Q_PLAY_EN = /^(?:when|what time) (?:do|does|will) (?:the )?/;
+const END_PLAY_EN = /\s+(?:play|plays|playing)(?:\s+(?:next|today|tonight|again))?$/;
 const END_PLAY = /\s+(?:joue|jouent)(?:-t-il|-t-elle| t il| t elle)?(?:\s+(?:quand|a quelle heure|contre qui|ce soir|aujourd'?hui|demain|ce week-?end))?$/;
 const END_Q = /\s+(?:a quelle heure|c'est quand|quand)$/;
 const ARTICLE = /^(?:the |le |la |les |l' ?)/;
@@ -55,17 +60,18 @@ const DENY = new Set(
     "du", "de", "des", "la", "le", "les", "un", "une", "the", "of", "for", "a", "au", "aux", "en", "et", "prochain",
     "prochaine", "dernier", "derniere", "final", "finale", "quel", "quelle", "quand", "qui", "streaming", "stream",
     "billet", "billets", "ticket", "tickets", "place", "places", "maillot", "replay", "resume", "highlights", "direct",
-    "live", "heure", "chaine", "compo", "composition", "pronostic", "pronostics", "cote", "cotes",
+    "live", "heure", "chaine", "compo", "composition", "pronostic", "pronostics", "cote", "cotes", "score", "scores", "next", "last", "latest", "game",
+    "resultat", "resultats", "point", "points",
   ].map(fold),
 );
 
 export const ALIASES = {
   om: "Marseille",
   ol: "Lyon",
-  psg: "Paris SG",
-  "paris sg": "Paris SG",
-  "paris saint-germain": "Paris SG",
-  "paris saint germain": "Paris SG",
+  psg: "Paris Saint-Germain",
+  "paris sg": "Paris Saint-Germain",
+  "paris saint-germain": "Paris Saint-Germain",
+  "paris saint germain": "Paris Saint-Germain",
   asse: "Saint-Etienne",
   "as saint-etienne": "Saint-Etienne",
   losc: "Lille",
@@ -91,6 +97,7 @@ export const ALIASES = {
   sco: "Angers",
   "angers sco": "Angers",
   hac: "Le Havre",
+  havre: "Le Havre",
   "le havre ac": "Le Havre",
   "stade brestois": "Brest",
   "stade de reims": "Reims",
@@ -129,7 +136,7 @@ export const ALIASES = {
 const CITY_ALIASES = new Set(["barcelone", "naples", "seville"]);
 const CLUBS = [
   "arsenal", "chelsea", "liverpool fc", "tottenham", "juventus", "real madrid", "atletico madrid", "manchester united",
-  "manchester city", "borussia dortmund", "ac milan", "paris fc", "fc barcelona",
+  "manchester city", "borussia dortmund", "ac milan", "paris fc", "fc barcelona", "le havre",
 ];
 const KNOWN = new Set([...Object.keys(ALIASES).filter((k) => !CITY_ALIASES.has(k)), ...CLUBS]);
 
@@ -163,7 +170,7 @@ const _validTeam = (team) => {
 };
 
 const _strip = (span) => {
-  const m = span.text.match(ARTICLE);
+  const m = ALIASES[span.text] || _known(span.text) ? null : span.text.match(ARTICLE);
   return m ? { text: span.text.slice(m[0].length), at: span.at + m[0].length } : span;
 };
 
@@ -175,7 +182,9 @@ const _pair = (span, left, right) => ({
   bare: true,
 });
 
-const _split = (span) => {
+const _named = (team, loose) => _known(team) || (loose && Boolean(ALIASES[team]));
+
+const _split = (span, intent) => {
   const sep = span.text.match(SEP);
   if (sep) {
     const a = { text: span.text.slice(0, sep.index), at: span.at };
@@ -187,17 +196,17 @@ const _split = (span) => {
   for (let i = 1; i < parts.length; i++) {
     const left = parts.slice(0, i).join(" ");
     const right = parts.slice(i).join(" ");
-    if (_known(left) && _known(right)) return _pair(span, left, right);
+    if (_named(left, intent) && _named(right, intent) && (_known(left) || _known(right))) return _pair(span, left, right);
   }
   const dash = span.text.match(/^([a-z0-9]+)-([a-z0-9]+)$/);
-  if (dash && _known(dash[1]) && _known(dash[2])) return _pair(span, dash[1], dash[2]);
+  if (dash && _named(dash[1], intent) && _named(dash[2], intent) && (_known(dash[1]) || _known(dash[2]))) return _pair(span, dash[1], dash[2]);
   return { teams: [span], guess: parts.length === 2 };
 };
 
 const _wantOf = (word) => {
   if (!word) return "";
-  if (/^prochaine?s?\b/.test(word) || WHEN_NEXT.test(word)) return "next";
-  if (/^(?:derniere?s?\b|results?$|resul)/.test(word) || WHEN_LAST.test(word)) return "last";
+  if (/^(?:prochaine?s?|next)\b/.test(word) || WHEN_NEXT.test(word)) return "next";
+  if (/^(?:derniere?s?\b|last\b|latest\b|results?$|resul)/.test(word) || WHEN_LAST.test(word)) return "last";
   return "";
 };
 
@@ -205,7 +214,7 @@ export const parseScoreQuery = (query) => {
   const map = _foldMap(query);
   const q = map.out.replace(/[\s?!.]+$/, "");
   if (!q || q.length > MAX_QUERY) return null;
-  const st = { s: 0, e: q.length, fr: false, intent: false, when: false, want: "" };
+  const st = { s: 0, e: q.length, fr: false, en: false, intent: false, when: false, want: "" };
   const rest = () => q.slice(st.s, st.e);
   const want = (w) => {
     if (w && !st.want) st.want = w;
@@ -233,6 +242,7 @@ export const parseScoreQuery = (query) => {
     const w = m[0].trim().replace(/^(?:de |d')/, "");
     st.when = true;
     if (!WHEN_EN.test(w)) st.fr = true;
+    if (ENGLISH_WHEN.test(w)) st.en = true;
     want(_wantOf(w));
   };
 
@@ -240,28 +250,43 @@ export const parseScoreQuery = (query) => {
   front(Q_PLAY, question(true, "next")) || front(Q_WON, question(true, "last")) || front(Q_NEXT, question(false, "next"));
   back(END_Q, question(false, "next"));
   back(END_PLAY, question(true, "next"));
+  if (Q_PLAY_EN.test(rest()) && END_PLAY_EN.test(rest())) {
+    front(Q_PLAY_EN);
+    back(END_PLAY_EN);
+    st.intent = st.en = true;
+    want("next");
+  }
   back(WHEN, when);
   back(WHEN, when);
   back(TAIL, (m) => {
     st.intent = true;
-    if (!NEUTRAL_WORD.test(m.groups.word)) st.fr = true;
+    if (ENGLISH_WORD.test(m.groups.word)) st.en = true;
+    else if (!NEUTRAL_WORD.test(m.groups.word)) st.fr = true;
     want(_wantOf(m.groups.word));
   });
   back(WHEN, when);
   front(HEAD, (m) => {
-    const { word, mod, of, link } = m.groups;
+    const { word, mod, of } = m.groups;
+    let { link } = m.groups;
     st.intent = true;
-    if (!NEUTRAL_WORD.test(word) || of || /(?:^| )(?:du|des|de|la|le|les|l'|d')(?: |$)/.test(link)) st.fr = true;
+    const article = link.trim();
+    if (/^(?:le|la|les)$/.test(article) && _known(`${article} ${rest().trim()}`)) {
+      st.s -= article.length + 1;
+      link = " ";
+    }
+    if ((!NEUTRAL_WORD.test(word) && !ENGLISH_WORD.test(word)) || of || /(?:^| )(?:du|des|de|la|le|les|l'|d')(?: |$)/.test(link)) st.fr = true;
     if (mod && !WHEN_EN.test(mod.trim()) && !/^final/.test(mod.trim())) st.fr = true;
+    if (ENGLISH_WORD.test(word) || /^ (?:of|for) $/.test(link) || ENGLISH_WHEN.test(mod?.trim() || "")) st.en = true;
     want(_wantOf(word) || _wantOf(of?.trim().replace(/^du /, "")) || _wantOf(mod?.trim().replace(/^(?:de |d')/, "")));
   });
   const raw = rest();
-  if (/^(?:le |la |les |l' ?)/.test(raw)) st.fr = true;
   const lead = raw.length - raw.trimStart().length;
   const span = _strip({ text: raw.trim(), at: st.s + lead });
+  if (span.text !== raw.trim() && /^(?:le |la |les |l' ?)/.test(raw.trim())) st.fr = true;
+  if (span.text !== raw.trim() && /^the /.test(raw.trim())) st.en = true;
   if (!span.text) return null;
 
-  const split = _split(span);
+  const split = _split(span, st.intent);
   const [a, b] = split.teams;
   if (!a.text || !_validTeam(a.text) || (b && (!b.text || !_validTeam(b.text)))) return null;
   if (!st.intent) {
@@ -281,5 +306,6 @@ export const parseScoreQuery = (query) => {
   }
   if (st.want) out.want = st.want;
   if (st.fr) out.lang = "fr";
+  else if (st.en) out.lang = "en";
   return out;
 };

@@ -7,6 +7,8 @@ import { seedyMediaSummary, seedyRequestSummary, seedyStatus } from "../lib/seed
 import { bytes, dayLabel, plural, timeLabel } from "../lib/format.js";
 import { bar, footer, tag } from "../lib/ui.js";
 
+const AUTH_ERROR = /HTTP 40[13]\b/;
+
 const _value = (result) => (result?.status === "fulfilled" ? result.value : null);
 
 const _streams = (tr, sessions, locale) => {
@@ -113,7 +115,9 @@ export const renderStatus = async ({ ctx, tr, locale, auth, seedy = async () => 
   const brand = version ? tr("status.version", { version }, locale) : tKey(NS, "brand");
   const src = admin ? footer([brand, tKey(NS, "status.admins")], tKey(NS, "status.dashboard"), "/admin/server") : footer([brand]);
   if (!system) {
-    return widget({ kind: "seedy-status", label: tKey(NS, "status.title"), body: `${head(false)}<p class="tk-m">${tKey(NS, "status.unreachable")}</p>`, src });
+    const refused = info.status === "rejected" && AUTH_ERROR.test(String(info.reason?.message || ""));
+    const up = refused && admin ? await getPublicInfo(ctx).then(() => true, () => false) : false;
+    return widget({ kind: "seedy-status", label: tKey(NS, "status.title"), body: `${head(up)}<p class="tk-m">${up ? tKey(NS, "status.keyRefused") : tKey(NS, "status.unreachable")}</p>`, src });
   }
   const streams = admin ? _streams(tr, _value(sessions), locale) : null;
   const requests = _requests(tr, _value(count), locale);

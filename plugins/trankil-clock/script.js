@@ -44,10 +44,13 @@ const _clockText = (lang, tz, date) => _fmt(lang, { hour: _hour(lang), minute: "
 const _dayMinutes = (lang, minutes) =>
   _fmt(lang, { hour: "numeric", minute: "2-digit" }, "UTC").format(Date.UTC(2000, 0, 1, Math.floor(minutes / 60), minutes % 60));
 
-const _hours = (lang, minutes) =>
-  new Intl.NumberFormat(lang, { style: "unit", unit: "hour", unitDisplay: "long", maximumFractionDigits: 2 }).format(
-    Math.abs(minutes) / 60,
-  );
+const _unit = (lang, value, unit) => new Intl.NumberFormat(lang, { style: "unit", unit, unitDisplay: "long" }).format(value);
+
+const _hours = (lang, minutes) => {
+  const h = Math.floor(Math.abs(minutes) / 60);
+  const m = Math.abs(minutes) % 60;
+  return [h ? _unit(lang, h, "hour") : "", m ? _unit(lang, m, "minute") : ""].filter(Boolean).join(" ");
+};
 
 const _callWindow = (diff) => {
   let best = null;

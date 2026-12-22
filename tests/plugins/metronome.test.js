@@ -20,6 +20,9 @@ describe("trankil-metronome parsing", () => {
     ["métronome en ligne", { bpm: 92, signature: "4/4", lang: "fr" }],
     ["tap tempo", { bpm: 92, signature: "4/4" }],
     ["metronome allegro", { bpm: 132, signature: "4/4" }],
+    ["metronome for piano", { bpm: 92, signature: "4/4" }],
+    ["the metronome with 3/4", { bpm: 92, signature: "3/4" }],
+    ["métronome 120 noires", { bpm: 120, signature: "4/4", lang: "fr" }],
   ])("%s", (query, expected) => {
     expect(parseQuery(query)).toEqual({ lang: "", ...expected });
   });

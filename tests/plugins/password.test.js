@@ -1,4 +1,4 @@
-import { describe, expect, spyOn, test } from "bun:test";
+import { afterAll, describe, expect, spyOn, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PLUGINS_DIR } from "../../scripts/sync-kit.mjs";
@@ -22,6 +22,15 @@ describe("trankil-password parsing", () => {
     ["generate passphrase 7 words", { mode: "passphrase", length: 7 }],
     ["random pin", { mode: "pin", length: 6 }],
     ["pin code generator 4 digits", { mode: "pin", length: 4 }],
+    ["password 16 characters", { mode: "random", length: 16 }],
+    ["12 character password", { mode: "random", length: 12 }],
+    ["generate a 32-character password", { mode: "random", length: 32 }],
+    ["16 character password generator", { mode: "random", length: 16 }],
+    ["password generator 16", { mode: "random", length: 16 }],
+    ["password generator 6", { mode: "passphrase", length: 6 }],
+    ["passphrase 6 words", { mode: "passphrase", length: 6 }],
+    ["4 word passphrase", { mode: "passphrase", length: 4 }],
+    ["6 digit pin", { mode: "pin", length: 6 }],
   ])("%s", (query, expected) => {
     expect(parseQuery(query)).toEqual(expected);
   });
@@ -89,6 +98,9 @@ describe("trankil-password parsing", () => {
     "mot de passe de 500 caractères",
     "passphrase",
     "strong password examples",
+    "password 16",
+    "16 passwords",
+    "pin 1234",
   ])("ignores %s", (query) => {
     expect(slot.trigger(query)).toBe(false);
   });
@@ -162,6 +174,68 @@ describe("trankil-password in French", () => {
     } finally {
       slot.t = saved;
     }
+  });
+});
+
+const _saved = { document: globalThis.document, Element: globalThis.Element, MO: globalThis.MutationObserver, fetch: globalThis.fetch };
+
+afterAll(() => {
+  Object.assign(globalThis, { document: _saved.document, Element: _saved.Element, MutationObserver: _saved.MO, fetch: _saved.fetch });
+});
+
+const _mountScript = async () => {
+  const listeners = {};
+  class El {
+    constructor(props = {}) {
+      Object.assign(this, { dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, attrs: {} }, props);
+    }
+    setAttribute(name, value) {
+      this.attrs[name] = value;
+    }
+    getAttribute(name) {
+      return this.attrs[name] ?? null;
+    }
+    closest(sel) {
+      return sel === '.tk-w[data-tk="password"]' ? card : sel === "[data-pw-mode]" && this.dataset.pwMode ? this : null;
+    }
+    querySelectorAll() {
+      return [];
+    }
+  }
+  const parts = {
+    ".tk-pw-value": new El({ textContent: "Xq3!" }),
+    "[data-pw-copy]": new El({ disabled: false }),
+    ".tk-pw-meta": new El({ dataset: { lenPassphrase: "5", lenRandom: "20", lenPin: "6", unitPassphraseOther: "{n} words", unitPinOther: "{n} digits" } }),
+    ".tk-pw-count": new El({ textContent: "" }),
+    ".tk-pw-strength": new El({ textContent: "" }),
+    ".tk-pw-bar": new El({ firstElementChild: { style: {} } }),
+  };
+  parts[".tk-pw-meta"].closest = () => null;
+  const card = new El({ dataset: { mode: "pin", ready: "1", pool: "abc" }, querySelector: (sel) => parts[sel] ?? null });
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  globalThis.document = { documentElement: { lang: "en" }, addEventListener: (type, fn) => (listeners[type] ??= []).push(fn), querySelectorAll: () => [] };
+  globalThis.Element = El;
+  globalThis.MutationObserver = class {
+    observe() {}
+  };
+  globalThis.fetch = async () => (await gate, new Response("apple\nbanana\ncherry\n"));
+  new Function("__PLUGIN_ID__", await _readOwn("script.js"))("trankil-password");
+  const click = (target) => (listeners.click || []).forEach((fn) => fn({ target }));
+  return { card, parts, click, release, El };
+};
+
+describe("trankil-password client script", () => {
+  test("switching to the passphrase shows a placeholder, not the old PIN, until the wordlist arrives", async () => {
+    const page = await _mountScript();
+    page.click(new page.El({ dataset: { pwMode: "passphrase" } }));
+    expect(page.parts[".tk-pw-value"].textContent).toBe("…");
+    expect(page.parts["[data-pw-copy]"].disabled).toBe(true);
+    page.release();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(page.parts[".tk-pw-value"].textContent).toMatch(/^(?:apple|banana|cherry)(?:-(?:apple|banana|cherry)){4}$/);
+    expect(page.parts["[data-pw-copy]"].disabled).toBe(false);
+    expect(page.parts[".tk-pw-count"].textContent).toBe("5 words");
   });
 });
 

@@ -235,10 +235,48 @@ describe("trankil-artist rendering", () => {
 
   test("a bare query without evidence in the results renders nothing and makes no request", async () => {
     const fetch = fakeFetch(routes());
-    const results = [result("https://en.wikipedia.org/wiki/Daft_Punk"), result("https://www.youtube.com/watch?v=abc")];
+    const results = [result("https://en.wikipedia.org/wiki/Daft_Punk_discography"), result("https://www.youtube.com/watch?v=abc")];
     const out = await slot.execute("daft punk", fakeContext({ fetch, results }));
     expect(out.html).toBe("");
     expect(fetch.calls).toHaveLength(0);
+  });
+
+  const WIKI = [/en\.wikipedia\.org\/api\/rest_v1\/page\/summary\/Daft_Punk/, { ...SUMMARY_EN, wikibase_item: "Q185828" }];
+
+  test("a Wikipedia page about a musician, titled like the query, leads to the artist through Wikidata", async () => {
+    const fetch = fakeFetch(routes([WIKI]));
+    const results = [result("https://www.daftpunk.com"), result("https://en.wikipedia.org/wiki/Daft_Punk")];
+    const html = resolveTemplates((await slot.execute("daft punk", fakeContext({ fetch, results }))).html, bank);
+    expect(html).toContain('data-tk="artist"');
+    expect(html).toContain("Daft Punk");
+    const lookup = fetch.calls.find((c) => c.url.includes("/ws/2/url?"));
+    expect(new URL(lookup.url).searchParams.get("resource")).toBe("https://www.wikidata.org/wiki/Q185828");
+    expect(fetch.calls.some((c) => c.url.includes("/artist/?query="))).toBe(false);
+  });
+
+  test("a band page with a qualifier in its title counts, a page about something else does not reach MusicBrainz", async () => {
+    const band = fakeFetch(routes([[/en\.wikipedia\.org\/api\/rest_v1\/page\/summary\/Daft_Punk_\(band\)/, { ...SUMMARY_EN, wikibase_item: "Q185828" }]]));
+    expect((await slot.execute("daft punk", fakeContext({ fetch: band, results: [result("https://en.wikipedia.org/wiki/Daft_Punk_(band)")] }))).html).toContain('data-tk="artist"');
+    const city = fakeFetch([[/en\.wikipedia\.org\/api\/rest_v1\/page\/summary\/Paris/, { type: "standard", title: "Paris", description: "Capital and largest city of France", wikibase_item: "Q90" }]]);
+    expect((await slot.execute("paris", fakeContext({ fetch: city, results: [result("https://en.wikipedia.org/wiki/Paris")] }))).html).toBe("");
+    expect(city.calls.every((c) => !c.url.includes("musicbrainz"))).toBe(true);
+  });
+
+  test("a French Wikipedia page about a singer counts too", async () => {
+    const fetch = fakeFetch(routes([[/fr\.wikipedia\.org\/api\/rest_v1\/page\/summary\/Daft_Punk/, { ...SUMMARY_FR, wikibase_item: "Q185828" }]]));
+    const out = await slot.execute("daft punk", fakeContext({ fetch, results: [result("https://fr.wikipedia.org/wiki/Daft_Punk")] }));
+    expect(out.html).toContain('data-tk="artist"');
+  });
+
+  test("MusicBrainz errors are retried once, whatever the 5xx", async () => {
+    let failed = false;
+    const flaky = () => {
+      if (failed) return SEARCH;
+      failed = true;
+      return new Response("oops", { status: 500 });
+    };
+    const out = await slot.execute("daft punk discography", fakeContext({ fetch: fakeFetch(routes([[/artist\/\?query=/, flaky]])) }));
+    expect(out.html).toContain('data-tk="artist"');
   });
 
   test("evidence for another artist does not render a card", async () => {

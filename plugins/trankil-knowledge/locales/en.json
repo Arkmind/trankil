@@ -12,6 +12,7 @@
     "married": "{name} (m. {year})",
     "activeRange": "{start} to {end}",
     "activeSince": "{start} to now",
+    "dateRange": "{start} to {end}",
     "unescoSince": "World Heritage Site since {year}",
     "unescoSite": "World Heritage Site",
     "pills": {
@@ -27,6 +28,8 @@
       "spouse": "Spouse",
       "knownFor": "Known for",
       "active": "Active",
+      "stature": "Height",
+      "capital": "Capital",
       "height": "Height",
       "elevation": "Elevation",
       "built": "Built",
@@ -42,7 +45,10 @@
       "developer": "Developer",
       "creator": "Creator",
       "scientificName": "Scientific name",
-      "conservation": "Conservation status"
+      "conservation": "Conservation status",
+      "launched": "Launched",
+      "date": "Date",
+      "period": "Period"
     },
     "time": {
       "bce": "{year} BC",

@@ -4,6 +4,7 @@ import { norm, titleMatches } from "./match.js";
 const API = "https://musicbrainz.org/ws/2";
 const USER_AGENT = "Trankil-degoog/0.1 (+https://github.com/degoog-org/degoog)";
 const DEFAULT_GAP_MS = 1100;
+const RETRY_GAPS = 2;
 const MIN_SCORE = 90;
 const MAX_ALBUMS = 60;
 const MBID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -49,8 +50,8 @@ const _paced = async (context, path) => {
 const _get = (context, path) => {
   const run = _queue.then(() =>
     _paced(context, path).catch((err) => {
-      if (!/HTTP 503/.test(String(err?.message))) throw err;
-      return _paced(context, path);
+      if (!/HTTP 5\d\d/.test(String(err?.message))) throw err;
+      return _sleep(_gapMs * RETRY_GAPS).then(() => _paced(context, path));
     }),
   );
   _queue = run.catch(() => null);

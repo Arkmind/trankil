@@ -3,7 +3,7 @@ import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPl
 
 const { slot, bank, mod } = await loadPlugin("trankil-score");
 const { parseScoreQuery } = await import("../../plugins/trankil-score/lib/query.js");
-const { pickTeam, tableSlice } = await import("../../plugins/trankil-score/lib/sportsdb.js");
+const { pickTeam, searchTerm, tableSlice } = await import("../../plugins/trankil-score/lib/sportsdb.js");
 
 const fr = await readLocale("trankil-score", "fr");
 const HOUR = 60 * 60 * 1000;
@@ -113,7 +113,7 @@ describe("trankil-score queries", () => {
 
   test("French nicknames map to TheSportsDB names", () => {
     expect(parseScoreQuery("score om").search).toBe("Marseille");
-    expect(parseScoreQuery("psg score").search).toBe("Paris SG");
+    expect(parseScoreQuery("psg score").search).toBe("Paris Saint-Germain");
   });
 
   test.each([
@@ -140,56 +140,62 @@ describe("trankil-score queries", () => {
   });
 
   test.each([
-    ["score psg", { team: "psg", search: "Paris SG" }],
-    ["résultat psg", { team: "psg", search: "Paris SG", want: "last", lang: "fr" }],
-    ["resultat psg", { team: "psg", search: "Paris SG", want: "last", lang: "fr" }],
-    ["resulat psg", { team: "psg", search: "Paris SG", want: "last", lang: "fr" }],
+    ["score psg", { team: "psg", search: "Paris Saint-Germain" }],
+    ["résultat psg", { team: "psg", search: "Paris Saint-Germain", want: "last", lang: "fr" }],
+    ["resultat psg", { team: "psg", search: "Paris Saint-Germain", want: "last", lang: "fr" }],
+    ["resulat psg", { team: "psg", search: "Paris Saint-Germain", want: "last", lang: "fr" }],
     ["résultats du Real Madrid", { team: "Real Madrid", search: "Real Madrid", want: "last", lang: "fr" }],
-    ["score du match psg", { team: "psg", search: "Paris SG", lang: "fr" }],
-    ["quel est le score du psg ?", { team: "psg", search: "Paris SG", lang: "fr" }],
+    ["score du match psg", { team: "psg", search: "Paris Saint-Germain", lang: "fr" }],
+    ["quel est le score du psg ?", { team: "psg", search: "Paris Saint-Germain", lang: "fr" }],
     ["résultat du match de l'om", { team: "om", search: "Marseille", want: "last", lang: "fr" }],
     ["résultat du match de l’OM", { team: "OM", search: "Marseille", want: "last", lang: "fr" }],
     ["resultat om hier soir", { team: "om", search: "Marseille", want: "last", lang: "fr" }],
-    ["psg ce soir", { team: "psg", search: "Paris SG", lang: "fr" }],
-    ["psg en direct", { team: "psg", search: "Paris SG", lang: "fr" }],
+    ["psg ce soir", { team: "psg", search: "Paris Saint-Germain", lang: "fr" }],
+    ["psg en direct", { team: "psg", search: "Paris Saint-Germain", lang: "fr" }],
     ["match om ce soir", { team: "om", search: "Marseille", lang: "fr" }],
     ["match de l'om ce soir", { team: "om", search: "Marseille", lang: "fr" }],
-    ["le match du psg de ce soir", { team: "psg", search: "Paris SG", lang: "fr" }],
-    ["classement du psg", { team: "psg", search: "Paris SG", lang: "fr" }],
-    ["psg classement", { team: "psg", search: "Paris SG", lang: "fr" }],
-    ["prochain match du psg", { team: "psg", search: "Paris SG", want: "next", lang: "fr" }],
-    ["psg prochain match", { team: "psg", search: "Paris SG", want: "next", lang: "fr" }],
+    ["le match du psg de ce soir", { team: "psg", search: "Paris Saint-Germain", lang: "fr" }],
+    ["classement du psg", { team: "psg", search: "Paris Saint-Germain", lang: "fr" }],
+    ["psg classement", { team: "psg", search: "Paris Saint-Germain", lang: "fr" }],
+    ["prochain match du psg", { team: "psg", search: "Paris Saint-Germain", want: "next", lang: "fr" }],
+    ["psg prochain match", { team: "psg", search: "Paris Saint-Germain", want: "next", lang: "fr" }],
     ["le prochain match de l’OM", { team: "OM", search: "Marseille", want: "next", lang: "fr" }],
     ["dernier match de l'om", { team: "om", search: "Marseille", want: "last", lang: "fr" }],
-    ["date du prochain match du psg", { team: "psg", search: "Paris SG", want: "next", lang: "fr" }],
-    ["à quelle heure est le match du psg", { team: "psg", search: "Paris SG", want: "next", lang: "fr" }],
-    ["a quelle heure est le match du psg", { team: "psg", search: "Paris SG", want: "next", lang: "fr" }],
-    ["c'est quand le prochain match du psg ?", { team: "psg", search: "Paris SG", want: "next", lang: "fr" }],
-    ["match du psg ce soir à quelle heure", { team: "psg", search: "Paris SG", want: "next", lang: "fr" }],
-    ["quand joue le psg", { team: "psg", search: "Paris SG", want: "next", lang: "fr" }],
-    ["le psg joue quand", { team: "psg", search: "Paris SG", want: "next", lang: "fr" }],
-    ["psg joue ce soir", { team: "psg", search: "Paris SG", want: "next", lang: "fr" }],
+    ["date du prochain match du psg", { team: "psg", search: "Paris Saint-Germain", want: "next", lang: "fr" }],
+    ["à quelle heure est le match du psg", { team: "psg", search: "Paris Saint-Germain", want: "next", lang: "fr" }],
+    ["a quelle heure est le match du psg", { team: "psg", search: "Paris Saint-Germain", want: "next", lang: "fr" }],
+    ["c'est quand le prochain match du psg ?", { team: "psg", search: "Paris Saint-Germain", want: "next", lang: "fr" }],
+    ["match du psg ce soir à quelle heure", { team: "psg", search: "Paris Saint-Germain", want: "next", lang: "fr" }],
+    ["quand joue le psg", { team: "psg", search: "Paris Saint-Germain", want: "next", lang: "fr" }],
+    ["le psg joue quand", { team: "psg", search: "Paris Saint-Germain", want: "next", lang: "fr" }],
+    ["psg joue ce soir", { team: "psg", search: "Paris Saint-Germain", want: "next", lang: "fr" }],
     ["contre qui joue l'om", { team: "om", search: "Marseille", want: "next", lang: "fr" }],
-    ["psg om", { team: "psg", search: "Paris SG", versus: "Marseille" }],
-    ["om psg", { team: "om", search: "Marseille", versus: "Paris SG" }],
-    ["psg - om", { team: "psg", search: "Paris SG", versus: "Marseille" }],
-    ["om-psg", { team: "om", search: "Marseille", versus: "Paris SG" }],
-    ["psg vs om", { team: "psg", search: "Paris SG", versus: "Marseille" }],
-    ["PSG contre l'OM", { team: "PSG", search: "Paris SG", versus: "Marseille", lang: "fr" }],
-    ["psg contre lens", { team: "psg", search: "Paris SG", versus: "lens", lang: "fr" }],
-    ["psg om ce soir", { team: "psg", search: "Paris SG", versus: "Marseille", lang: "fr" }],
-    ["psg om dimanche", { team: "psg", search: "Paris SG", versus: "Marseille", want: "next", lang: "fr" }],
-    ["psg om d'hier", { team: "psg", search: "Paris SG", versus: "Marseille", want: "last", lang: "fr" }],
-    ["om psg en direct", { team: "om", search: "Marseille", versus: "Paris SG", lang: "fr" }],
-    ["psg om score en direct", { team: "psg", search: "Paris SG", versus: "Marseille", lang: "fr" }],
-    ["score psg-om", { team: "psg", search: "Paris SG", versus: "Marseille" }],
-    ["qui a gagné psg om", { team: "psg", search: "Paris SG", versus: "Marseille", want: "last", lang: "fr" }],
-    ["qui a gagne le match psg om", { team: "psg", search: "Paris SG", versus: "Marseille", want: "last", lang: "fr" }],
-    ["qui a gagné entre le psg et l'om ?", { team: "psg", search: "Paris SG", versus: "Marseille", want: "last", lang: "fr" }],
+    ["psg om", { team: "psg", search: "Paris Saint-Germain", versus: "Marseille" }],
+    ["om psg", { team: "om", search: "Marseille", versus: "Paris Saint-Germain" }],
+    ["psg - om", { team: "psg", search: "Paris Saint-Germain", versus: "Marseille" }],
+    ["om-psg", { team: "om", search: "Marseille", versus: "Paris Saint-Germain" }],
+    ["psg vs om", { team: "psg", search: "Paris Saint-Germain", versus: "Marseille" }],
+    ["PSG contre l'OM", { team: "PSG", search: "Paris Saint-Germain", versus: "Marseille", lang: "fr" }],
+    ["psg contre lens", { team: "psg", search: "Paris Saint-Germain", versus: "lens", lang: "fr" }],
+    ["psg om ce soir", { team: "psg", search: "Paris Saint-Germain", versus: "Marseille", lang: "fr" }],
+    ["psg om dimanche", { team: "psg", search: "Paris Saint-Germain", versus: "Marseille", want: "next", lang: "fr" }],
+    ["psg om d'hier", { team: "psg", search: "Paris Saint-Germain", versus: "Marseille", want: "last", lang: "fr" }],
+    ["om psg en direct", { team: "om", search: "Marseille", versus: "Paris Saint-Germain", lang: "fr" }],
+    ["psg om score en direct", { team: "psg", search: "Paris Saint-Germain", versus: "Marseille", lang: "fr" }],
+    ["score psg-om", { team: "psg", search: "Paris Saint-Germain", versus: "Marseille" }],
+    ["qui a gagné psg om", { team: "psg", search: "Paris Saint-Germain", versus: "Marseille", want: "last", lang: "fr" }],
+    ["qui a gagne le match psg om", { team: "psg", search: "Paris Saint-Germain", versus: "Marseille", want: "last", lang: "fr" }],
+    ["qui a gagné entre le psg et l'om ?", { team: "psg", search: "Paris Saint-Germain", versus: "Marseille", want: "last", lang: "fr" }],
     ["real barca", { team: "real", search: "Real Madrid", versus: "Barcelona" }],
     ["score barcelone", { team: "barcelone", search: "Barcelona" }],
     ["score nantes - rennes", { team: "nantes", search: "nantes", versus: "rennes" }],
     ["score nantes rennes", { team: "nantes rennes", search: "nantes rennes", guess: { search: "nantes", versus: "rennes" } }],
+    ["derniers résultats om", { team: "om", search: "Marseille", want: "last", lang: "fr" }],
+    ["dernier résultat du psg", { team: "psg", search: "Paris Saint-Germain", want: "last", lang: "fr" }],
+    ["score le havre", { team: "le havre", search: "le havre" }],
+    ["résultat du Havre", { team: "Havre", search: "Le Havre", want: "last", lang: "fr" }],
+    ["score real madrid barcelone", { team: "real madrid", search: "real madrid", versus: "Barcelona" }],
+    ["score paris saint-germain", { team: "paris saint-germain", search: "Paris Saint-Germain" }],
   ])("French and two-team forms: %s", (query, expected) => {
     expect(parseScoreQuery(query)).toEqual(expected);
     expect(slot.trigger(query)).toBe(true);
@@ -242,6 +248,9 @@ describe("trankil-score queries", () => {
     "pronostic psg om",
     "compo psg",
     "om psg streaming",
+    "match point",
+    "score match",
+    "real madrid barcelone",
   ])("ignores French %s", (query) => {
     expect(slot.trigger(query)).toBe(false);
   });
@@ -258,6 +267,25 @@ describe("trankil-score data", () => {
     expect(pickTeam([women, ARSENAL], "arsenal").id).toBe("133604");
     expect(pickTeam([ARSENAL], "gunners").id).toBe("133604");
     expect(pickTeam([ARSENAL], "lumiere")).toBe(null);
+  });
+
+  test("prefers the football club when a name is shared across sports", () => {
+    const hockey = { idTeam: "140001", strTeam: "Lille", strSport: "Ice Hockey", strGender: "Male" };
+    const losc = { idTeam: "133719", strTeam: "Lille", strTeamShort: "LIL", strSport: "Soccer", strGender: "Male" };
+    expect(pickTeam([hockey, losc], "Lille").id).toBe("133719");
+    expect(pickTeam([hockey], "Lille").id).toBe("140001");
+  });
+
+  test("reads TheSportsDB's alternate names", () => {
+    const psg = { idTeam: "133714", strTeam: "Paris Saint-Germain", strTeamShort: "PSG", strTeamAlternate: "Paris Saint-Germain Football Club, PSG, Paris SG", strSport: "Soccer" };
+    expect(pickTeam([psg], "Paris SG")?.id).toBe("133714");
+    expect(pickTeam([psg], "Paris Saint-Germain")?.id).toBe("133714");
+  });
+
+  test("searches with underscores, hyphens included: TheSportsDB finds nothing for Saint-Etienne", () => {
+    expect(searchTerm(" Saint-Etienne ")).toBe("Saint_Etienne");
+    expect(searchTerm("Paris Saint-Germain")).toBe("Paris_Saint_Germain");
+    expect(searchTerm("Real  Madrid")).toBe("Real_Madrid");
   });
 
   test("leaves esports teams to the esports widget", () => {
@@ -298,6 +326,27 @@ describe("trankil-score rendering", () => {
     expect(fetch.calls.every((c) => V1.test(c.url) || c.url.includes("/api/v2/json/livescore/"))).toBe(true);
     const live = fetch.calls.find((c) => c.url.includes("/livescore/"));
     expect(live.init.headers["X-API-KEY"]).toBe("test-key");
+  });
+
+  test("a cup final names the stage instead of TheSportsDB's round code", async () => {
+    const final = event({ strLeague: "FIFA Intercontinental Cup", idLeague: "5000", intRound: "200" });
+    const html = resolveTemplates((await slot.execute("arsenal score", fakeContext({ fetch: sportsdb({ last: [final] }) }))).html, bank);
+    expect(html).toContain("FIFA Intercontinental Cup · Final");
+    expect(html).not.toContain("200");
+    slot.init(fakePluginContext());
+    const original = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const semi = event({ intRound: "150" });
+      const frHtml = (await slot.execute("résultat arsenal", fakeContext({ fetch: sportsdb({ last: [semi] }), locale: "en-US" }))).html;
+      expect(frHtml).toContain("English Premier League · Demi-finale");
+    } finally {
+      slot.t = original;
+    }
+    slot.init(fakePluginContext());
+    const odd = event({ intRound: "500" });
+    const oddHtml = resolveTemplates((await slot.execute("arsenal score", fakeContext({ fetch: sportsdb({ last: [odd] }) }))).html, bank);
+    expect(oddHtml).toContain('<span class="tk-m">English Premier League</span>');
   });
 
   test("a match starting soon shows its kick-off time", async () => {
@@ -375,6 +424,41 @@ describe("trankil-score rendering", () => {
       const english = resolveTemplates((await slot.execute("arsenal score", fakeContext({ fetch: sportsdb(), locale: "en-US" }))).html, bank);
       expect(english).toContain("Full time");
       expect(english).toContain("Matchday 15");
+    } finally {
+      slot.t = original;
+    }
+  });
+
+  test.each([
+    ["real madrid next match", { team: "real madrid", search: "real madrid", want: "next", lang: "en" }],
+    ["next match real madrid", { team: "real madrid", search: "real madrid", want: "next", lang: "en" }],
+    ["arsenal next game", { team: "arsenal", search: "arsenal", want: "next", lang: "en" }],
+    ["arsenal last match", { team: "arsenal", search: "arsenal", want: "last", lang: "en" }],
+    ["arsenal latest result", { team: "arsenal", search: "arsenal", want: "last", lang: "en" }],
+    ["when does arsenal play", { team: "arsenal", search: "arsenal", want: "next", lang: "en" }],
+    ["what time does psg play tonight", { team: "psg", search: "Paris Saint-Germain", want: "next", lang: "en" }],
+  ])("English next and last: %s", (query, expected) => {
+    expect(parseScoreQuery(query)).toEqual(expected);
+  });
+
+  test.each(["next match", "last game", "when does the film play", "when will arsenal win"])("ignores English %s", (query) => {
+    expect(slot.trigger(query)).toBe(false);
+  });
+
+  test("an English query on a French page answers in English", async () => {
+    expect(parseScoreQuery("arsenal results")).toEqual({ team: "arsenal", search: "arsenal", want: "last", lang: "en" });
+    expect(parseScoreQuery("arsenal score yesterday")?.lang).toBe("en");
+    expect(parseScoreQuery("arsenal score")?.lang).toBeUndefined();
+    const original = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const html = (await slot.execute("arsenal results", fakeContext({ fetch: sportsdb(), locale: "fr-FR" }))).html;
+      expect(html).toContain('<span class="tk-tag">Full time</span>');
+      expect(html).toContain("English Premier League · Matchday 15");
+      expect(html).toContain("Goal · Kai Havertz (ARS), penalty");
+      slot.init(fakePluginContext());
+      const plain = (await slot.execute("arsenal score", fakeContext({ fetch: sportsdb(), locale: "fr-FR" }))).html;
+      expect(plain).toContain("Terminé");
     } finally {
       slot.t = original;
     }
@@ -491,7 +575,7 @@ describe("trankil-score: the sports_match tool for AI mode", () => {
       const out = await (await toolWith(fetch)).run({ team: "Arsenal", which: "next" }, aiContext({ locale: "fr-FR", lang: "fr", now: Date.now() }));
       expect(out.text).toContain("Next match: Arsenal vs Manchester United");
       expect(out.summary).toStartWith("Arsenal contre Manchester United · ");
-      const psg = fakeFetch([[/\/searchteams\.php\?t=Paris_SG$/, { teams: null }]]);
+      const psg = fakeFetch([[/\/searchteams\.php\?t=Paris_Saint_Germain$/, { teams: null }]]);
       const none = await (await toolWith(psg)).run({ team: "PSG" }, aiContext({ locale: "fr-FR" }));
       expect(none.text).toContain('no team called "PSG"');
       expect(none.summary).toBe("Aucune équipe trouvée pour PSG");

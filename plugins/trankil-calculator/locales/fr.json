@@ -3,6 +3,7 @@
     "name": "Trankil · Calculatrice",
     "description": "Répond aux calculs, du plus simple au scientifique, avec un pavé qui continue de calculer dans votre navigateur.",
     "label": "Calculatrice",
+    "error": "Erreur",
     "expression": "Expression",
     "keys": {
       "sqrt": "Racine carrée",

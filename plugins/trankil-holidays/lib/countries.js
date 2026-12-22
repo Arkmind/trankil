@@ -15,7 +15,7 @@ const ALIASES = {
   "vatican city": "VA", macedonia: "MK", "north macedonia": "MK", "hong kong": "HK", swaziland: "SZ", eswatini: "SZ",
   "nouvelle zelande": "NZ", "afrique du sud": "ZA", "the bahamas": "BS", bahamas: "BS", "the gambia": "GM",
   "cabo verde": "CV", "cape verde": "CV", "sao tome": "ST", "st lucia": "LC", "saint lucia": "LC",
-  alsace: "FR", "alsace-moselle": "FR", moselle: "FR", "metropole": "FR", quebec: "CA", wallonie: "BE",
+  alsace: "FR", "alsace-moselle": "FR", moselle: "FR", "metropole": "FR", quebec: "CA", ontario: "CA", vaud: "CH", "canton de vaud": "CH", "canton de geneve": "CH", geneva: "CH", wallonie: "BE",
   flandre: "BE", bruxelles: "BE", geneve: "CH", "suisse romande": "CH", romandie: "CH", "pays de galles": "GB",
   "irlande du nord": "GB", "northern ireland": "GB", "etats-unis": "US", "royaume-uni": "GB", "royaume uni": "GB",
 };
@@ -74,3 +74,30 @@ const _names = () => {
 const NAMES = _names();
 
 export const countryCode = (raw) => NAMES.get(_fold(raw)) || null;
+
+export const REGIONS = {
+  "GB-ENG": { en: "England", fr: "Angleterre" },
+  "GB-SCT": { en: "Scotland", fr: "Écosse" },
+  "GB-WLS": { en: "Wales", fr: "Pays de Galles" },
+  "GB-NIR": { en: "Northern Ireland", fr: "Irlande du Nord" },
+  "CA-QC": { en: "Quebec", fr: "Québec", lang: "fr" },
+  "CA-ON": { en: "Ontario", fr: "Ontario" },
+  "CH-GE": { en: "Geneva", fr: "Genève", lang: "fr" },
+  "CH-VD": { en: "Vaud", fr: "Vaud", lang: "fr" },
+};
+
+const REGION_ALIASES = {
+  england: "GB-ENG", angleterre: "GB-ENG", scotland: "GB-SCT", ecosse: "GB-SCT", wales: "GB-WLS",
+  "pays de galles": "GB-WLS", "northern ireland": "GB-NIR", "irlande du nord": "GB-NIR", quebec: "CA-QC",
+  ontario: "CA-ON", geneve: "CH-GE", geneva: "CH-GE", "canton de geneve": "CH-GE", vaud: "CH-VD", "canton de vaud": "CH-VD",
+};
+
+export const regionCode = (raw) => REGION_ALIASES[_fold(raw)] || null;
+
+export const regionName = (code, locale) => REGIONS[code]?.[String(locale).toLowerCase().startsWith("fr") ? "fr" : "en"] || "";
+
+export const namedIn = (counties, lang) => Array.isArray(counties) && counties.length > 0 && counties.every((c) => REGIONS[c]?.lang === lang);
+
+const NATIONS = { GB: ["GB-ENG", "GB-NIR", "GB-SCT", "GB-WLS"] };
+
+export const nationwide = (country, counties) => Boolean(NATIONS[country] && Array.isArray(counties) && NATIONS[country].every((c) => counties.includes(c)));

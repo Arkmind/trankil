@@ -12,16 +12,16 @@
     },
     "empty": "Aucune recette ici ne correspond à ces filtres.",
     "time": {
-      "minutes": "{m} min",
-      "hours": "{h} h",
-      "hoursMinutes": "{h} h {m} min"
+      "minutes": "{m} min",
+      "hours": "{h} h",
+      "hoursMinutes": "{h} h {m} min"
     },
-    "rating": "{value} ★",
+    "rating": "{value} ★",
     "source": "Sites de recettes, lus via schema.org",
     "more": "Plus sur {host}",
     "servings": {
-      "one": "{count} personne",
-      "other": "{count} personnes"
+      "one": "{count} personne",
+      "other": "{count} personnes"
     },
     "ai": {
       "none": "Aucune recette trouvée"

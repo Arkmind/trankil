@@ -74,14 +74,25 @@ describe("trankil-news queries", () => {
   test.each([
     ["self-hosting news", "self-hosting"],
     ["news self-hosting", "self-hosting"],
+    ["news", ""],
+  ])("%s", (query, topic) => {
+    expect(parseNewsQuery(query)).toEqual({ topic });
+    expect(slot.trigger(query)).toBe(true);
+  });
+
+  test.each([
     ["news about linux", "linux"],
     ["latest homelab news", "homelab"],
-    ["news", ""],
     ["news today", ""],
     ["top news", ""],
     ["my feeds", ""],
-  ])("%s", (query, topic) => {
-    expect(parseNewsQuery(query)).toEqual({ topic });
+    ["headlines", ""],
+    ["news about apple", "apple"],
+    ["news about the election", "election"],
+    ["news on google", "google"],
+    ["linux news today", "linux"],
+  ])("English: %s", (query, topic) => {
+    expect(parseNewsQuery(query)).toEqual({ topic, lang: "en" });
     expect(slot.trigger(query)).toBe(true);
   });
 
@@ -133,6 +144,13 @@ describe("trankil-news queries", () => {
     ["quoi de neuf sur linux ?", "linux"],
     ["quoi de neuf chez Proxmox", "Proxmox"],
     ["actualités électricité", "électricité"],
+    ["actu apple", "apple"],
+    ["actualités Google", "Google"],
+    ["info ukraine", "ukraine"],
+    ["info sur l'ukraine", "ukraine"],
+    ["les dernières actus sur l'IA", "IA"],
+    ["les infos d'aujourd'hui", ""],
+    ["quoi de neuf dans le monde", ""],
   ])("French: %s", (query, topic) => {
     expect(parseNewsQuery(query)).toEqual({ topic, lang: "fr" });
     expect(slot.trigger(query)).toBe(true);
@@ -165,6 +183,10 @@ describe("trankil-news queries", () => {
     "quoi de neuf docteur",
     "actualisation",
     "actuellement",
+    "apple news",
+    "google news",
+    "info about apple",
+    "info on taxes",
   ])("ignores %s", (query) => {
     expect(slot.trigger(query)).toBe(false);
   });
@@ -208,6 +230,15 @@ describe("trankil-news parsing", () => {
     expect(feed.items[0].url).toBe("https://journal.example.org/2026/quieter-web");
     expect(feed.items[0].image).toBe("https://journal.example.org/thumb.jpg");
     expect(feed.items[0].summary).toBe("Self-hosted search & more");
+  });
+
+  test("keeps the site's name from a long feed title", () => {
+    const rss = (title) => `<rss><channel><title>${title}</title><item><title>A</title><link>https://a.example/1</link></item></channel></rss>`;
+    expect(parseFeed(rss("Le Monde.fr - Actualités et Infos en France et dans le monde"), FEEDS[0]).title).toBe("Le Monde.fr");
+    expect(parseFeed(rss("franceinfo - Les Titres"), FEEDS[0]).title).toBe("franceinfo");
+    expect(parseFeed(rss("Ars Technica | All content"), FEEDS[0]).title).toBe("Ars Technica");
+    expect(parseFeed(rss("Self-Host Weekly"), FEEDS[0]).title).toBe("Self-Host Weekly");
+    expect(parseFeed(rss("Hacker News: Front Page"), FEEDS[0]).title).toBe("Hacker News: Front Page");
   });
 
   test("rejects non-feeds and decodes entities", () => {
@@ -258,6 +289,21 @@ describe("trankil-news rendering", () => {
       expect(latest).not.toContain("Toute l’actualité");
       const english = (await slot.execute("news", fakeContext({ fetch: feedsFetch(), locale: "en-US" }))).html;
       expect(english).toContain("From your feeds");
+    } finally {
+      slot.t = original;
+    }
+  });
+
+  test("an English query answers in English on a French page", async () => {
+    const original = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const html = (await slot.execute("latest self-hosting news", fakeContext({ fetch: feedsFetch(), locale: "fr-FR" }))).html;
+      expect(html).toContain('<h2 class="tk-h">From your feeds</h2>');
+      expect(html).toContain("2 feeds you follow");
+      expect(html).toContain("Full coverage");
+      const plain = (await slot.execute("news", fakeContext({ fetch: feedsFetch(), locale: "fr-FR" }))).html;
+      expect(plain).toContain("Dans vos flux");
     } finally {
       slot.t = original;
     }

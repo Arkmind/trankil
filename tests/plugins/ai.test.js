@@ -168,6 +168,7 @@ describe("trankil-ai trigger", () => {
   test("once configured it runs on every query, after the results", () => {
     expect(slot.waitForResults).toBe(true);
     expect(slot.position).toBe("above-sidebar");
+    expect(slot.slotPositions).toEqual(["above-sidebar", "below-sidebar"]);
     for (const q of ["movies with charlie cox", "films avec charlie cox", "cac 40", "#ff5733", "a"]) expect(slot.trigger(q)).toBe(true);
     expect(slot.trigger("   ")).toBe(false);
     expect(slot.trigger("")).toBe(false);
@@ -331,6 +332,21 @@ describe("trankil-ai card", () => {
     expect(unseal(tokenOf(html)).payload).toMatchObject({ l: "fr", p: "fr-FR" });
   });
 
+  test("carries the other language's strings, so a follow-up in it gets its own step lines", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    const langsOf = (html) => JSON.parse(html.match(/data-langs="([^"]+)"/)[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&"));
+    const english = await render("charlie cox", { locale: "en-US" });
+    expect(Object.keys(langsOf(english.html))).toEqual(["fr"]);
+    expect(langsOf(english.html).fr.locale).toBe("fr-FR");
+    expect(langsOf(english.html).fr.strings["step.page.done"]).toBe("Page lue");
+    expect(langsOf(english.html).fr.strings["run.used.one"]).toBe("{n} outil utilisé · {s} s");
+    expect(Object.keys(langsOf(english.html).fr.strings)).toEqual(Object.keys(stringsOf(english.html)));
+    const french = await render("films avec charlie cox", { locale: "en-US" });
+    expect(Object.keys(langsOf(french.html))).toEqual(["en"]);
+    expect(langsOf(french.html).en).toMatchObject({ locale: "en-US" });
+    expect(langsOf(french.html).en.strings["step.page.done"]).toBe("Read this page");
+  });
+
   test("a query in no particular language keeps the page's locale", async () => {
     slot.t = makeLocaleTranslate({ en: bank, fr });
     const english = await render("charlie cox", { locale: "en-US" });
@@ -367,6 +383,15 @@ describe("trankil-ai query language", () => {
     ["le mans", ""],
     ["vitamin d", ""],
     ["la la land", ""],
+    ["jours fériés", "fr"],
+    ["prochain jour férié", "fr"],
+    ["horaires train lyon paris", "fr"],
+    ["acteurs daredevil", "fr"],
+    ["suivi colis", "fr"],
+    ["temps de cuisson oeuf", "fr"],
+    ["avis car rental", ""],
+    ["train times lyon", ""],
+    ["the weather this week", "en"],
   ])("%s → %s", (query, lang) => {
     expect(queryLang(query)).toBe(lang);
   });
@@ -592,10 +617,10 @@ describe("trankil-ai chat route: streaming", () => {
     try {
       slot.init(fakePluginContext({ fetch: upstreamWith(() => new Response("model not found", { status: 404 })) }));
       const events = parseEvents(await (await post("/chat", { ctx: mint(), messages: [] })).text());
-      expect(events).toEqual([{ event: "error", data: { error: "upstream" } }]);
+      expect(events).toEqual([{ event: "lang", data: { locale: "en-US" } }, { event: "error", data: { error: "upstream" } }]);
       slot.init(fakePluginContext({ fetch: async () => { throw new Error("ECONNREFUSED"); } }));
       const refused = parseEvents(await (await post("/chat", { ctx: mint(), messages: [] })).text());
-      expect(refused).toEqual([{ event: "error", data: { error: "upstream" } }]);
+      expect(refused).toEqual([{ event: "lang", data: { locale: "en-US" } }, { event: "error", data: { error: "upstream" } }]);
       slot.init(fakePluginContext({ fetch: upstreamWith(() => new Response(`data: ${JSON.stringify({ error: { message: "overloaded" } })}\n\n`, { headers: { "Content-Type": "text/event-stream" } })) }));
       expect(parseEvents(await (await post("/chat", { ctx: mint(), messages: [] })).text()).at(-1).event).toBe("error");
     } finally {
@@ -618,7 +643,7 @@ describe("trankil-ai chat route: streaming", () => {
       );
     slot.init(fakePluginContext({ fetch: stalled }));
     const events = parseEvents(await (await post("/chat", { ctx: mint(), messages: [] })).text());
-    expect(events).toEqual([{ event: "error", data: { error: "timeout" } }]);
+    expect(events).toEqual([{ event: "lang", data: { locale: "en-US" } }, { event: "error", data: { error: "timeout" } }]);
   });
 
   test("keeps the connection alive while the model is slow", async () => {
@@ -1442,6 +1467,14 @@ describe("trankil-ai: tools from the active widgets", () => {
     await turn({ ctx: mint({ l: "fr", p: "en-US" }), messages: [{ role: "assistant", content: "Lyon: 8 °C [1]." }, { role: "user", content: "Tokyo?" }] });
     await turn({ ctx: mint({ l: "fr", p: "en-US" }), messages: [{ role: "assistant", content: "Lyon : 8 °C [1]." }, { role: "user", content: "What about the weather in Tokyo?" }] });
     expect(seen).toEqual(["fr-FR", "fr-FR", "en-US"]);
+  });
+
+  test("each answer starts by telling the client its language, so its step lines follow the question", async () => {
+    const langOf = async (body) => (await ask(sequence([sseUpstream(["Ok."])]), body)).find((e) => e.event === "lang")?.data;
+    expect(await langOf({ ctx: mint({ l: "", p: "en-US" }) })).toEqual({ locale: "en-US" });
+    expect(await langOf({ ctx: mint({ l: "fr", p: "en-US" }) })).toEqual({ locale: "fr-FR" });
+    expect(await langOf({ ctx: mint({ l: "", p: "en-US" }), messages: [{ role: "assistant", content: "Lyon: 8 °C [1]." }, { role: "user", content: "Quels sont les jours fériés en France ?" }] })).toEqual({ locale: "fr-FR" });
+    expect(await langOf({ ctx: mint({ l: "fr", p: "en-US" }), messages: [{ role: "assistant", content: "Lyon : 8 °C [1]." }, { role: "user", content: "What about the weather in Tokyo?" }] })).toEqual({ locale: "en-US" });
   });
 
   test("a widget tool without sources hands its text to the model, and one that throws is reported as failed", async () => {

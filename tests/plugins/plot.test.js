@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PLUGINS_DIR } from "../../scripts/sync-kit.mjs";
@@ -238,6 +238,74 @@ describe("trankil-plot rendering", () => {
 
   test("renders nothing when the function has no real values", async () => {
     expect((await slot.execute("plot sqrt(-1-x^2)", fakeContext())).html).toBe("");
+  });
+});
+
+const _saved = { document: globalThis.document, Element: globalThis.Element, raf: globalThis.requestAnimationFrame };
+
+afterAll(() => {
+  Object.assign(globalThis, { document: _saved.document, Element: _saved.Element, requestAnimationFrame: _saved.raf });
+});
+
+const _mountScript = async () => {
+  const listeners = {};
+  class El {
+    closest(sel) {
+      return sel.endsWith(".tk-plot") ? svg : card;
+    }
+  }
+  const range = { textContent: "x ∈ [−4, 4]" };
+  const svg = Object.assign(new El(), {
+    dataset: { ariaTpl: "Graph of x^2 for x from {from} to {to}" },
+    innerHTML: "",
+    attrs: {},
+    setAttribute(name, value) {
+      this.attrs[name] = value;
+    },
+  });
+  const card = Object.assign(new El(), {
+    dataset: { expr: "x^2", from: "-4", to: "4", decimal: "." },
+    querySelector: (sel) => (sel === ".tk-plot" ? svg : sel === ".tk-plot-range" ? range : null),
+  });
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  globalThis.document = { addEventListener: (type, fn) => (listeners[type] ??= []).push(fn) };
+  globalThis.Element = El;
+  globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
+  globalThis.__plotLib = () => gate.then(() => import("../../plugins/trankil-plot/lib/plot.js"));
+  const code = (await _readOwn("script.js")).replace("import(LIB_URL)", "globalThis.__plotLib(LIB_URL)");
+  new Function("__PLUGIN_ID__", code)("trankil-plot");
+  const fire = (type, event) => (listeners[type] || []).forEach((fn) => fn({ target: svg, preventDefault() {}, ...event }));
+  return { fire, release, range, svg };
+};
+
+describe("trankil-plot client script", () => {
+  test("keys pressed while the library is still loading all count", async () => {
+    const page = await _mountScript();
+    page.fire("keydown", { key: "ArrowRight" });
+    page.fire("keydown", { key: "ArrowRight" });
+    page.fire("keydown", { key: "+" });
+    page.release();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(page.range.textContent).toBe("x ∈ [−1.6, 4.8]");
+    expect(page.svg.attrs["aria-label"]).toBe("Graph of x^2 for x from −1.6 to 4.8");
+    expect(page.svg.innerHTML).toContain('class="tk-plot-curve"');
+    page.fire("keydown", { key: "0" });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(page.range.textContent).toBe("x ∈ [−4, 4]");
+  });
+
+  test("focusing or hovering the graph starts loading the library", async () => {
+    const code = await _readOwn("script.js");
+    expect(code).toMatch(/addEventListener\("focusin", _warm\)/);
+    expect(code).toMatch(/addEventListener\("pointerover", _warm\)/);
+  });
+});
+
+describe("trankil-plot styles", () => {
+  test("the point label keeps a halo so the curve never runs through its text", async () => {
+    const css = await _readOwn("style.css");
+    expect(css).toMatch(/\.tk-plot-label \{[^}]*paint-order: stroke;[^}]*stroke: var\(--tk-raised\);/);
   });
 });
 

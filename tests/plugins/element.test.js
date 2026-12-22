@@ -47,7 +47,6 @@ const run = async (query, fetch, locale = "en-US", tbank = bank) => {
 describe("trankil-element triggers", () => {
   test.each([
     ["helium", 2],
-    ["hydrogen", 1],
     ["uranium", 92],
     ["Aluminium", 13],
     ["sulphur", 16],
@@ -55,6 +54,12 @@ describe("trankil-element triggers", () => {
     ["fe element", 26],
     ["element fe", 26],
     ["he element", 2],
+  ])("%s", (query, z) => {
+    expect(parseQuery(query)).toEqual({ z });
+  });
+
+  test.each([
+    ["hydrogen", 1],
     ["atomic number 79", 79],
     ["boiling point of mercury", 80],
     ["mercury element", 80],
@@ -62,8 +67,8 @@ describe("trankil-element triggers", () => {
     ["the boiling point of mercury", 80],
     ["carbon atom", 6],
     ["which element has atomic number 26", 26],
-  ])("%s", (query, z) => {
-    expect(parseQuery(query)).toEqual({ z });
+  ])("English: %s", (query, z) => {
+    expect(parseQuery(query)).toEqual({ z, lang: "en" });
   });
 
   test.each([
@@ -71,6 +76,7 @@ describe("trankil-element triggers", () => {
     ["hélium", 2],
     ["point d’ébullition de l’hélium", 2],
     ["masse atomique du fer", 26],
+    ["numero atomique de l or", 79],
     ["or élément chimique", 79],
     ["fer tableau périodique", 26],
     ["fer tableau periodique", 26],
@@ -216,6 +222,21 @@ describe("trankil-element rendering", () => {
     }
   });
 
+  test("an English question on a French page answers in English, from the English Wikipedia", async () => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: frBank });
+    try {
+      const fetch = fakeFetch(routes());
+      const html = (await slot.execute("boiling point of mercury", fakeContext({ fetch, locale: "fr-FR" }))).html;
+      expect(fetch.calls.map((c) => c.url)).toContain("https://en.wikipedia.org/api/rest_v1/page/summary/Mercury%20(element)");
+      expect(html).toContain('<h2 class="tk-h">Mercury</h2>');
+      expect(html).toContain("Transition metal · period 6, group 12");
+      expect(html).not.toContain("Mercure");
+    } finally {
+      slot.t = t;
+    }
+  });
+
   test("ancient metals, liquids and the Wikipedia title override", async () => {
     const fetch = fakeFetch(routes());
     const html = await run("mercury element", fetch);
@@ -224,6 +245,26 @@ describe("trankil-element rendering", () => {
     expect(html).toContain('<div class="tk-el-v">Known since antiquity</div>');
     expect(html).toContain("It is commonly known as quicksilver.");
     expect(fetch.calls[1].url).toBe("https://en.wikipedia.org/api/rest_v1/page/summary/Mercury%20(element)");
+  });
+
+  test("a one-letter symbol ending the French opening sentence still leaves the rest as the description", async () => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: frBank });
+    try {
+      const fetch = fakeFetch(routes([
+        [/fr\.wikipedia\.org\/api\/rest_v1\/page\/summary\/Hydrog/, {
+          type: "standard",
+          title: "Hydrogène",
+          extract: "L'hydrogène est l'élément chimique de numéro atomique 1, de symbole H. C'est l'élément le plus simple et le plus léger du tableau périodique.",
+        }],
+      ]));
+      const html = (await slot.execute("masse atomique de l'hydrogène", fakeContext({ fetch, locale: "en-US" }))).html;
+      expect(html).toContain('<p class="tk-p tk-el-desc">C&#39;est l&#39;élément le plus simple et le plus léger du tableau périodique.</p>');
+      expect(html).not.toContain("numéro atomique 1, de symbole");
+      expect(html).toContain("PubChem · Wikipédia");
+    } finally {
+      slot.t = t;
+    }
   });
 
   test("f-block elements and predicted states, missing temperatures are left out", async () => {

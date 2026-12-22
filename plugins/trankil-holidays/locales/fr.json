@@ -69,7 +69,8 @@
       "peterPaul": "Saint-Pierre et Saint-Paul",
       "genevaFast": "Jeûne genevois",
       "restoration": "Restauration de la République",
-      "francis": "Saint-François d’Assise"
+      "francis": "Saint-François d’Assise",
+      "patriots": "Journée nationale des patriotes"
     },
     "ai": {
       "next": "Prochain jour férié ({country}) : {name}, {day}",

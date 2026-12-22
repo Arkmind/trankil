@@ -45,10 +45,12 @@ export const rateSeries = async (from, to, range = DEFAULT_RANGE, context = _env
   return series;
 };
 
-const _rateDigits = (n) => (Math.abs(n) < 1 ? 4 : 2);
+const RATE_DIGITS = 5;
+
+const _rateDecimals = (n) => Math.min(8, Math.max(0, RATE_DIGITS - 1 - Math.floor(Math.log10(Math.abs(n) || 1))));
 
 export const fmtRate = (n, locale) =>
-  new Intl.NumberFormat(locale, { maximumFractionDigits: _rateDigits(n), minimumFractionDigits: _rateDigits(n) }).format(n);
+  new Intl.NumberFormat(locale, { minimumFractionDigits: _rateDecimals(n), maximumFractionDigits: _rateDecimals(n) }).format(n);
 
 export const fmtMoney = (n, currency, locale, display = "symbol") =>
   new Intl.NumberFormat(locale, {

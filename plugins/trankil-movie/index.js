@@ -63,11 +63,20 @@ export const parseQuery = (query) => {
   const found = stripWords(raw, RULES);
   const term = found.term;
   if (!term) return null;
-  const looksLikeTitle = found.keyword ? isBareTitle(term) || /^\d{1,4}$/.test(term) : isBareTitle(raw);
+  const looksLikeTitle = found.keyword ? isBareTitle(term, { named: true }) || /^\d{1,4}$/.test(term) : isBareTitle(raw);
   if (!looksLikeTitle) return null;
   const lang = found.lang || (FRENCH_TERM.test(fold(term)) ? "fr" : null);
   const generic = Boolean(found.intent && GENERIC_INTENTS.has(found.intent) && !found.specific);
   return { term, keyword: found.keyword, year: found.fields.year ?? null, intent: found.intent, generic, lang };
+};
+
+const _otherLocale = (loc) => tmdbLocale(loc.lang === "fr" ? "en-US" : "fr-FR", config().region);
+
+const _find = async (context, parsed, loc, minVotes) => {
+  const hit = await findFilm(context, parsed, loc, minVotes);
+  if (hit || parsed.lang) return { hit, loc };
+  const other = _otherLocale(loc);
+  return { hit: await findFilm(context, parsed, other, minVotes), loc: other };
 };
 
 const _resolve = async (context, parsed, loc) => {
@@ -76,13 +85,17 @@ const _resolve = async (context, parsed, loc) => {
   const target = evidence
     ? await cached(cache, `find:${evidence.type}:${evidence.id}`, () => resolveTitleEvidence(context, apiKey, evidence, loc.language))
     : null;
-  if (target?.kind === "movie" && target.id) return target.id;
-  if (target?.kind === "movie") return (await findFilm(context, parsed, loc, MIN_VOTES_EVIDENCE))?.id ?? null;
-  if (!parsed.keyword || (target?.kind === "tv" && parsed.generic)) return null;
-  const hit = await findFilm(context, parsed, loc, MIN_VOTES_KEYWORD);
-  if (!hit || !parsed.generic || target) return hit?.id ?? null;
-  const rival = await rivalPopularity(context, apiKey, cache, "tv", parsed.term, loc.language, MIN_VOTES_TV_RIVAL);
-  return rival > (Number(hit.popularity) || 0) ? null : hit.id;
+  if (target?.kind === "movie" && target.id) return { id: target.id, loc, evidence: true };
+  if (target?.kind === "movie") {
+    const found = await _find(context, { ...parsed, exact: !parsed.keyword }, loc, MIN_VOTES_EVIDENCE);
+    return { id: found.hit?.id ?? null, loc: found.loc };
+  }
+  if (!parsed.keyword || (target?.kind === "tv" && parsed.generic)) return { id: null, loc };
+  const found = await _find(context, parsed, loc, MIN_VOTES_KEYWORD);
+  const hit = found.hit;
+  if (!hit || !parsed.generic || target) return { id: hit?.id ?? null, loc: found.loc };
+  const rival = await rivalPopularity(context, apiKey, cache, "tv", parsed.term, found.loc.language, MIN_VOTES_TV_RIVAL);
+  return { id: rival > (Number(hit.popularity) || 0) ? null : hit.id, loc: found.loc };
 };
 
 const _accept = (parsed, movie) =>
@@ -209,10 +222,14 @@ export const slot = {
     const parsed = parseQuery(query);
     if (!parsed || !config().apiKey) return { html: "" };
     try {
-      const loc = tmdbLocale(queryLocale(parsed.lang, context?.locale), config().region);
-      const id = await _resolve(context, parsed, loc);
-      if (!id) return { html: "" };
-      const movie = await filmDetails(context, id, loc);
+      const found = await _resolve(context, parsed, tmdbLocale(queryLocale(parsed.lang, context?.locale), config().region));
+      if (!found.id) return { html: "" };
+      let loc = found.loc;
+      let movie = await filmDetails(context, found.id, loc);
+      if (movie && !_accept(parsed, movie) && found.evidence && !parsed.lang) {
+        loc = _otherLocale(loc);
+        movie = await filmDetails(context, found.id, loc);
+      }
       if (!movie || !_accept(parsed, movie)) return { html: "" };
       return { html: localize(this, _render(makeT(this, NS), context, movie, loc, parsed), loc.tag) };
     } catch (err) {

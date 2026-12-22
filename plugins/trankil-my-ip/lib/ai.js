@@ -7,7 +7,16 @@ const _say = (slot, key, vars, locale) => {
   return typeof out === "string" && out !== full ? out : "";
 };
 
-const _where = (egress) => [egress.org, [egress.city, egress.country].filter(Boolean).join(", ")].filter(Boolean).join(", ");
+const _country = (code, locale) => {
+  if (!code || !locale) return code;
+  try {
+    return new Intl.DisplayNames([locale], { type: "region" }).of(code) || code;
+  } catch {
+    return code;
+  }
+};
+
+const _where = (egress, locale = "") => [egress.org, [egress.city, _country(egress.country, locale)].filter(Boolean).join(", ")].filter(Boolean).join(", ");
 
 const _card = (speedOn) =>
   speedOn
@@ -35,7 +44,7 @@ export const toolsFor = (slot, { context = null, egressOn = () => false, egress 
       ].filter(Boolean);
       return {
         text: text.join("\n"),
-        summary: where ? _say(slot, "ai.egressWhere", { ip: found.ip, where }, ctx?.locale) : _say(slot, "ai.egress", { ip: found.ip }, ctx?.locale),
+        summary: where ? _say(slot, "ai.egressWhere", { ip: found.ip, where: _where(found, ctx?.locale || "en") }, ctx?.locale) : _say(slot, "ai.egress", { ip: found.ip }, ctx?.locale),
         sources: [
           { title: `${found.ip} - ipinfo.io`, url: `${EGRESS_PAGE}${found.ip}`, snippet: where, name: "ipinfo.io" },
           ...(speedPage ? [{ title: "LibreSpeed", url: speedPage, snippet: "The user's own speed test.", name: "LibreSpeed" }] : []),

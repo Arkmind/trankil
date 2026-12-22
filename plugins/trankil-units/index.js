@@ -50,6 +50,11 @@ const PATTERNS = [
   { re: new RegExp(`^(?<num>${NUM})?\\s*(?<from>${UNIT_TOKEN})\\s+(?:${SEP}\\s+)?(?<to>${UNIT_TOKEN})$`, "u"), keyed: true },
 ];
 
+const HEIGHT = new RegExp(
+  `^(?<ft>\\d{1,2})\\s*(?:'|’|ft|feet|foot|pieds?)\\s*(?:(?<inch>\\d{1,2}(?:[.,]\\d+)?)\\s*(?:"|''|”|in|inch(?:es)?|pouces?)?)?\\s+(?<sep>in|to|into|en)\\s+(?<to>${UNIT_TOKEN})$`,
+  "u",
+);
+
 const PREFIX = /^(?:(?<fr>convertir|convertis|convertissez|convertisseur|convertion|transformer|calculer)|convert|conversion|converter)\s+(?:(?:des|de|du|les|la|le)\s+|(?:d|l)'\s*)?/;
 const QUESTION = /^(?:comment|quelle\s+est\s+la|quel\s+est\s+le)\s+(?=conv)/;
 
@@ -86,6 +91,14 @@ export const parseQuery = (query) => {
   if (prefix) q = q.slice(prefix[0].length);
   q = q.replace(/^moins\s+(?=\d)/, "-");
   if (!q || q.length > MAX_QUERY) return null;
+  const height = q.match(HEIGHT);
+  if (height?.groups.inch !== undefined) {
+    const to = unitOf(height.groups.to);
+    const inches = Number(height.groups.inch.replace(",", "."));
+    if (!to || UNITS[to].cat !== "length" || to === "in" || inches >= 12) return null;
+    const french = ACCENTED.test(original) || /pied|pouce/.test(q) || height.groups.sep === "en";
+    return { amount: Number(height.groups.ft) * 12 + inches, from: "in", to, cat: "length", lang: french ? "fr" : undefined };
+  }
   for (const pattern of PATTERNS) {
     if (pattern.keyed && !prefix) continue;
     const m = q.match(pattern.re);

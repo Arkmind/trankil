@@ -1,7 +1,7 @@
 {
   "name": "Trankil · Countdown",
   "description": "\"days until new year\" (or \"jours avant Noël\", \"days until 14 july\", \"countdown to 2027-03-14\") counts the days and hours left to a holiday or a date, with an add-to-calendar file and a share button. Computed on your instance, no outside service.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

@@ -66,6 +66,7 @@ export const HOLIDAY_IDS = {
   "Geneva Prayday": "genevaFast",
   "Restoration Day": "restoration",
   "St. Francis of Assisi's Day": "francis",
+  "National Patriots' Day": "patriots",
 };
 
 // The language Nager.Date's local names are written in, when it is not the country's first official language.

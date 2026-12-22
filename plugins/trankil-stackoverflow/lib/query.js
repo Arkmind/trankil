@@ -15,6 +15,12 @@ const LANGS = {
   nginx: "nginx", vim: "vim", matplotlib: "matplotlib",
 };
 
+const IMPLIED = {
+  div: "css", divs: "css", flexbox: "css", padding: "css", navbar: "css", "z-index": "css",
+  commit: "git", commits: "git", rebase: "git", stash: "git", squash: "git", submodule: "git",
+  dataframe: "pandas", dataframes: "pandas",
+};
+
 const VERBS = new Set(`remove delete sort reverse convert parse split join merge concat concatenate filter map reduce find
 check get set add append insert replace iterate loop compare count format read write create declare copy clone flatten
 dedupe deduplicate trim round generate import export install uninstall upgrade update push pop shift unshift shuffle
@@ -201,13 +207,15 @@ export const parseQuery = (query) => {
   const { list, french } = _tokens(text);
   const words = list.map(({ w }) => w);
   if (words.some((w) => BLOCKERS.has(w) || FR_BLOCKERS.has(w))) return null;
-  const langAt = words.findIndex((w) => LANGS[w]);
+  const named = words.findIndex((w) => LANGS[w]);
+  const langAt = named === -1 ? words.findIndex((w) => IMPLIED[w]) : named;
   if (langAt === -1) return null;
-  const rest = list.map(({ w, raw: r }, i) => ({ w, raw: r, i })).filter(({ i, w }) => i !== langAt && w && !FILLER.has(w));
+  const tag = named === -1 ? IMPLIED[words[langAt]] : LANGS[words[langAt]];
+  const rest = list.map(({ w, raw: r }, i) => ({ w, raw: r, i })).filter(({ i, w }) => (i !== langAt || named === -1) && w && !FILLER.has(w));
   const verb = rest.find(({ w }) => _is(VERBS, w));
   if (!verb) return null;
   const noun = rest.find(({ w, raw: r, i }) => i !== verb.i && (_is(NOUNS, w) || _identifier(r) || (LANGS[w] && i !== langAt)));
   if (!noun) return null;
   const terms = rest.map(({ raw: r }) => r).filter((r) => !LANGS[r.toLowerCase()]);
-  return _result(LANGS[words[langAt]], terms, french);
+  return _result(tag, terms, french);
 };

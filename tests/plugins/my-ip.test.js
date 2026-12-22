@@ -144,7 +144,7 @@ describe("trankil-my-ip in French", () => {
       expect(out.html).toContain('aria-label="Votre adresse IP"');
       expect(out.html).toContain("Cette instance vous voit comme");
       expect(out.html).toContain("Votre adresse IPv4 publique, telle que l’instance la reçoit.");
-      expect(out.html).toContain('Vos recherches partent de <b class="tk-mono">203.0.113.42</b>');
+      expect(out.html).toContain('Vos recherches partent de <b class="tk-mono">203.0.113.42</b> · Example VPN BV · Amsterdam, Pays-Bas.');
       expect(out.html).toContain("Descendant</div>");
       expect(out.html).toContain('<span class="tk-m">Mbit/s</span>');
       expect(out.html).toContain("Lancer le test");
@@ -165,7 +165,7 @@ describe("trankil-my-ip rendering", () => {
     expect(html).toContain("This instance sees you as");
     expect(html).toContain('<p class="tk-big tk-mono tk-ip-addr">198.51.100.7</p>');
     expect(html).toContain("Your public IPv4 address, as this instance receives it.");
-    expect(html).toContain('Your searches leave from <b class="tk-mono">203.0.113.42</b> · Example VPN BV · Amsterdam, NL. Sites never see your address.');
+    expect(html).toContain('Your searches leave from <b class="tk-mono">203.0.113.42</b> · Example VPN BV · Amsterdam, Netherlands. Sites never see your address.');
     expect(html).toContain("data-ip-down");
     expect(html).toContain("data-ip-ping");
     expect(html).toContain('href="https://ipinfo.io/"');
@@ -271,7 +271,7 @@ describe("trankil-my-ip tools for AI mode", () => {
       ].join("\n"),
     );
     expect(out.text).not.toMatch(/Mb\/s|\bms\b/);
-    expect(out.summary).toBe("Searches leave from 203.0.113.42 · Example VPN BV, Amsterdam, NL");
+    expect(out.summary).toBe("Searches leave from 203.0.113.42 · Example VPN BV, Amsterdam, Netherlands");
     expect(out.sources).toEqual([{ title: "203.0.113.42 - ipinfo.io", url: "https://ipinfo.io/203.0.113.42", snippet: "Example VPN BV, Amsterdam, NL", name: "ipinfo.io" }]);
   });
 

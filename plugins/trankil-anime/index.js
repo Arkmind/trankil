@@ -17,6 +17,7 @@ const WATCH_SUFFIX = /^(?<term>.+?) (?<kw>(?:en )?(?:vostfr|vf)|(?:en )?streamin
 const SEASON_SUFFIX = /^(?<term>.+?) (?:(?<kw>saison|season|s) ?(?<n>\d{1,2})|(?<n2>\d{1,2}) ?(?:e|eme|nd|rd|th|st)? (?<kw2>saison|season))$/d;
 const EPISODE_SUFFIX = /^(?<term>.+?) (?<kw>episodes?|ep) ?\d{1,4}$/d;
 const NOT_ANIME = /(?:^|\s)(?:manga|mangas|scans?|webtoons?|light novels?|tome \d+|chapitre \d+|chapter \d+)(?:\s|$)|^(?:lire|lecture) /;
+const FRENCH_ARTICLE = /^(?:l'|les? |la |une? |des )/;
 const FRENCH_WORDS = /animé|s[ée]ries? anim|dessins? anim|saison|épisode|vostfr|\bvf\b|en streaming|regarder|streamer|t[ée]l[ée]charger|int[ée]grale|^(?:l'|un |une |le |la |les )|(?:^|\s)(?:ou|où|comment|voir) /iu;
 
 const PATTERNS = [
@@ -67,7 +68,7 @@ export const parseQuery = (query) => {
   const term = state.raw;
   const stripped = term !== raw;
   if (!term || !(stripped ? isBareTitle(term) || /^\d{1,4}$/.test(term) : isBareTitle(raw))) return null;
-  return { term, keyword: state.keyword, season: state.season, lang: state.lang };
+  return { term, keyword: state.keyword, season: state.season, lang: state.lang || (FRENCH_ARTICLE.test(state.folded) ? "fr" : "") };
 };
 
 const _resolve = async (context, parsed, results) => {
@@ -152,7 +153,7 @@ const _render = (tr, media, entry, context, locale) => {
     FORMATS.has(media.format) ? tr(`formats.${media.format}`, {}, locale) : "",
     year ? esc(year) : "",
     studio ? esc(studioName(studio)) : "",
-    media.episodes ? _episodes(tr, media.episodes, locale) : "",
+    media.episodes && media.format !== "MOVIE" ? _episodes(tr, media.episodes, locale) : "",
   ].filter(Boolean);
   const cover = proxyImage(context, media.coverImage?.large);
   const genres = (media.genres || [])

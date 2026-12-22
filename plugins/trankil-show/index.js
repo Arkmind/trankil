@@ -19,6 +19,9 @@ const ID_PATTERN = /^\d{1,9}$/;
 const SEASON_PATTERN = /^\d{1,3}$/;
 const LANG_PARAM = /^[a-z]{2}(?:-[A-Z]{2})?$/;
 const LOWERCASE_GENRES = new Set(["en", "fr", "es", "it", "pt"]);
+const UNTRANSLATED_GENRES = {
+  "Action & Adventure": "actionAdventure", Kids: "kids", News: "news", Reality: "reality", Soap: "soap", Talk: "talk", "War & Politics": "warPolitics",
+};
 
 const SERIES = "(?:la\\s+serie\\s+)?";
 const OF = "(?:de\\s+la\\s+serie\\s+|des\\s+|du\\s+|de\\s+(?=l')|de\\s+|d')?";
@@ -79,11 +82,20 @@ export const parseQuery = (query) => {
   const found = stripWords(raw, RULES);
   const term = found.term;
   if (!term) return null;
-  const looksLikeTitle = found.keyword ? isBareTitle(term) || /^\d{1,4}$/.test(term) : isBareTitle(raw);
+  const looksLikeTitle = found.keyword ? isBareTitle(term, { named: true }) || /^\d{1,4}$/.test(term) : isBareTitle(raw);
   if (!looksLikeTitle) return null;
   const { season = null, episode = null, year = null } = found.fields;
   const generic = Boolean(found.intent && GENERIC_INTENTS.has(found.intent) && !found.specific);
   return { term, raw, keyword: found.keyword, season, episode, year, intent: found.intent, generic, lang: found.lang };
+};
+
+const _otherLocale = (loc) => tmdbLocale(loc.lang === "fr" ? "en-US" : "fr-FR", config().region);
+
+const _find = async (context, parsed, loc, minVotes) => {
+  const hit = await findSeries(context, parsed, loc, minVotes);
+  if (hit || parsed.lang) return { hit, loc };
+  const other = _otherLocale(loc);
+  return { hit: await findSeries(context, parsed, other, minVotes), loc: other };
 };
 
 const _resolve = async (context, parsed, loc) => {
@@ -92,13 +104,17 @@ const _resolve = async (context, parsed, loc) => {
   const target = evidence
     ? await cached(showCache, `find:${evidence.type}:${evidence.id}`, () => resolveTitleEvidence(context, apiKey, evidence, loc.language))
     : null;
-  if (target?.kind === "tv" && target.id) return target.id;
-  if (target?.kind === "tv") return (await findSeries(context, parsed, loc, MIN_VOTES_EVIDENCE))?.id ?? null;
-  if (!parsed.keyword || (target?.kind === "movie" && parsed.generic)) return null;
-  const hit = await findSeries(context, parsed, loc, MIN_VOTES_KEYWORD);
-  if (!hit || !parsed.generic || target) return hit?.id ?? null;
-  const rival = await rivalPopularity(context, apiKey, showCache, "movie", parsed.term, loc.language, MIN_VOTES_MOVIE_RIVAL);
-  return rival >= (Number(hit.popularity) || 0) ? null : hit.id;
+  if (target?.kind === "tv" && target.id) return { id: target.id, loc, evidence: true };
+  if (target?.kind === "tv") {
+    const found = await _find(context, { ...parsed, exact: !parsed.keyword }, loc, MIN_VOTES_EVIDENCE);
+    return { id: found.hit?.id ?? null, loc: found.loc };
+  }
+  if (!parsed.keyword || (target?.kind === "movie" && parsed.generic)) return { id: null, loc };
+  const found = await _find(context, parsed, loc, MIN_VOTES_KEYWORD);
+  const hit = found.hit;
+  if (!hit || !parsed.generic || target) return { id: hit?.id ?? null, loc: found.loc };
+  const rival = await rivalPopularity(context, apiKey, showCache, "movie", parsed.term, found.loc.language, MIN_VOTES_MOVIE_RIVAL);
+  return { id: rival >= (Number(hit.popularity) || 0) ? null : hit.id, loc: found.loc };
 };
 
 const _accept = (parsed, show) => {
@@ -158,8 +174,14 @@ const _years = (tr, show, locale) => {
   return esc(show.firstYear);
 };
 
-const _genres = (genres, loc) =>
-  genres.slice(0, MAX_GENRES).map((g, i) => (i && LOWERCASE_GENRES.has(loc.lang) ? g.toLocaleLowerCase(loc.tag) : g)).join(", ");
+const _genreName = (tr, genre, loc) => (UNTRANSLATED_GENRES[genre] ? tr(`genres.${UNTRANSLATED_GENRES[genre]}`, {}, loc.tag) : esc(genre));
+
+const _genres = (tr, genres, loc) =>
+  genres
+    .slice(0, MAX_GENRES)
+    .map((g) => _genreName(tr, g, loc))
+    .map((g, i) => (i && LOWERCASE_GENRES.has(loc.lang) ? g.toLocaleLowerCase(loc.tag) : g))
+    .join(", ");
 
 const _status = (tr, show, locale) => {
   if (show.next) {
@@ -236,7 +258,7 @@ const _summary = (show, season, ep, parsed) => {
 const _render = (tr, context, show, season, loc, parsed) => {
   const locale = loc.tag;
   const totals = parsed.intent === "count" ? [pluralLabel(tr, "seasons", show.seasonCount, locale), pluralLabel(tr, "episodes", show.episodeCount, locale)] : [];
-  const meta = [tr("kind", {}, locale), _years(tr, show, locale), esc(show.network), esc(_genres(show.genres, loc)), ...totals].filter(Boolean);
+  const meta = [tr("kind", {}, locale), _years(tr, show, locale), esc(show.network), _genres(tr, show.genres, loc), ...totals].filter(Boolean);
   const poster = proxyImage(context, show.poster);
   const posterImg = poster ? `<img src="${esc(poster)}" alt="" loading="lazy">` : "";
   const chips =
@@ -310,13 +332,17 @@ export const slot = {
     const parsed = parseQuery(query);
     if (!parsed || !config().apiKey) return { html: "" };
     try {
-      const loc = tmdbLocale(queryLocale(parsed.lang, context?.locale), config().region);
-      const id = await _resolve(context, parsed, loc);
-      if (!id) return { html: "" };
-      const show = await seriesDetails(context, id, loc, parsed.intent);
+      const found = await _resolve(context, parsed, tmdbLocale(queryLocale(parsed.lang, context?.locale), config().region));
+      if (!found.id) return { html: "" };
+      let loc = found.loc;
+      let show = await seriesDetails(context, found.id, loc, parsed.intent);
+      if (show && !_accept(parsed, show) && found.evidence && !parsed.lang) {
+        loc = _otherLocale(loc);
+        show = await seriesDetails(context, found.id, loc, parsed.intent);
+      }
       if (!show || !_accept(parsed, show)) return { html: "" };
       const n = _defaultSeason(parsed, show);
-      const season = n === null ? null : await seasonDetails(context, id, n, loc).catch(() => null);
+      const season = n === null ? null : await seasonDetails(context, found.id, n, loc).catch(() => null);
       return { html: localize(this, _render(makeT(this, NS), context, show, season, loc, parsed), loc.tag) };
     } catch (err) {
       console.debug(`[${NS}] ${err?.message || err}`);

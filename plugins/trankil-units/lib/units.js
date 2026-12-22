@@ -20,7 +20,7 @@ export const UNITS = Object.freeze({
   ft: _u("length", 0.3048, ["ft", "foot", "feet", "pied", "pieds"]),
   yd: _u("length", 0.9144, ["yd", "yds", "yard", "yards", "verge", "verges"]),
   mi: _u("length", 1609.344, ["mi", "mile", "miles", "mille", "milles", "mile terrestre", "miles terrestres", "mille terrestre", "milles terrestres"]),
-  nmi: _u("length", 1852, ["nmi", "nautical mile", "nautical miles", "mille marin", "milles marins", "mille nautique", "milles nautiques"]),
+  nmi: _u("length", 1852, ["nmi", "nautical mile", "nautical miles", "mille marin", "milles marins", "mille nautique", "milles nautiques", "mile marin", "miles marins", "mile nautique", "miles nautiques"]),
 
   mg: _u("weight", 0.000001, ["mg", "milligram", "milligrams", "milligramme", "milligrammes"]),
   g: _u("weight", 0.001, ["g", "gr", "gram", "grams", "gramme", "grammes"]),
@@ -111,8 +111,8 @@ export const formatValue = (n, locale) => {
       : abs >= 1e15 || abs < 1e-6
         ? { notation: "scientific", maximumSignificantDigits: 6 }
         : abs >= 1
-          ? { maximumFractionDigits: 4 }
-          : { maximumSignificantDigits: 4 };
+          ? { maximumFractionDigits: 4, maximumSignificantDigits: 6, roundingPriority: "morePrecision" }
+          : { maximumSignificantDigits: 6 };
   return new Intl.NumberFormat(locale, opts).format(n);
 };
 

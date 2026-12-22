@@ -172,14 +172,16 @@ describe("trankil-sun in French", () => {
       expect(fetch.calls[0].url).toContain("language=fr");
       expect(out.html).not.toContain("{{");
       expect(out.html).toContain("Lyon · aujourd’hui");
-      expect(out.html).toContain('Lever</div><div class="tk-sun-v">08:19</div>');
+      expect(out.html).toContain('Lever</div><div class="tk-sun-v">08:18</div>');
       expect(out.html).toContain('Durée du jour</div><div class="tk-sun-v">8 h 40</div>');
-      expect(out.html).toContain('Coucher</div><div class="tk-sun-v">16:59</div>');
-      expect(out.html).toContain("Le jour le plus court, c’est mardi. Heure dorée à partir de 16:09.");
-      expect(out.html).toContain('aria-label="Course du soleil : lever à 08:19, coucher à 16:59. Nous sommes en milieu de matinée."');
+      expect(out.html).toContain('Coucher</div><div class="tk-sun-v">16:58</div>');
+      expect(out.html).toContain("Le jour le plus court, c’est demain. Heure dorée à partir de 16:08.");
+      expect(out.html).toContain('aria-label="Course du soleil : lever à 08:18, coucher à 16:58. Nous sommes en milieu de matinée."');
       expect(out.html).toContain("Calculé sur cette instance");
       const english = await slot.execute("sunset today", fakeContext({ fetch: routes(), locale: "en-US" }));
-      expect(english.html).toContain('Sunset</div><div class="tk-sun-v">04:59 PM</div>');
+      expect(english.html).toContain('Sunset</div><div class="tk-sun-v">4:58 PM</div>');
+      expect(english.html).toContain('Sunrise</div><div class="tk-sun-v">8:18 AM</div>');
+      expect(english.html).toContain("Golden hour from 4:08 PM.");
     } finally {
       slot.t = makeTranslate(bank);
     }
@@ -192,6 +194,8 @@ describe("trankil-sun in French", () => {
       expect(out.html).toContain("Lyon · lundi 21 juin 2027");
       expect(out.html).toContain("2027.06.21");
       expect(out.html).toMatch(/Lever<\/div><div class="tk-sun-v">05:5\d<\/div>/);
+      expect(out.html).toContain("Le jour le plus long, c’est lundi 21 juin 2027.");
+      expect(out.html).not.toContain("le plus court");
       const yesterday = await slot.execute("coucher du soleil hier à Lyon", fakeContext({ fetch: routes(), locale: "en-GB" }));
       expect(yesterday.html).toContain("Lyon · hier");
     } finally {
@@ -209,7 +213,9 @@ describe("trankil-sun computing", () => {
 
   test("finds the December solstice and the trend elsewhere", () => {
     const lyon = { lat: 45.74906, lon: 4.84789 };
-    expect(seasonNote(lyon, { y: 2026, m: 12, d: 20 }).kind).toBe("shortest");
+    expect(seasonNote(lyon, { y: 2026, m: 12, d: 20 })).toEqual({ kind: "shortest", k: 1 });
+    expect(seasonNote(lyon, { y: 2026, m: 12, d: 22 })).toEqual({ kind: "longer", minutes: 0 });
+    expect(seasonNote(lyon, { y: 2026, m: 12, d: 20 }, 183)).toEqual({ kind: "longest", k: 0 });
     expect(seasonNote(lyon, { y: 2026, m: 6, d: 18 }).kind).toBe("longest");
     expect(seasonNote(lyon, { y: 2026, m: 3, d: 20 })).toEqual({ kind: "longer", minutes: 3 });
     expect(seasonNote(lyon, { y: 2026, m: 10, d: 1 }).kind).toBe("shorter");
@@ -223,12 +229,12 @@ describe("trankil-sun rendering", () => {
     expect(fetch.calls).toHaveLength(1);
     expect(html).toContain('data-tk="sun"');
     expect(html).toContain("Lyon · today");
-    expect(html).toContain('aria-label="Sun path: up at 08:19, down at 16:59. Now mid-morning."');
+    expect(html).toContain('aria-label="Sun path: up at 08:18, down at 16:58. Now mid-morning."');
     expect(html).toMatch(/<path class="tk-sun-done" d="M40\.0 110\.0 C[^"]+"\/><circle class="tk-sun-disc" cx="[\d.]+" cy="[\d.]+" r="11"\/>/);
-    expect(html).toContain('Sunrise</div><div class="tk-sun-v">08:19</div>');
+    expect(html).toContain('Sunrise</div><div class="tk-sun-v">08:18</div>');
     expect(html).toContain('Day length</div><div class="tk-sun-v">8 h 40</div>');
-    expect(html).toContain('Sunset</div><div class="tk-sun-v">16:59</div>');
-    expect(html).toContain("Shortest day is Tuesday. Golden hour from 16:09.");
+    expect(html).toContain('Sunset</div><div class="tk-sun-v">16:58</div>');
+    expect(html).toContain("Shortest day is tomorrow. Golden hour from 16:08.");
     expect(html).toContain('href="https://gml.noaa.gov/grad/solcalc/"');
     expect(html).toContain('href="https://www.suncalc.org/#/45.7491,4.8479,10/2026.12.20/12:00/1/3"');
   });
@@ -236,7 +242,7 @@ describe("trankil-sun rendering", () => {
   test("sunrise tomorrow in French", async () => {
     const { html } = await render("lever du soleil demain à Lyon", { locale: "fr-FR" });
     expect(html).toContain("Lyon · demain");
-    expect(html).toContain("Le jour le plus court, c’est mardi. Heure dorée jusqu’à 09:09.");
+    expect(html).toContain("Le jour le plus court, c’est demain. Heure dorée jusqu’à 09:08.");
     expect(html).toContain('<circle class="tk-sun-disc tk-sun-low" cx="180" cy="35" r="11"/>');
     expect(html).toContain("2026.12.21");
   });
@@ -246,6 +252,23 @@ describe("trankil-sun rendering", () => {
     expect(html).toContain("The sun does not rise.");
     expect(html).toContain('Day length</div><div class="tk-sun-v">0 h 00</div>');
     expect(html).toContain("stays below the horizon");
+  });
+
+  test("a French search prefers a French town over a bigger namesake abroad (Brest)", async () => {
+    const fetch = fakeFetch([
+      [
+        /geocoding-api\.open-meteo\.com\/v1\/search\?name=brest&count=10&language=fr/i,
+        {
+          results: [
+            { name: "Brest", latitude: 52.09755, longitude: 23.68775, feature_code: "PPLA", country_code: "BY", timezone: "Europe/Minsk", population: 347138, country: "Biélorussie", admin1: "Brest" },
+            { name: "Brest", latitude: 48.39029, longitude: -4.48628, feature_code: "PPLA3", country_code: "FR", timezone: "Europe/Paris", population: 144899, country: "France", admin1: "Bretagne" },
+          ],
+        },
+      ],
+    ]);
+    const { html } = await render("couché de soleil Brest", { locale: "fr-FR", fetch });
+    expect(html).toContain('title="Bretagne, France">Brest · aujourd’hui');
+    expect(html).toContain("48.3903,-4.4863");
   });
 
   test("strict place-first lookups skip hamlets, and failures render nothing", async () => {

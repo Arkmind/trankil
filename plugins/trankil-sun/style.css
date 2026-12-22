@@ -95,7 +95,8 @@
   color: var(--tk-mut);
 }
 
-.tk-mono {
+.tk-mono,
+.tk-mono * {
   font-family: var(--tk-font-mono);
 }
 
@@ -470,6 +471,7 @@
 .tk-w[data-tk="sun"] .tk-sun-path {
   width: 100%;
   height: auto;
+  max-height: 190px;
   display: block;
 }
 

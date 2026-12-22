@@ -18,15 +18,17 @@ const LINK = "(?:(?:de\\s+la|du|des|de|a\\s+la|au|aux|pour|avec)\\s+|(?:de\\s+l|
 const ASK_VERBS = "faire|preparer|realiser|reussir|confectionner";
 const COOK_VERBS = "cuisiner|cuire|accommoder|mijoter|griller|rotir|poeler|frire|mariner";
 const PATTERNS = [
-  { lang: "", re: /^recipes?\s+(?:for|of)\s+(?:an?\s+|the\s+)?(?<dish>.+)$/d },
-  { lang: "", re: /^how\s+to\s+(?:make|cook|bake)\s+(?:an?\s+|the\s+|some\s+)?(?<dish>.+)$/d },
+  { lang: "en", re: /^recipes?\s+(?:for|of)\s+(?:an?\s+|the\s+)?(?<dish>.+)$/d },
+  { lang: "en", re: /^how\s+to\s+(?:cook|bake)\s+(?:an?\s+|the\s+|some\s+)?(?<dish>.+)$/d },
+  { lang: "en", food: true, re: /^how\s+to\s+make\s+(?:an?\s+|the\s+|some\s+)?(?<dish>.+)$/d },
   { lang: "fr", re: new RegExp(`^(?:idees?\\s+(?:de\\s+)?)?recettes?${ADJ}(?:\\s+${LINK}|\\s+)(?<dish>.+)$`, "d") },
   { lang: "fr", re: new RegExp(`^(?<dish>.+?)\\s+recettes?${ADJ}$`, "d") },
-  { lang: "", re: /^(?<dish>.+?)\s+recipes?$/d },
+  { lang: "en", re: /^(?<dish>.+?)\s+recipes?$/d },
   { lang: "fr", food: true, re: new RegExp(`^comment\\s+(?:on\\s+fait|fait[\\s-]on|(?:${ASK_VERBS}))\\s+(?<dish>.+)$`, "d") },
   { lang: "fr", re: new RegExp(`^comment\\s+(?:${COOK_VERBS})\\s+(?<dish>.+)$`, "d") },
   { lang: "fr", food: true, re: new RegExp(`^(?:${ASK_VERBS}|preparation)\\s+(?<dish>.+)$`, "d") },
   { lang: "fr", re: new RegExp(`^(?:${COOK_VERBS})\\s+(?<dish>.+)$`, "d") },
+  { lang: "fr", food: true, re: /^(?<dish>pates?\s+(?:a|au|aux|brisee|feuilletee|sablee|levee)\s+.+|pates?\s+(?:brisee|feuilletee|sablee|levee))$/d },
 ];
 const LEADING = new RegExp(`^(?:${LINK}|(?:un|une|le|la|les|des|du)\\s+|l'\\s*)`);
 
@@ -37,7 +39,8 @@ const STOP_WORDS = new Set([
   "budgetaires", "etat", "impot", "impots", "tva", "douane", "douanes", "douaniere", "douanieres", "guichet",
   "office", "film", "films", "test", "tests", "cahier", "environnement", "serveur", "recette", "recettes", "recipe",
   "recipes", "commerciale", "commerciales", "totale", "totales", "nette", "nettes", "brute", "brutes", "publique",
-  "publiques", "annuelle", "annuelles", "mensuelle", "mensuelles",
+  "publiques", "annuelle", "annuelles", "mensuelle", "mensuelles", "bonheur", "succes", "reussite", "android", "excel",
+  "ligne", "personne", "personnes", "money", "argent",
 ]);
 const TRAILING_LINKS = new Set(["de", "du", "des", "d", "la", "le", "les", "l", "a", "au", "aux", "en", "of", "for", "the", "an", "and", "et"]);
 

@@ -36,6 +36,20 @@
       "lighting": "Lighting",
       "creator": "Creator"
     },
+    "jobs": {
+      "director": "Director",
+      "screenplay": "Screenplay",
+      "writer": "Writer",
+      "story": "Story",
+      "novel": "Novel",
+      "characters": "Characters",
+      "producer": "Producer",
+      "executiveProducer": "Executive producer",
+      "composer": "Music",
+      "photography": "Cinematography",
+      "editor": "Editor",
+      "creator": "Creator"
+    },
     "ai": {
       "noPerson": "Nobody called “{name}” on TMDB"
     }

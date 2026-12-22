@@ -15,7 +15,7 @@ const code = await readFile(join(DIR, "script.js"), "utf-8");
 const client = new Function(
   "__PLUGIN_ID__",
   "t",
-  `${code}\nreturn { SECTION_IDS, ICON_PATHS, _rows, _timeline, _readGroups, _readSections, _readLabels, _toolChoice, _enabledTools, _storeChoice, _turnAll, _sectionsOf, _menu, _fold, _toolName, _enterSends, _chatBody, _readStep, _endStep, _addSources, _crumbs, _plural, _chatKey, _packChat, _unpackChat, _keepChats, _urlMode };`,
+  `${code}\nreturn { SECTION_IDS, ICON_PATHS, _rows, _timeline, _readGroups, _readSections, _readLabels, _toolChoice, _enabledTools, _storeChoice, _turnAll, _sectionsOf, _menu, _fold, _toolName, _enterSends, _chatBody, _readStep, _endStep, _addSources, _crumbs, _plural, _chatKey, _packChat, _unpackChat, _keepChats, _urlMode, _readLangs, _voice };`,
 )(FOLDER, () => "");
 
 const _at = (node, key) => key.split(".").reduce((value, part) => value?.[part], node);
@@ -453,6 +453,57 @@ describe("trankil-ai client: strings", () => {
   });
 });
 
+describe("trankil-ai client: each answer in its question's language", () => {
+  const LANGS = JSON.stringify({ fr: { locale: "fr-FR", strings: FR.S } });
+  const stateOf = () => ({ ...EN, langs: client._readLangs(LANGS, EN.S), voices: null, results: [{ n: 1, url: "https://example.org/", site: "example.org" }], tools: { labels: {} } });
+
+  test("the card's other language is read for the known keys only, and anything odd is dropped", () => {
+    const langs = client._readLangs(LANGS, EN.S);
+    expect(Object.keys(langs)).toEqual(["fr"]);
+    expect(langs.fr.locale).toBe("fr-FR");
+    expect(langs.fr.strings["step.page.done"]).toBe("Page lue");
+    expect(Object.keys(langs.fr.strings)).toEqual(Object.keys(EN.S).filter((key) => typeof FR.S[key] === "string"));
+    const odd = client._readLangs(
+      JSON.stringify({
+        de: { locale: "fr-FR", strings: { copy: "x" } },
+        "FR!": { locale: "fr-FR", strings: { copy: "x" } },
+        es: { locale: "es-ES", strings: { copy: 4, retry: "x".repeat(401), stop: "Parar", evil: "<b>" } },
+        it: { locale: "it IT", strings: { copy: "Copia" } },
+        pt: "nope",
+      }).replace(/^\{/, '{"__proto__":{"locale":"en-US","strings":{"copy":"x"}},'),
+      EN.S,
+    );
+    expect(odd).toEqual({ es: { locale: "es-ES", strings: { stop: "Parar" } } });
+    expect(client._readLangs("not json", EN.S)).toEqual({});
+    expect(client._readLangs("[1,2]", EN.S)).toEqual({});
+  });
+
+  test("a French follow-up in an English card gets French step lines and French numbers", () => {
+    const state = stateOf();
+    const turn = turnOf({ locale: "fr-FR", steps: [done(0, "weather", 'weather("Lyon")', { summary: "8 °C, pluie à Lyon" }, 812)] });
+    const voice = client._voice(state, turn);
+    expect(voice).not.toBe(state);
+    expect(voice.locale).toBe("fr-FR");
+    expect(voice.results).toBe(state.results);
+    expect(client._voice(state, turn)).toBe(voice);
+    const model = client._timeline(voice, turn, { cited: [1], latest: true, results: state.results });
+    expect(model.title).toBe(`1 outil utilisé · ${num("fr-FR", 2.4, { minimumFractionDigits: 1 })} s`);
+    expect(rowOf(model, "page")).toMatchObject({ label: "Page lue" });
+    expect(rowOf(model, "weather")).toMatchObject({ label: "Météo et air", detail: "8 °C, pluie à Lyon", time: `${num("fr-FR", 0.8, { minimumFractionDigits: 1 })} s` });
+    expect(rowOf(model, "write")).toMatchObject({ label: "Réponse rédigée" });
+    expect(state.S["step.page.done"]).toBe("Read this page");
+  });
+
+  test("an answer in the card's own language, or in one the card has no strings for, stays as it is", () => {
+    const state = stateOf();
+    expect(client._voice(state, turnOf({ locale: "en-GB" }))).toBe(state);
+    expect(client._voice(state, turnOf({ locale: "de-DE" }))).toBe(state);
+    expect(client._voice(state, turnOf({ locale: "" }))).toBe(state);
+    expect(client._voice(state, turnOf({}))).toBe(state);
+    expect(client._voice({ ...state, langs: {} }, turnOf({ locale: "fr-FR" })).locale).toBe("en-US");
+  });
+});
+
 describe("trankil-ai client: the conversation cache", () => {
   const NOW = 1_800_000_000_000;
   const turn = (over = {}) => ({
@@ -513,6 +564,15 @@ describe("trankil-ai client: the conversation cache", () => {
     expect(saved.results).toHaveLength(21);
     expect(saved.results[20]).toEqual({ n: 21, title: "Charlie Cox films", url: "https://www.imdb.com/name/nm1214435/", site: "imdb.com", found: true });
     expect(saved).toMatchObject({ at: NOW, ctx: "abc.def", pageCount: 20, extras: ["x.sealed"], suggestions: ["Which ones are on my server?"], asked: ["Only his films"] });
+  });
+
+  test("each turn keeps its language, checked again when it comes back", () => {
+    const state = stateOf({ turns: [turn({ locale: "en-US" }), turn({ q: "Et en français ?", locale: "fr-FR", text: "Oui [1].", steps: [], cards: null })] });
+    expect(roundTrip(state).turns.map((t) => t.locale)).toEqual(["en-US", "fr-FR"]);
+    const entry = JSON.parse(JSON.stringify(client._packChat(state, NOW)));
+    entry.turns[1].locale = '"><img src=x>';
+    expect(client._unpackChat(entry, NOW).turns[1].locale).toBe("");
+    expect(roundTrip(stateOf()).turns.map((t) => t.locale)).toEqual(["", ""]);
   });
 
   test("failed and running turns are left out, and nothing is kept when the first answer failed", () => {

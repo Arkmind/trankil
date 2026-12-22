@@ -157,6 +157,9 @@ describe("trankil-cron plain language", () => {
     ["0 0 1 */3 *", "At 00:00, on day 1 of the month, every 3 months"],
     ["0 8 * 6-8 *", "At 08:00, from June to August"],
     ["5-10 */3 * * *", "At minute 5 to 10 past hour every 3"],
+    ["1-5/2 * * * *", "Every hour at minutes 1, 3 and 5"],
+    ["1-50/2 * * * *", "Every hour at minutes every 2 from 1 to 50"],
+    ["0,30 8-10 * * *", "At 08:00, 08:30, 09:00, 09:30, 10:00 and 10:30, every day"],
   ])("%s", (expr, expected) => {
     expect(say(expr)).toBe(expected);
   });
@@ -167,6 +170,7 @@ describe("trankil-cron plain language", () => {
     expect(say("0 0 1 1 *", "fr-FR")).toBe("À 00:00, le 1er du mois, en janvier");
     expect(say("0 0 15 * *", "fr-FR")).toBe("À 00:00, le 15 du mois");
     expect(say("*/5 9 * * *", "fr-FR")).toBe("Toutes les 5 minutes pendant 09:00–09:59");
+    expect(say("1-5/2 * * * *", "fr-FR")).toBe("Toutes les heures aux minutes 1, 3 et 5");
   });
 
   test("macros expand", () => {
@@ -221,6 +225,11 @@ describe("trankil-cron rendering", () => {
     const html = resolveTemplates(renderCron(slot, parseCron("0 9 * * 1-5"), "en-GB", new Date("2026-12-19T15:30:00Z")), bank);
     expect(html).toContain("Mon 21 Dec, 09:00");
     expect(html).toContain("Wed 23 Dec, 09:00");
+  });
+
+  test("the run times stay in the mono font even when the theme sets a font on every element", async () => {
+    const css = await Bun.file(new URL("../../plugins/trankil-cron/style.css", import.meta.url)).text();
+    expect(css).toMatch(/\.tk-w\[data-tk="cron"\] \.tk-cron-runs :is\(li, time\) \{\s*font-family: inherit;/);
   });
 
   test("shows what a macro stands for", async () => {

@@ -2,13 +2,13 @@ import { fold } from "../_kit/kit.js";
 
 const NEWS_WORD = "news|actus?|actualites?|infos";
 const LATEST = /^(?:(?:latest|today's|todays|top|my|mes|toutes les|toute l'|tous les|les dernieres|les derniers|dernieres?|derniers?|les|la|l') ?)+/;
-const LATEST_TAIL = /\s+(?:today|right now|now|aujourd'?hui|du jour|de la semaine|cette semaine|ce matin|ce soir|en ce moment|en continu|en direct)$/;
+const LATEST_TAIL = /\s+(?:today|right now|now|(?:d')?aujourd'?hui|du jour|de la semaine|cette semaine|ce matin|ce soir|en ce moment|en continu|en direct)$/;
 const ALONE =
   /^(?:news|actus?|actualites?|infos|nouvelles|my feeds|mes flux|from my feeds|headlines|gros titres|titres du jour|les titres|a la une|flash infos?|journal|revue de presse)$/;
 const ALONE_FR = /^(?:actus?|actualites?|infos|nouvelles|mes flux|gros titres|titres du jour|les titres|a la une|flash infos?|journal|revue de presse)$/;
 const ALONE_NEEDS_LATEST = /^(?:nouvelles|journal|titres)$/;
 const LINKS = [
-  "about ", "on ", "on the ", "sur ", "sur le ", "sur la ", "sur les ", "de ", "du ", "des ", "d' ?", "de la ", "de l' ?", "en ",
+  "about ", "about the ", "on ", "on the ", "sur ", "sur le ", "sur la ", "sur les ", "sur l' ?", "de ", "du ", "des ", "d' ?", "de la ", "de l' ?", "en ",
   "a propos de ", "a propos du ", "a propos des ", "au sujet de ", "au sujet du ", "au sujet des ", "concernant ", "autour de ",
   "autour du ", "dans ", "chez ", "cote ",
 ];
@@ -17,13 +17,16 @@ const NOT_NEWS = new Set([
   "pratiques", "pratique", "utiles", "utile", "contact", "legales", "personnelles", "perso", "techniques", "nutritionnelles",
   "bancaires",
 ]);
-const HEAD = new RegExp(`^(?<word>${NEWS_WORD}|nouvelles) ${LINK}(?<topic>\\S.*)$`, "d");
+const HEAD = new RegExp(`^(?<word>${NEWS_WORD}|nouvelles|info) ${LINK}(?<topic>\\S.*)$`, "d");
 const TAIL = new RegExp(`^(?<topic>.+?) (?<word>${NEWS_WORD})$`, "d");
-const ABOUT = / (?:d'|de|du|des|sur|a propos|au sujet|concernant)/;
+const WORLD = /^(?:le )?monde$/;
 const WHATS_NEW = /^quoi de neuf (?:sur |chez |dans |dans le |dans la |en |cote |du cote de |pour )(?<topic>\S.*)$/d;
 const MAX_TOPIC_WORDS = 5;
 const MAX_TOPIC_LENGTH = 60;
-const FRENCH_WORD = /^(?:actus?|actualites?|infos|nouvelles)$/;
+const FRENCH_WORD = /^(?:actus?|actualites?|infos?|nouvelles)$/;
+const ENGLISH_TEXT = /(?:^|\s)(?:latest|today's|todays|top|my|today|right now|now)(?=\s|$)/;
+const ALONE_EN = /^(?:headlines|my feeds|from my feeds)$/;
+const EN_LINK = / (?:about|on)(?: the)? $/;
 const FRENCH_TEXT = /(?:^|\s)(?:les|la|l'|le|mes|toutes|toute|tous|dernieres?|derniers?|sur|de|du|des|d'|en|dans|chez|cote|a propos|au sujet|concernant|autour|aujourd'?hui|du jour|cette semaine|ce matin|ce soir|en ce moment|quoi de neuf)(?=\s|$|')/;
 const OUTLETS = new Set([
   "fox", "sky", "bbc", "cnn", "abc", "cbs", "nbc", "msnbc", "google", "yahoo", "msn", "apple", "hacker",
@@ -70,7 +73,10 @@ const _cleanTopic = (raw, outlets) => {
   return topic;
 };
 
-const _result = (topic, french) => (french ? { topic, lang: "fr" } : { topic });
+const _result = (topic, french, english = false) => {
+  if (french) return { topic, lang: "fr" };
+  return english ? { topic, lang: "en" } : { topic };
+};
 
 export const parseNewsQuery = (query) => {
   const map = _foldMap(query);
@@ -82,17 +88,21 @@ export const parseNewsQuery = (query) => {
   const end = q.length - tail.length;
   const bare = q.slice(start, end);
   const french = (word) => FRENCH_TEXT.test(`${lead} ${tail}`.replace(/\s+/g, " ")) || FRENCH_WORD.test(word || "");
-  if (ALONE.test(q) && !ALONE_NEEDS_LATEST.test(q)) return _result("", ALONE_FR.test(q));
-  if (ALONE.test(bare) && (!ALONE_NEEDS_LATEST.test(bare) || lead || tail)) return _result("", ALONE_FR.test(bare) || french(""));
+  const english = ENGLISH_TEXT.test(`${lead} ${tail}`.replace(/\s+/g, " "));
+  if (ALONE.test(q) && !ALONE_NEEDS_LATEST.test(q)) return _result("", ALONE_FR.test(q), ALONE_EN.test(q));
+  if (ALONE.test(bare) && (!ALONE_NEEDS_LATEST.test(bare) || lead || tail)) {
+    return _result("", ALONE_FR.test(bare) || french(""), ALONE_EN.test(bare) || english);
+  }
   for (const pattern of [WHATS_NEW, HEAD, TAIL]) {
     const m = pattern.exec(bare);
     if (!m || (m.groups.word === "nouvelles" && !/dernier/.test(lead))) continue;
     const [s, e] = m.indices.groups.topic;
-    const linked = pattern !== TAIL && ABOUT.test(bare.slice(0, s));
-    const topic = _cleanTopic(map.slice(start + s, start + e), !linked);
+    if (m.groups.word === "info" && / (?:about|on)\b/.test(bare.slice(0, s))) return null;
+    const topic = _cleanTopic(map.slice(start + s, start + e), pattern === TAIL);
     if (!topic) return null;
     const fr = pattern === WHATS_NEW || french(m.groups.word) || FRENCH_TEXT.test(bare.slice(0, s));
-    return _result(topic, fr);
+    if (pattern === WHATS_NEW && WORLD.test(fold(topic))) return _result("", true);
+    return _result(topic, fr, english || EN_LINK.test(bare.slice(0, s)));
   }
   return null;
 };

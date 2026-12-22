@@ -58,6 +58,21 @@ describe("trankil-countdown parsing", () => {
     ["combien de jours avant le 3 mars 2027", "2027-03-03"],
     ["jours avant la toussaint", "2027-11-01"],
     ["days since nothing", null],
+    ["days until 12/25", "2026-12-25"],
+    ["days until 25/12/2027", "2027-12-25"],
+    ["combien de jours avant le 25/12", "2026-12-25"],
+    ["combien de jours avant le 05/06", "2027-06-05"],
+    ["jours avant le 1.3.2027", "2027-03-01"],
+    ["pâques 2027", "2027-03-28"],
+    ["fête des mères 2027", "2027-05-30"],
+    ["thanksgiving 2023", "2023-11-23"],
+    ["days until black friday", "2027-11-26"],
+    ["c'est quand black friday", "2027-11-26"],
+    ["combien de jours avant l'hiver", "2026-12-21"],
+    ["c'est quand le printemps", "2027-03-20"],
+    ["combien de jours avant l'été", "2027-06-21"],
+    ["when is the autumn equinox", "2027-09-23"],
+    ["solstice d'été 2028", "2028-06-20"],
   ])("%s", (query, expected) => {
     expect(day(query)).toBe(expected);
   });
@@ -80,7 +95,11 @@ describe("trankil-countdown parsing", () => {
     "days until 32 december",
     "days until 2027-02-30",
     "time until 5pm",
-    "days until 12/25",
+    "days until 05/06",
+    "days until 13/13",
+    "été",
+    "summer",
+    "windows 2000",
     "countdown",
     "christmas",
     "time in tokyo",
@@ -232,6 +251,10 @@ describe("trankil-countdown rendering", () => {
       expect(html).toContain("vendredi 25 décembre 2026");
       expect(html).toContain("title=No%C3%ABl");
       expect(html).toContain(">Partager<");
+      const first = resolveTemplates((await slot.execute("combien de jours avant le nouvel an", fakeContext({ locale: "fr-FR" }))).html, fr);
+      expect(first).toContain("vendredi 1er janvier 2027");
+      const english = await run("days until new year");
+      expect(english).toContain("Friday, 1 January 2027");
     } finally {
       slot.t = makeTranslate(bank);
     }

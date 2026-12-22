@@ -14,6 +14,11 @@ const _unescape = (s) => s.replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace
 describe("trankil-units parsing", () => {
   test.each([
     ["5 miles in km", { amount: 5, from: "mi", to: "km", cat: "length" }],
+    ["5 ft 10 in cm", { amount: 70, from: "in", to: "cm", cat: "length" }],
+    ["5'10\" in cm", { amount: 70, from: "in", to: "cm", cat: "length" }],
+    ["6’2 to m", { amount: 74, from: "in", to: "m", cat: "length" }],
+    ["5 feet 10 inches in cm", { amount: 70, from: "in", to: "cm", cat: "length" }],
+    ["5 pieds 10 en cm", { amount: 70, from: "in", to: "cm", cat: "length", lang: "fr" }],
     ["5mi to km", { amount: 5, from: "mi", to: "km", cat: "length" }],
     ["100 °F to c", { amount: 100, from: "f", to: "c", cat: "temperature" }],
     ["100°f in celsius", { amount: 100, from: "f", to: "c", cat: "temperature" }],
@@ -41,6 +46,8 @@ describe("trankil-units parsing", () => {
     "5 guys in paris",
     "1 cup in grams",
     "5 km in kg",
+    "5 ft 13 in cm",
+    "5'10 in kg",
     "time in tokyo",
     "c to f",
     "m to ft",
@@ -91,6 +98,8 @@ describe("trankil-units in French", () => {
     ["combien de miles font 5 km", fr(5, "km", "mi", "length")],
     ["combien font 5 km en miles", fr(5, "km", "mi", "length")],
     ["5 km ça fait combien de miles", fr(5, "km", "mi", "length")],
+    ["5 miles ça fait combien de km", fr(5, "mi", "km", "length")],
+    ["37 degrés en fahrenheit", fr(37, "c", "f", "temperature")],
     ["5 km c’est combien en miles", fr(5, "km", "mi", "length")],
     ["5 km = combien de miles", fr(5, "km", "mi", "length")],
     ["conversion pouce cm", fr(1, "in", "cm", "length")],
@@ -103,6 +112,8 @@ describe("trankil-units in French", () => {
     ["100 km/h en miles à l'heure", fr(100, "kmh", "mph", "speed")],
     ["10 nœuds en km/h", fr(10, "kn", "kmh", "speed")],
     ["10 noeuds en km/h", fr(10, "kn", "kmh", "speed")],
+    ["1 mile marin en km", fr(1, "nmi", "km", "length")],
+    ["3 miles nautiques en km", fr(3, "nmi", "km", "length")],
     ["1 to en go", fr(1, "tb", "gb", "data")],
     ["500 Mo en Go", fr(500, "mb", "gb", "data")],
     ["3 c. à s. en ml", fr(3, "tbsp", "ml", "volume")],
@@ -155,7 +166,7 @@ describe("trankil-units in French", () => {
       expect(out.html).toContain(">Longueur</button>");
       expect(out.html).toContain('<option value="km" selected>Kilomètres</option>');
       expect(out.html).toContain('<option value="mi" selected>Miles</option>');
-      expect(out.html).toContain(">3,1069</output>");
+      expect(out.html).toContain(">3,10686</output>");
       expect(out.html).toContain("1 kilomètre ≈ 0,621371 mi");
       expect(out.html).toContain(`aria-label="Conversion d'unités"`);
       expect(out.html).not.toContain("{{ t:");
@@ -163,7 +174,7 @@ describe("trankil-units in French", () => {
       expect(temp.html).toContain(">86</output>");
       expect(temp.html).toContain(">Température</button>");
       const english = await slot.execute("5 km in miles", fakeContext({ locale: "en-US" }));
-      expect(english.html).toContain(">3.1069</output>");
+      expect(english.html).toContain(">3.10686</output>");
       expect(english.html).toContain('data-locale="en-US"');
     } finally {
       slot.t = saved;
@@ -184,6 +195,13 @@ describe("trankil-units maths", () => {
     [1, "kn", "kmh", 1.852],
   ])("%d %s in %s", (value, from, to, expected) => {
     expect(lib.convert(value, from, to)).toBeCloseTo(expected, 9);
+  });
+
+  test("shows six significant digits without dropping the exact decimals", () => {
+    expect(lib.formatValue(8.04672, "en-US")).toBe("8.04672");
+    expect(lib.formatValue(1609.344, "en-US")).toBe("1,609.344");
+    expect(lib.formatValue(0.45359237, "fr-FR")).toBe("0,453592");
+    expect(lib.formatValue(62.13711922373339, "en-US")).toBe("62.1371");
   });
 
   test("refuses mixed categories", () => {
@@ -210,7 +228,7 @@ describe("trankil-units rendering", () => {
     expect(html).toContain('<option value="mi" selected>Miles</option>');
     expect(html).toContain('<option value="km" selected>Kilometres</option>');
     expect(html).toContain('value="5"');
-    expect(html).toContain(">8.0467</output>");
+    expect(html).toContain(">8.04672</output>");
     expect(html).toContain("1 mile = 1.609344 km exactly");
     expect(html).not.toContain("{{ t:");
   });
@@ -239,7 +257,7 @@ describe("trankil-units rendering", () => {
   test("locale formatting", async () => {
     const out = await slot.execute("1,5 kg en livres", fakeContext({ locale: "fr-FR" }));
     expect(out.html).toContain('value="1,5"');
-    expect(out.html).toContain(">3,3069</output>");
+    expect(out.html).toContain(">3,30693</output>");
   });
 
   test("renders nothing for non-conversions", async () => {
@@ -279,7 +297,7 @@ describe("trankil-units: the convert_units tool for AI mode", () => {
     expect(tool.call({ value: 5, from: "mi", to: "km" })).toBe('units(5, "mi", "km")');
     expect(await tool.run({ value: 5, from: "miles", to: "km" }, aiContext())).toEqual({
       text: "5 mi = 8.04672 km (1 mi = 1.609344 km exactly).",
-      summary: "5 mi = 8.0467 km",
+      summary: "5 mi = 8.04672 km",
     });
     expect((await tool.run({ value: 100, from: "°C", to: "fahrenheit" }, aiContext())).text).toBe("100 °C = 212 °F (°F = °C × 9/5 + 32).");
     expect((await tool.run({ value: 1, from: "teaspoon", to: "ml" }, aiContext())).text).toBe("1 tsp = 4.92892159375 ml (1 tsp ≈ 4.92892159375 ml).");
@@ -311,5 +329,12 @@ describe("trankil-units: the convert_units tool for AI mode", () => {
     expect(unknown.summary).toBe("This conversion could not be done");
     expect((await run({ value: "lots", from: "kg", to: "lb" })).text).toContain("is not a value");
     expect((await run({ value: 1e16, from: "kg", to: "lb" })).text).toContain("is not a value");
+  });
+});
+
+describe("trankil-units styles", () => {
+  test("on a phone the two fields stack so a long result keeps to one line", async () => {
+    const css = await readFile(join(PLUGINS_DIR, "trankil-units", "style.css"), "utf-8");
+    expect(css).toMatch(/@media \(max-width: 480px\) \{\s*\.tk-w\[data-tk="units"\] \.tk-unit-grid \{\s*grid-template-columns: minmax\(0, 1fr\);/);
   });
 });

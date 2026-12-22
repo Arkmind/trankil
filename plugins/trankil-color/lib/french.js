@@ -16,6 +16,13 @@ const NAMES = [
   ["chocolat", "chocolate"], ["sienne", "sienna"], ["beige", "beige"], ["ivoire", "ivory"], ["lin", "linen"], ["neige", "snow"],
   ["blanc", "white"], ["noir", "black"], ["gris", "gray"], ["gris clair", "lightgray"], ["gris foncé", "darkgray"],
   ["gris ardoise", "slategray"], ["argent", "silver"], ["argenté", "silver"],
+  ["bleu canard", "#048b9a"], ["bleu pétrole", "#1d4851"], ["bleu électrique", "#2c75ff"], ["bleu outremer", "#1b019b"],
+  ["bleu de france", "#318ce7"], ["bleu klein", "#002fa7"], ["vert d'eau", "#b0f2b6"], ["vert sapin", "#095228"],
+  ["vert émeraude", "#01d758"], ["émeraude", "#01d758"], ["vert pomme", "#34c924"], ["vert bouteille", "#096a09"],
+  ["vert menthe", "#16b84e"], ["taupe", "#463f32"], ["ocre", "#dfaf2c"], ["anthracite", "#303030"], ["gris anthracite", "#303030"],
+  ["écru", "#fefee0"], ["crème", "#fdf1b8"], ["vermillon", "#db1702"], ["grenat", "#6e0b14"], ["framboise", "#c72c48"],
+  ["lilas", "#b666d2"], ["parme", "#cfa0e9"], ["caramel", "#7e3300"], ["cuivre", "#b36700"], ["bronze", "#614e1a"],
+  ["sable", "#e0cda9"], ["acajou", "#88421d"], ["abricot", "#e67e30"],
 ];
 
 const BY_KEY = new Map(NAMES.map(([name, css]) => [fold(name), { name, css }]));

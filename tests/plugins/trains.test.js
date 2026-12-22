@@ -228,6 +228,8 @@ describe("trankil-trains parsing", () => {
     "trains de nuit paris",
     "départ vol af 7644",
     "départs aéroport cdg",
+    "train à grande vitesse",
+    "trains à grande vitesse en france",
   ])("ignores %s", (query) => {
     configure();
     expect(slot.trigger(query)).toBe(false);

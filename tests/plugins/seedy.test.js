@@ -756,6 +756,23 @@ describe("trankil-seedy rendering", () => {
     expect(html).toContain("Seedy didn’t answer.");
   });
 
+  test("seedy status tells a refused key apart from a server that is down", async () => {
+    const fetch = await setup({ apiKey: "refused-key-0123456789" });
+    const { html } = await render("seedy status", { fetch });
+    expectClean(html);
+    expect(html).toContain("Online");
+    expect(html).toContain("refused the API key");
+    expect(html).not.toContain("Offline");
+    expect(fetch.calls.some((c) => c.url.endsWith("/System/Info/Public"))).toBe(true);
+  });
+
+  test("with a refused key the library cards stay hidden instead of looking empty", async () => {
+    const fetch = await setup({ apiKey: "refused-key-0123456789" });
+    for (const query of ["continue watching", "reprendre la lecture", "ma watchlist", "nouveautés seedy"]) {
+      expect((await render(query, { fetch })).raw).toBe("");
+    }
+  });
+
   test("wrapped sums this year's plays", async () => {
     const { renderWrapped } = await import("../../plugins/trankil-seedy/widgets/wrapped.js");
     const { makeT } = await import("../../plugins/trankil-seedy/_kit/kit.js");

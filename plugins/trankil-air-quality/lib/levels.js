@@ -16,6 +16,7 @@ export const SCALES = {
   us: {
     field: "us_aqi",
     about: "https://www.airnow.gov/aqi/aqi-basics/",
+    inclusive: true,
     bands: [
       ["good", 0, 50],
       ["moderate", 50, 100],
@@ -37,8 +38,8 @@ export const POLLENS = [
 ];
 
 export const band = (scale, value) => {
-  const { bands } = SCALES[scale];
-  const index = Math.max(0, bands.findIndex(([, , hi], i) => value < hi || i === bands.length - 1));
+  const { bands, inclusive } = SCALES[scale];
+  const index = Math.max(0, bands.findIndex(([, , hi], i) => value < hi || (inclusive && value === hi) || i === bands.length - 1));
   const [key, lo, hi] = bands[index];
   const within = Math.min(1, Math.max(0, (value - lo) / (hi - lo)));
   return { key, index, position: Math.round(((index + within) / bands.length) * 1000) / 10 };

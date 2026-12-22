@@ -268,6 +268,32 @@ describe("trankil-translate rendering", () => {
     expect(html).not.toContain("Wiktionary");
   });
 
+  test("a slow Wiktionary does not hold back a translation LibreTranslate already gave", async () => {
+    const before = { ...mod.timing };
+    mod.timing.glossMs = 30;
+    let release;
+    const held = new Promise((resolve) => {
+      release = resolve;
+    });
+    const fetch = libre(FR_TO_EN, [[/en\.wiktionary\.org/, async () => {
+      await held;
+      return TRANQUILLE_WIKI;
+    }]]);
+    _setup(undefined, fetch);
+    try {
+      const started = Date.now();
+      const html = resolveTemplates((await slot.execute("translate tranquille to english", fakeContext({ fetch }))).html, bank);
+      expect(Date.now() - started).toBeLessThan(1000);
+      expect(html).toContain('aria-live="polite">calm</div>');
+      expect(html).not.toContain("data-pending");
+      expect(html).toContain("quiet");
+      expect(html).not.toContain("Wiktionary");
+    } finally {
+      release();
+      Object.assign(mod.timing, before);
+    }
+  });
+
   test("shows the card while a slow LibreTranslate works, for the browser to finish", async () => {
     const before = mod.timing.slowMs;
     mod.timing.slowMs = 20;

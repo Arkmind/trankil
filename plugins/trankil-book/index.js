@@ -38,8 +38,10 @@ const EVIDENCE = [
   ["page", /(babelio\.com\/livres\/)/],
   ["page", /(senscritique\.com\/livre\/)/],
   ["page", /(thestorygraph\.com\/books\/)/],
-  ["page", /(wikipedia\.org\/wiki\/[^?#]*_(?:\(|%28)(?:novel|novella|book|roman|livre)(?:\)|%29))/i],
+  ["page", /(wikipedia\.org\/wiki\/[^?#]*_(?:\(|%28)(?:[^?#()]*_)?(?:novel|novella|book|roman|livre)(?:\)|%29))/i],
 ];
+const WIKI_PAGE = /^https?:\/\/[a-z]{2,3}\.(?:m\.)?wikipedia\.org\/wiki\/([^?#:]+)$/i;
+const TOP_RESULTS = 8;
 
 const GENRES = [
   ["genres.sciencefiction", /^science fiction\b/i],
@@ -58,7 +60,8 @@ const GENRES = [
 
 const _cut = (raw, folded, [from, to]) => (raw.length === folded.length ? raw.slice(from, to) : folded.slice(from, to)).trim();
 
-const _valid = (term, author) => term.length <= MAX_TERM && isBareTitle(term) && (!author || isBareTitle(author));
+const _valid = (term, author, named = false) =>
+  term.length <= MAX_TERM && (isBareTitle(term) || (named && /^\d{1,4}$/.test(term))) && (!author || isBareTitle(author));
 
 const _article = (of) => ARTICLE_OF.find(([pattern]) => pattern.test(of))?.[1] ?? "";
 
@@ -66,8 +69,8 @@ const _withAuthor = (rest, q, lang) => {
   const by = rest.match(BY_AUTHOR) || rest.match(BY_DE);
   const term = by ? by.groups.title.trim() : rest;
   const author = by ? by.groups.author.trim() : "";
-  if (by && _valid(term, author)) return { term, author, query: q === rest ? rest : q, search: rest, hint: true, lang };
-  return _valid(rest, "") ? { term: rest, author: "", query: q === rest ? rest : q, search: rest, hint: true, lang } : null;
+  if (by && _valid(term, author, true)) return { term, author, query: q === rest ? rest : q, search: rest, hint: true, lang };
+  return _valid(rest, "", true) ? { term: rest, author: "", query: q === rest ? rest : q, search: rest, hint: true, lang } : null;
 };
 
 const _french = (raw) => {
@@ -97,7 +100,7 @@ export const parseQuery = (query) => {
   if (match) {
     const term = match.groups.term.trim();
     const author = (match.groups.author || "").trim();
-    if (!_valid(term, author)) return null;
+    if (!_valid(term, author, true)) return null;
     const fr = FR_KEYWORD.test(fold(match.groups.kw));
     const search = fr && !/^(?:le|la|les|l'|un|une|des)$/i.test(term) ? [term, author].filter(Boolean).join(" ") : q;
     return { term, author, query: q, search, hint: true, lang: fr ? "fr" : "" };
@@ -107,8 +110,25 @@ export const parseQuery = (query) => {
   if (by) return { term: by.groups.title.trim(), author: by.groups.author.trim(), query: q, search: q, hint: false, lang: /\spar\s/i.test(q) ? "fr" : "" };
   const de = q.match(BY_DE);
   return de
-    ? { term: de.groups.title.trim(), author: de.groups.author.trim(), query: q, search: q, hint: false, lang: "" }
+    ? { term: de.groups.title.trim(), author: de.groups.author.trim(), query: q, search: q, hint: false, lang: "fr" }
     : { term: q, author: "", query: q, search: q, hint: false, lang: "" };
+};
+
+const _wikiTitle = (url) => {
+  const m = String(url || "").match(WIKI_PAGE);
+  if (!m) return "";
+  try {
+    return decodeURIComponent(m[1]).replace(/_/g, " ").replace(/\s*\([^)]*\)$/, "");
+  } catch {
+    return "";
+  }
+};
+
+const _titlePage = (results, parsed) => {
+  if (!parsed.author) return null;
+  const wanted = norm(parsed.term);
+  const hit = (Array.isArray(results) ? results : []).slice(0, TOP_RESULTS).find((r) => wanted && norm(_wikiTitle(r?.url)) === wanted);
+  return hit ? { type: "page", id: hit.url, url: hit.url } : null;
 };
 
 const _resolve = async (context, parsed, ev, lang) => {
@@ -127,6 +147,15 @@ const _genre = (tr, subjects, locale) => {
     if (hit) return tr(hit[0], undefined, locale);
   }
   return "";
+};
+
+const ENGLISH_WORDS = /\b(?:the|and|of|is|was|with|his|her|their|to|in|a|an)\b/gi;
+const FRENCH_TEXT = /\b(?:le|la|les|et|des|est|une|du|dans|qui|sur|au|aux|un|il|elle)\b/gi;
+
+const _textLang = (text) => {
+  const en = (String(text).match(ENGLISH_WORDS) || []).length;
+  const fr = (String(text).match(FRENCH_TEXT) || []).length;
+  return en > fr * 2 ? "en" : fr > en * 2 ? "fr" : "";
 };
 
 const _placeSlug = (place) => place.toLowerCase().replace(/\s+/g, "_");
@@ -150,6 +179,11 @@ const _chips = (tr, doc, locale) => {
   return list.map(([label, href], i) => chip(label, { href, on: i === 0 })).join("");
 };
 
+const _descriptionLang = (text, locale) => {
+  const lang = _textLang(text);
+  return lang && lang !== locale.split("-")[0] ? ` lang="${lang}"` : "";
+};
+
 const _render = (tr, context, doc, description, locale) => {
   const coverId = doc.edition?.cover || doc.cover;
   const cover = coverId ? proxyImage(context, `${COVERS}/${coverId}-M.jpg`) : "";
@@ -164,7 +198,7 @@ const _render = (tr, context, doc, description, locale) => {
     <h2 class="tk-h">${esc(title)}</h2>
     ${original}
     ${meta ? `<p class="tk-m">${meta}</p>` : ""}
-    ${description ? `<p class="tk-p">${esc(description)}</p>` : ""}
+    ${description ? `<p class="tk-p"${_descriptionLang(description, locale)}>${esc(description)}</p>` : ""}
   </div>
 </div>
 <div class="tk-book-actions">${_chips(tr, doc, locale)}</div>`;
@@ -198,7 +232,7 @@ export const slot = {
   async execute(query, context) {
     const parsed = parseQuery(query);
     if (!parsed) return { html: "" };
-    const ev = findEvidence(context?.results, EVIDENCE);
+    const ev = findEvidence(context?.results, EVIDENCE) || _titlePage(context?.results, parsed);
     if (!ev && !parsed.hint) return { html: "" };
     const locale = queryLocale(parsed.lang, context?.locale);
     try {

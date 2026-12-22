@@ -1,9 +1,9 @@
 import { formatNumber } from "../_kit/kit.js";
-import { cleanText, collect, imageUrl, isType, nameOf, normTokens, numberOf, siteHost } from "./jsonld.js";
+import { cleanText, collect, imageUrl, isType, nameOf, normTokens, numberOf, publicUrl, siteHost } from "./jsonld.js";
 
 const NS = "trankil-prices-slot";
 const CACHE_TTL_MS = 60 * 60 * 1000;
-const MAX_PAGES = 8;
+const MAX_PAGES = 10;
 const MAX_ROWS = 5;
 const MAX_PRICE = 1e7;
 const OUTLIER_RATIO = 4;
@@ -11,6 +11,10 @@ export const MIN_SHOPS = 2;
 const FILLER = new Set(["the", "a", "an", "of", "for", "de", "du", "la", "le", "les", "l", "un", "une", "new", "neuf", "pour", "with", "avec"]);
 
 const PRODUCT_TYPES = ["Product", "ProductGroup", "IndividualProduct", "ProductModel", "SomeProducts", "Vehicle", "Car"];
+const LISTING_TYPES = ["CollectionPage", "SearchResultsPage", "ItemList"];
+const VARIANTS = new Set(["pro", "max", "plus", "ultra", "mini", "lite", "se", "fe"]);
+const UNITS = new Set(["go", "gb", "to", "tb", "mo", "mb", "mm", "cm", "m", "hz", "w", "v", "l", "g", "kg", "ml", "mp", "k", "p", "h", "x"]);
+const LISTING_PATH = /\/(?:cat|c|r|ck|nav|search|recherche|s\d+)\/|\/l-\d+\.html$/i;
 const STORE_TYPES = ["OnlineStore", "Store", "OnlineBusiness", "Organization", "Corporation", "LocalBusiness"];
 const OUT_OF_STOCK = /OutOfStock|SoldOut|Discontinued/i;
 const PRE_ORDER = /PreOrder|PreSale|BackOrder/i;
@@ -70,6 +74,7 @@ const _offer = (node, resolve) => {
   return {
     price,
     currency,
+    aggregate: isType(node, ["AggregateOffer"]),
     condition: /Used|Damaged/i.test(condition) ? "used" : /Refurbished/i.test(condition) ? "refurbished" : "new",
     preorder: PRE_ORDER.test(availability),
     free: _freeShipping(node.shippingDetails, resolve),
@@ -82,7 +87,7 @@ const _cheapest = (offers, resolve) =>
     .filter(Boolean)
     .sort((a, b) => a.price - b.price)[0] ?? null;
 
-const _row = (page, nodes, item, best) => ({
+const _row = (page, nodes, item, { aggregate, ...best }) => ({
   name: cleanText(item.name, 120),
   brand: nameOf(item.brand, page.resolve, 40),
   category: _category(item.category),
@@ -94,29 +99,35 @@ const _row = (page, nodes, item, best) => ({
 });
 
 const _pick = (nodes, page) => {
+  const listing = nodes.some((n) => isType(n, LISTING_TYPES));
+  const usable = (best) => best && !(listing && best.aggregate);
   for (const node of nodes) {
     if (!isType(node, PRODUCT_TYPES) || !cleanText(node.name)) continue;
     const offers = _offerNodes(node.offers, page.resolve);
     for (const variant of [].concat(node.hasVariant ?? [])) offers.push(..._offerNodes(page.resolve(variant)?.offers, page.resolve));
     const best = _cheapest(offers, page.resolve);
-    if (best) return _row(page, nodes, node, best);
+    if (usable(best)) return _row(page, nodes, node, best);
   }
   for (const node of nodes) {
     if (!isType(node, ["Offer", "AggregateOffer"])) continue;
     const item = page.resolve(node.itemOffered);
     const named = item && typeof item === "object" ? item : { name: node.name };
     const best = cleanText(named.name) ? _cheapest(_offerNodes(node, page.resolve), page.resolve) : null;
-    if (best) return _row(page, nodes, named, best);
+    if (usable(best)) return _row(page, nodes, named, best);
   }
   return null;
 };
 
+const _suffix = (rest) => /^[a-z]{1,2}$/.test(rest) && !UNITS.has(rest);
+
 export const matchesProduct = (name, tokens) => {
   const words = normTokens(name);
-  const compact = words.join("");
+  const compact = words.reduce((acc, w, i) => `${acc}${i && /\d/.test(words[i - 1]) && /^\d/.test(w) ? " " : ""}${w}`, "");
   const model = tokens.filter((t) => /\d/.test(t));
   const plain = tokens.filter((t) => !/\d/.test(t) && t.length >= 2 && !FILLER.has(t));
   if (!model.every((t) => new RegExp(`(?<![0-9])${t}(?![0-9])`).test(compact))) return false;
+  if (words.some((w) => VARIANTS.has(w) && !tokens.includes(w))) return false;
+  if (model.some((t) => t.length >= 2 && words.some((w) => w.startsWith(t) && _suffix(w.slice(t.length)) && !tokens.includes(w)))) return false;
   const hits = plain.filter((t) => words.includes(t) || (t.length >= 4 && compact.includes(t))).length;
   return hits >= Math.ceil(plain.length / 2);
 };
@@ -149,11 +160,11 @@ export const compareRows = (found, tokens, locale, min = MIN_SHOPS) => {
   const matching = found.filter((row) => matchesProduct(row.name, tokens));
   if (matching.length < min) return [];
   const currency = _currency(matching, locale);
-  let rows = matching.filter((row) => row.currency === currency);
-  if (rows.length >= 3) {
-    const floor = _median(rows.map((r) => r.price)) / OUTLIER_RATIO;
-    rows = rows.filter((r) => r.price >= floor);
-  }
+  const same = matching.filter((row) => row.currency === currency);
+  const prices = same.map((r) => r.price);
+  const floor = (same.length >= 3 ? _median(prices) : Math.max(...prices)) / OUTLIER_RATIO;
+  const rows = same.filter((r) => r.price >= floor);
+  if (rows.length < min) return [];
   return rows.sort((a, b) => a.price - b.price || a.rank - b.rank).slice(0, MAX_ROWS);
 };
 
@@ -166,4 +177,17 @@ export const money = (value, currency, locale) => {
   }
 };
 
-export const readOffers = (results, context = _env) => collect(context, results, { cache: _env.cache, pick: _pick, max: MAX_PAGES, perHost: 1, ns: NS });
+const _page = (result) => {
+  const url = publicUrl(result?.url);
+  return url ? { host: siteHost(url.hostname), listing: LISTING_PATH.test(url.pathname) } : { host: "", listing: false };
+};
+
+export const productPagesFirst = (results) => {
+  const list = (Array.isArray(results) ? results : []).map((result) => ({ result, ..._page(result) }));
+  const products = new Set(list.filter((p) => p.host && !p.listing).map((p) => p.host));
+  const kept = list.filter((p) => !p.listing || !products.has(p.host));
+  return [...kept.filter((p) => !p.listing), ...kept.filter((p) => p.listing)].map((p) => p.result);
+};
+
+export const readOffers = (results, context = _env) =>
+  collect(context, productPagesFirst(results), { cache: _env.cache, pick: _pick, max: MAX_PAGES, perHost: 1, ns: NS });

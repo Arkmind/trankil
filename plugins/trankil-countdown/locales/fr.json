@@ -45,7 +45,12 @@
       "victory": "Victoire 1945",
       "assumption": "Assomption",
       "boxingDay": "Boxing Day",
-      "independenceDay": "Fête de l’indépendance américaine"
+      "independenceDay": "Fête de l’indépendance américaine",
+      "blackFriday": "Black Friday",
+      "spring": "Premier jour du printemps",
+      "summer": "Premier jour de l’été",
+      "autumn": "Premier jour de l’automne",
+      "winter": "Premier jour de l’hiver"
     }
   }
 }

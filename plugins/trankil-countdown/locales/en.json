@@ -45,7 +45,12 @@
       "victory": "Victory in Europe Day",
       "assumption": "Assumption Day",
       "boxingDay": "Boxing Day",
-      "independenceDay": "Independence Day (US)"
+      "independenceDay": "Independence Day (US)",
+      "blackFriday": "Black Friday",
+      "spring": "First day of spring",
+      "summer": "First day of summer",
+      "autumn": "First day of autumn",
+      "winter": "First day of winter"
     }
   }
 }

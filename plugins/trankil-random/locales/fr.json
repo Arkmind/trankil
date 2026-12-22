@@ -3,8 +3,8 @@
     "name": "Trankil · Pile ou face, dés et nombres",
     "description": "Pile ou face, lancer de dés ou nombre au hasard, dans votre navigateur.",
     "label": "Pile ou face, dés et nombres au hasard",
-    "heads": "Pile",
-    "tails": "Face",
+    "heads": "Face",
+    "tails": "Pile",
     "modes": {
       "coin": "Pièce",
       "dice": "Dés",
@@ -22,7 +22,7 @@
     },
     "between": "Entre {min} et {max}",
     "ai": {
-      "coins": "{count} pièces : {heads} pile, {tails} face",
+      "coins": "{count} pièces : {heads} face, {tails} pile",
       "number": "{value}, entre {min} et {max}",
       "refused": "Tirage impossible avec ces valeurs"
     }

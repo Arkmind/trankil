@@ -22,9 +22,16 @@ export const POS = {
 const DROP = new Set([
   "date", "siècle", "siècle2", "réf", "réf ?", "référence nécessaire", "ébauche-déf", "ébauche-exe", "ébauche-étym",
   "ébauche-pron", "ébauche", "cf", "voir", "note", "m", "f", "n", "mf", "mf ?", "pron", "phon", "conj", "i", "t",
-  "invar", "sp", "p", "s", "nobr", "lien web", "ouvrage", "périodique", "source", "citation", "e", "er", "re", "ers",
+  "invar", "sp", "p", "s", "nobr", "lien web", "ouvrage", "périodique", "source", "citation",
   "ex", "exemple", "r", "réf-", "refnec", "lien brisé", "trad", "ws", "w2", "nom w", "(", ")", "-", "doute",
 ]);
+
+const SUPERSCRIPTS = new Set(["e", "er", "re", "ers", "res", "nd", "nde"]);
+const LABELS = {
+  trans: "Transitif", intrans: "Intransitif", intr: "Intransitif", pronl: "Pronominal", prnl: "Pronominal",
+  réfl: "Réfléchi", impers: "Impersonnel", absol: "Absolument", fam: "Familier", vulg: "Vulgaire", pop: "Populaire",
+  péj: "Péjoratif", vx: "Vieilli", litt: "Littéraire", fig: "Figuré", sout: "Soutenu",
+};
 
 const _split = (inner) => {
   const parts = inner.split("|");
@@ -57,6 +64,8 @@ const _template = (inner) => {
   const { name, positional: p, named: n } = _split(inner);
   const key = name.toLowerCase();
   if (DROP.has(key) || key.startsWith("citation/") || key.startsWith("réf")) return "";
+  if (SUPERSCRIPTS.has(key) && !p.length) return key;
+  if (LABELS[key] && p.every((x) => !x || _isLang(x))) return `(${LABELS[key]})`;
   if (key === "étyl" || key === "etyl") {
     const lang = _langName(p[0]);
     const word = n.dif || p[3] || n.mot || p[2] || "";
@@ -85,6 +94,7 @@ const _template = (inner) => {
   if (key === "par extension") return "(Par extension)";
   if (key === "en particulier") return "(En particulier)";
   if (/^[\p{Ll}][\p{Ll} ’'-]{2,30}$/u.test(name) && p.every((x) => !x || _isLang(x))) return `(${_cap(name)})`;
+  if (/^\p{Lu}[\p{Ll}’'-]{2,30}$/u.test(name) && p.length <= 1 && p.every((x) => !x || _isLang(x)) && !Object.keys(n).length && !/wiki|commons/i.test(name)) return `(${name})`;
   return "";
 };
 

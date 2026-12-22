@@ -70,6 +70,7 @@ export const nutrientsPer100 = (food) => {
 const _shortLabel = (s) =>
   String(s || "")
     .replace(/\s*\([^)]*\)/g, "")
+    .replace(/,\s*NS as to\b.*$/i, "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, MAX_LABEL);

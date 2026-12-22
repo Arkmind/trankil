@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
-import { isPrivateIp, resolver } from "../../plugins/trankil-prices/lib/jsonld.js";
+import { cleanText, isPrivateIp, resolver } from "../../plugins/trankil-prices/lib/jsonld.js";
+import { compareRows, productPagesFirst } from "../../plugins/trankil-prices/lib/offers.js";
 
 const PUBLIC_LOOKUP = async () => [{ address: "93.184.216.34", family: 4 }];
 
@@ -113,6 +114,98 @@ beforeEach(() => {
   slot.init(fakePluginContext());
 });
 
+describe("trankil-prices category pages", () => {
+  test("a listing page's price range is not the product's price", async () => {
+    const LISTING = page(
+      { "@context": "http://schema.org", "@type": "ItemList", name: "Calmboard 75", numberOfItems: "77", itemListElement: [{ "@type": "ListItem", position: 1, name: "Calmboard 65 Compact" }] },
+      { "@context": "http://schema.org", "@type": "Product", name: "Calmboard 75", url: "https://www.grande-surface.fr/c/calmboard-75", offers: { "@type": "AggregateOffer", offerCount: 77, priceCurrency: "EUR", lowPrice: "39", highPrice: "1436" } },
+    );
+    const results = [RESULTS[0], RESULTS[2], { url: "https://www.grande-surface.fr/c/calmboard-75", title: "Calmboard 75", snippet: "", source: "Brave", sources: ["Brave"], score: 5 }];
+    const fetch = fakeFetch([
+      ["clavier-co.fr", html(CLAVIER)],
+      ["kbdshop.eu", html(KBD)],
+      ["grande-surface.fr", html(LISTING)],
+    ]);
+    const out = resolveTemplates((await slot.execute("calmboard 75 price", fakeContext({ fetch, results }))).html, bank);
+    expect(fetch.calls.some((c) => c.url.includes("grande-surface.fr"))).toBe(true);
+    expect(out).not.toContain("39");
+    expect(out).not.toContain("grande-surface");
+    expect(out).toContain("Clavier &amp; Co");
+  });
+});
+
+describe("trankil-prices one page per shop", () => {
+  test("a shop's product page takes its slot before its category page", async () => {
+    const PRODUCT = page({
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: "Calmboard 75",
+      offers: { "@type": "Offer", price: "131.90", priceCurrency: "EUR", availability: "https://schema.org/InStock" },
+    });
+    const results = [
+      { url: "https://www.grande-surface.fr/cat/claviers", title: "Claviers", snippet: "" },
+      RESULTS[0],
+      { url: "https://www.grande-surface.fr/fp/calmboard-75-0045", title: "Calmboard 75", snippet: "" },
+    ];
+    const fetch = fakeFetch([
+      ["clavier-co.fr", html(CLAVIER)],
+      ["grande-surface.fr/fp/", html(PRODUCT)],
+      ["grande-surface.fr/cat/", html(page({ "@type": "ItemList", itemListElement: [] }))],
+    ]);
+    const out = resolveTemplates((await slot.execute("calmboard 75 price", fakeContext({ fetch, results }))).html, bank);
+    expect(fetch.calls.some((c) => c.url.includes("/cat/"))).toBe(false);
+    expect(out).toContain("grande-surface.fr");
+    expect(out).toContain("131.90");
+  });
+
+  test("category pages are read last, and only for shops without a product page in the results", () => {
+    const list = [
+      { url: "https://www.cdiscount.com/jeux/l-1032810.html" },
+      { url: "https://www.fnac.com/s565723/Switch-2" },
+      { url: "https://www.boulanger.com/c/iphone-16" },
+      { url: "https://www.fnac.com/a20901133/console" },
+      { url: "https://www.sfr.fr/apple-iphone16" },
+    ];
+    expect(productPagesFirst(list)).toEqual([list[3], list[4], list[0], list[2]]);
+  });
+});
+
+describe("trankil-prices outliers", () => {
+  const row = (shop, price, rank) => ({ name: "Apple iPhone 16 Noir 128 Go", shop, price, currency: "EUR", rank });
+
+  test("a price far below the only other shop's (a phone sold with a plan) is dropped, and one shop is not a comparison", () => {
+    expect(compareRows([row("bouyguestelecom.fr", 149.9, 0), row("apple.com", 1019, 1)], ["iphone", "16"], "fr-FR")).toEqual([]);
+  });
+
+  test("two close prices are kept, cheapest first", () => {
+    expect(compareRows([row("apple.com", 1019, 0), row("sfr.fr", 979, 1)], ["iphone", "16"], "fr-FR").map((r) => r.shop)).toEqual(["sfr.fr", "apple.com"]);
+  });
+
+  test("from three shops on, the median sets the floor", () => {
+    const rows = compareRows([row("bouyguestelecom.fr", 149.9, 0), row("apple.com", 1019, 1), row("sfr.fr", 979, 2), row("mobile.free.fr", 1059, 3)], ["iphone", "16"], "fr-FR");
+    expect(rows.map((r) => r.shop)).toEqual(["sfr.fr", "apple.com", "mobile.free.fr"]);
+  });
+});
+
+describe("trankil-prices schema types", () => {
+  test("a product typed in lower case still counts", async () => {
+    const LOWER = page({
+      "@context": "https://schema.org/",
+      "@type": "product",
+      name: "Calmboard 75",
+      offers: { "@type": "offer", price: 127.5, priceCurrency: "EUR", availability: "https://schema.org/InStock" },
+    });
+    const results = [RESULTS[0], { url: "https://www.grande-surface.fr/f-1035001-calmboard75.html", title: "Calmboard 75", snippet: "" }];
+    const fetch = fakeFetch([
+      ["clavier-co.fr", html(CLAVIER)],
+      ["grande-surface.fr", html(LOWER)],
+    ]);
+    const out = resolveTemplates((await slot.execute("calmboard 75 price", fakeContext({ fetch, results }))).html, bank);
+    expect(out).toContain("grande-surface.fr");
+    expect(out).toContain("127.50");
+  });
+});
+
 describe("trankil-prices page fetch safety", () => {
   test.each([
     ["10.0.0.4", true],
@@ -164,6 +257,8 @@ describe("trankil-prices triggers", () => {
     ["calmboard 75 best price", "calmboard 75"],
     ["where to buy a steam deck", "steam deck"],
     ["compare prices calmboard 75", "calmboard 75"],
+    ["price calmboard 75", "calmboard 75"],
+    ["prices iphone 16", "iphone 16"],
   ])("%s", (query, product) => {
     expect(parseQuery(query)?.product).toBe(product);
     expect(slot.trigger(query)).toBe(true);
@@ -210,6 +305,13 @@ describe("trankil-prices triggers", () => {
     "prix essence",
     "prix du m²",
     "prix immobilier paris",
+    "prix carte grise",
+    "carte grise prix",
+    "prix passeport",
+    "prix navigo",
+    "prix ticket metro paris",
+    "prix amende stationnement",
+    "prix taxe foncière",
     "nobel prize",
     "prix nobel",
     "prix goncourt",
@@ -242,6 +344,20 @@ describe("trankil-prices triggers", () => {
     expect(matchesProduct("Calmboard 65", tokens)).toBe(false);
     expect(matchesProduct("Calmboard 750", tokens)).toBe(false);
     expect(matchesProduct("Keycaps 75 set", tokens)).toBe(false);
+  });
+
+  test("another model of the same line is not the product asked for", () => {
+    const iphone = ["iphone", "16"];
+    expect(matchesProduct("Apple iPhone 16 128 Go Noir", iphone)).toBe(true);
+    expect(matchesProduct("Smartphone APPLE iPhone 16E 5G 128Go Noir", iphone)).toBe(false);
+    expect(matchesProduct("iPhone 16 Pro Max Titane Sable 256Go Reconditionné", iphone)).toBe(false);
+    expect(matchesProduct("iPhone 16 Plus 128 Go", iphone)).toBe(false);
+    expect(matchesProduct("iPhone 16 Pro 256 Go", ["iphone", "16", "pro"])).toBe(true);
+    expect(matchesProduct("Smartphone APPLE iPhone 16E 128Go", ["iphone", "16e"])).toBe(true);
+    expect(matchesProduct("Console PS5 Pro 2 To", ["ps5"])).toBe(false);
+    expect(matchesProduct("Apple AirPods Pro 2e génération", ["airpods", "pro", "2"])).toBe(true);
+    expect(matchesProduct("Samsung Galaxy S25 Ultra 256 Go", ["galaxy", "s25"])).toBe(false);
+    expect(matchesProduct("Barrette RAM 16Go DDR5", ["ram", "16"])).toBe(true);
   });
 });
 
@@ -478,5 +594,13 @@ describe("trankil-prices: the compare_prices tool for AI mode", () => {
     const tool = await toolWith(fakeFetch([[/./, () => new Response("down", { status: 503 })]]));
     const out = await tool.run({ product: "Calmboard 75" }, aiContext({ results: PAGE_RESULTS }));
     expect(out.text).toBe('None of the shop pages read had a price for "Calmboard 75" in their schema.org data.');
+  });
+});
+
+describe("trankil-prices text from JSON-LD", () => {
+  test("decodes the named HTML entities sites leave in their JSON-LD", () => {
+    expect(cleanText("Recette inratable des crêpes moelleuses d&rsquo;Hervé Cuisine")).toBe("Recette inratable des crêpes moelleuses d’Hervé Cuisine");
+    expect(cleanText("Cr&egrave;me br&ucirc;l&eacute;e &laquo; maison &raquo; &ndash; 4&nbsp;pers.")).toBe("Crème brûlée « maison » – 4 pers.");
+    expect(cleanText("&Eacute;clair &amp; caf&eacute; &#8217; &#x2019; &unknown;")).toBe("Éclair & café ’ ’ &unknown;");
   });
 });

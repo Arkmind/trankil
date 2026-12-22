@@ -38,6 +38,7 @@ bun run kit <folder> [<folder>...]            re-vendor the kit into those plugi
 bun run kit                                   re-vendor into all of them (not while others are editing)
 bun run manifest                              regenerate package.json plugins from store.json files
 bun run check                                 kit + manifest + tests, what CI would run
+bun run e2e --url <degoog> [<folder>...]      end-to-end cases in a real Chrome against a running degoog
 ```
 
 ## How a widget works in degoog
@@ -159,5 +160,7 @@ Same taste as degoog core: no comments, arrow functions for anything that return
 ## Tests
 
 Every widget has `tests/plugins/<name>.test.js`: trigger cases (what matches and, as important, what must not), rendering with a fake `fetch` serving recorded fixtures, the failure path returning `""`, and route validation. Tests never touch the network (`globalThis.fetch` throws). Helpers are in `tests/helpers.js`: `loadPlugin`, `fakeContext`, `fakeFetch`, `fakePluginContext`, `callRoute`, `resolveTemplates`.
+
+End to end, `e2e/cases/<folder>.js` lists real queries for each plugin, and `bun run e2e` runs them in headless Chrome against a degoog that has the plugins installed (`--url`, default `http://127.0.0.1:4477`; `--theme dark`, `--mobile --width 390`, `--lang fr-FR`, `--grep <text>`, `--shots all`). A case is `{ q, kind, has, not, none, act, storage, params, allow, timeout }`: `kind` is the card's `data-tk` and must appear, `has`/`not` are strings or regexes checked against its text, `none` names kinds that must not appear, `act(page, { sel, expect })` drives the card (`page.click`, `type`, `key`, `text`, `value`, `waitFor`, `eval`), `storage` seeds localStorage, `allow` silences a known issue; `process.env.E2E_BASE` holds the instance's URL. Every card is also checked for `undefined`, `NaN`, raw `{{ }}` or translation keys, double-escaped entities, remote or broken images, odd links and inline handlers, and every case for page exceptions, console errors and failed plugin requests. The cases expect the settings in `e2e/settings.json` merged into the instance's `data/plugin-settings.json` (TheSportsDB's free key, public news feeds, AI mode pointed at `bun e2e/fake-model.mjs`, a scripted model on port 4497 that streams tool calls and cited answers), the owner's TMDB key, and `E2E_SETTINGS_PASSWORD` for the signed-in Seedy cases. Screenshots and `report.json` go to `e2e/out/` (ignored). It uses the network, so it is never part of `bun test`: run it before a deploy and add a case with every fix.
 
 `trankil-currency` is the reference widget: copy its shape.

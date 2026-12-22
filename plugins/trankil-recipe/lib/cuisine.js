@@ -18,7 +18,11 @@ const CULINARY = new Set(
   donut doughnut cheesecake strudel babka kugelhopf kouglof baba savarin religieuse millefeuille
   fraisier framboisier tatin bretzel pretzel granola muesli porridge bircher pudding vinaigre marinade
   brochette barbecue plancha papillote cocotte mijote roulade paupiette escalope nugget pane tempura beignets
-  bread cake pie cookie pancake waffle muffin brownie soup salad sauce pasta pizza curry stew roast chicken beef pork noodle dough`
+  bread cake pie cookie pancake waffle muffin brownie soup salad sauce pasta pizza curry stew roast chicken beef pork noodle dough
+  toast rice egg omelet lasagna salmon fish turkey ham bacon potato potatoes tomatoes fries smoothie jam jelly icing frosting gravy
+  dressing mayo cheese butter yogurt lemonade tea coffee latte margarita kombucha sourdough biscuit scone meatball meatloaf tart
+  custard souffle cornbread brisket rib wing salsa broth stock lamb duck shrimp prawn tuna cod lentil bean chickpea oat oatmeal
+  icecream sorbet gelato candy toffee marshmallow pastry crust batter syrup`
     .split(/\s+/)
     .filter(Boolean),
 );

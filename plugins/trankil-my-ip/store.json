@@ -1,7 +1,7 @@
 {
   "name": "Trankil · My IP",
   "description": "\"my ip\" or \"mon adresse ip\" shows the address this instance sees you as (and whether it is local or public), where the instance's searches leave from, and \"speed test\" measures download, upload and ping between you and the instance. Optional link to your LibreSpeed.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

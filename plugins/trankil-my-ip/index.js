@@ -81,8 +81,17 @@ const _egress = async (context) => {
   return info;
 };
 
+const _countryName = (code, locale) => {
+  if (!code) return "";
+  try {
+    return new Intl.DisplayNames([locale], { type: "region" }).of(code) || code;
+  } catch {
+    return code;
+  }
+};
+
 const _egressLine = (tr, egress, locale) => {
-  const where = [egress.org, [egress.city, egress.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+  const where = [egress.org, [egress.city, _countryName(egress.country, locale)].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
   const text = tr(where ? "egressWhere" : "egress", { ip: MARK, where }, locale);
   return `<p class="tk-m tk-ip-egress">${text.replace(MARK, `<b class="tk-mono">${esc(egress.ip)}</b>`)}</p>`;
 };

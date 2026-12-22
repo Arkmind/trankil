@@ -15,7 +15,7 @@ const SUMMARY_CC = {"type": "standard", "title": "Charlie Cox", "wikibase_item":
 
 const ENTITY_PDG = {"entities": {"Q189764": {"id": "Q189764", "claims": {"P31": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q158438"}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q3397526"}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q13218676"}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q1223230"}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q14752696"}}}}], "P625": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"latitude": 43.9473, "longitude": 4.5355, "precision": 0.00027777777777778}}}}], "P856": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": "https://www.pontdugard.fr"}}}], "P373": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": "Pont du Gard"}}}], "P2048": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"amount": "+48", "unit": "http://www.wikidata.org/entity/Q11573"}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"amount": "+160", "unit": "http://www.wikidata.org/entity/Q3710"}}}}], "P571": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"time": "+0050-00-00T00:00:00Z", "precision": 7}}}}], "P2046": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"amount": "+0.3257", "unit": "http://www.wikidata.org/entity/Q35852"}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"amount": "+691", "unit": "http://www.wikidata.org/entity/Q35852"}}}}], "P1435": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q10387684"}}}, "qualifiers": {"P580": [{"datavalue": {"value": {"time": "+1840-00-00T00:00:00Z", "precision": 9}, "type": "time"}}]}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q1154112"}}}, "qualifiers": {"P580": [{"datavalue": {"value": {"time": "+2004-00-00T00:00:00Z", "precision": 9}, "type": "time"}}]}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q9259"}}}, "qualifiers": {"P580": [{"datavalue": {"value": {"time": "+1985-00-00T00:00:00Z", "precision": 9}, "type": "time"}}]}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q10387575"}}}, "qualifiers": {"P580": [{"datavalue": {"value": {"time": "+1987-02-05T00:00:00Z", "precision": 11}, "type": "time"}}]}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q10387575"}}}, "qualifiers": {"P580": [{"datavalue": {"value": {"time": "+1997-12-31T00:00:00Z", "precision": 11}, "type": "time"}}]}}], "P131": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q379644"}}}}], "P17": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q142"}}}}]}}}};
 
-const ENTITY_CC = {"entities": {"Q454231": {"id": "Q454231", "claims": {"P31": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q5"}}}}], "P569": [{"rank": "preferred", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"time": "+1982-12-15T00:00:00Z", "precision": 11}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"time": "+1982-01-01T00:00:00Z", "precision": 9}}}}], "P19": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q189960"}}}}], "P2031": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"time": "+2002-00-00T00:00:00Z", "precision": 9}}}}], "P4985": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": "23458"}}}], "P345": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": "nm1214435"}}}], "P856": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": "https://www.unitedagents.co.uk/charlie-cox"}}}], "P373": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": "Charlie Cox"}}}], "P26": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q65045311"}}}, "qualifiers": {"P580": [{"datavalue": {"value": {"time": "+2018-00-00T00:00:00Z", "precision": 9}, "type": "time"}}]}}], "P800": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q18393735"}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q217823"}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q1124186"}}}}]}}}};
+const ENTITY_CC = {"entities": {"Q454231": {"id": "Q454231", "claims": {"P31": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q5"}}}}], "P106": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q10800557"}}}}], "P569": [{"rank": "preferred", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"time": "+1982-12-15T00:00:00Z", "precision": 11}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"time": "+1982-01-01T00:00:00Z", "precision": 9}}}}], "P19": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q189960"}}}}], "P2031": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"time": "+2002-00-00T00:00:00Z", "precision": 9}}}}], "P4985": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": "23458"}}}], "P345": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": "nm1214435"}}}], "P856": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": "https://www.unitedagents.co.uk/charlie-cox"}}}], "P373": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": "Charlie Cox"}}}], "P26": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q65045311"}}}, "qualifiers": {"P580": [{"datavalue": {"value": {"time": "+2018-00-00T00:00:00Z", "precision": 9}, "type": "time"}}]}}], "P800": [{"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q18393735"}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q217823"}}}}, {"rank": "normal", "mainsnak": {"snaktype": "value", "datavalue": {"value": {"id": "Q1124186"}}}}]}}}};
 
 const LABELS = {
   entities: {
@@ -63,7 +63,6 @@ describe("trankil-knowledge triggers", () => {
     ["movies with charlie cox", "charlie cox"],
     ["charlie cox wife", "charlie cox"],
     ["charlie cox age", "charlie cox"],
-    ["how old is charlie cox", "charlie cox"],
     ["tour eiffel", "tour eiffel"],
     ["victor hugo", "victor hugo"],
     ["mont saint-michel", "mont saint-michel"],
@@ -72,7 +71,7 @@ describe("trankil-knowledge triggers", () => {
     ["J. R. R. Tolkien", "J. R. R. Tolkien"],
     ["Paris, Texas", "Paris, Texas"],
   ])("%s", (query, subject) => {
-    expect(parseQuery(query)).toEqual({ subject });
+    expect(parseQuery(query)).toMatchObject({ subject, lang: undefined });
   });
 
   test.each([
@@ -97,7 +96,7 @@ describe("trankil-knowledge triggers", () => {
     ["lyon histoire", "lyon"],
     ["apple fondateur", "apple"],
   ])("French: %s", (query, subject) => {
-    expect(parseQuery(query)).toEqual({ subject, lang: "fr" });
+    expect(parseQuery(query)).toMatchObject({ subject, lang: "fr" });
   });
 
   test.each([
@@ -323,7 +322,8 @@ describe("trankil-knowledge rendering", () => {
       [`${WIKI}/w/rest.php/v1/search/title`, { pages: [{ id: 4, key: "Pont_du_Gard", title: "Pont du Gard", matched_title: null }] }],
     ]);
     expect(await run("pont du", weak)).toBe("");
-    expect(weak.calls).toHaveLength(1);
+    expect(weak.calls).toHaveLength(2);
+    expect(weak.calls[1].url).toStartWith("https://fr.wikipedia.org/w/rest.php/v1/search/title?q=pont%20du&");
 
     const twoVariants = fakeFetch([
       [`${WIKI}/w/rest.php/v1/search/title`, {
@@ -396,6 +396,270 @@ describe("trankil-knowledge rendering", () => {
     expect(first).toBe(4);
     expect(again.calls).toHaveLength(1);
     expect(again.calls[0].url).toContain("/search/title");
+  });
+});
+
+describe("trankil-knowledge fact questions", () => {
+  const st = (value, extra = {}) => ({ rank: "normal", mainsnak: { snaktype: "value", datavalue: { value } }, ...extra });
+  const FR = "https://fr.wikipedia.org";
+  const frRoutes = () => routes().map(([match, reply]) => [typeof match === "string" ? match.replace("https://en.", "https://fr.") : match, reply]);
+  const inFrench = async (fn) => {
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: frBank });
+    try {
+      return await fn();
+    } finally {
+      slot.t = t;
+    }
+  };
+
+  test.each([
+    ["taille de la tour Eiffel", "tour Eiffel", "height", "fr"],
+    ["quelle est la hauteur de la tour Eiffel ?", "tour Eiffel", "height", "fr"],
+    ["combien mesure la tour eiffel", "tour eiffel", "height", "fr"],
+    ["population de Lyon", "Lyon", "population", "fr"],
+    ["nombre d'habitants de Lyon", "Lyon", "population", "fr"],
+    ["combien d'habitants à Lyon", "Lyon", "population", "fr"],
+    ["combien d’habitants y a-t-il en France", "France", "population", "fr"],
+    ["superficie de la France", "France", "area", "fr"],
+    ["date de naissance de Victor Hugo", "Victor Hugo", "born", "fr"],
+    ["quand est né Victor Hugo", "Victor Hugo", "born", "fr"],
+    ["fondateur d'Apple", "Apple", "founders", "fr"],
+    ["épouse de Charlie Cox", "Charlie Cox", "spouse", "fr"],
+    ["quel âge a Charlie Cox", "Charlie Cox", "born", "fr"],
+    ["height of the eiffel tower", "eiffel tower", "height", "en"],
+    ["how tall is the eiffel tower", "eiffel tower", "height", "en"],
+    ["what is the population of lyon", "lyon", "population", "en"],
+    ["how many people live in Lyon", "Lyon", "population", "en"],
+    ["when was victor hugo born", "victor hugo", "born", "en"],
+    ["how old is charlie cox", "charlie cox", "born", "en"],
+    ["lyon population", "lyon", "population", undefined],
+    ["tour eiffel hauteur", "tour eiffel", "height", "fr"],
+  ])("%s", (query, subject, focus, lang) => {
+    expect(parseQuery(query)).toEqual({ subject, lang, focus });
+  });
+
+  test.each([
+    ["capitale de l'Australie", "Australie", "fr"],
+    ["quelle est la capitale de la France ?", "France", "fr"],
+    ["capitale australie", "australie", "fr"],
+    ["what is the capital of australia", "australia", "en"],
+    ["capital of France", "France", "en"],
+  ])("capital: %s", (query, subject, lang) => {
+    expect(parseQuery(query)).toEqual({ subject, lang, capital: true });
+  });
+
+  test.each(["area of a circle", "height of a triangle", "la mort", "le mari", "quel âge", "what is the height of a tree"])("ignores %s", (query) => {
+    expect(parseQuery(query)).toBeNull();
+  });
+
+  test("the asked fact comes first, and a French question reads the French Wikipedia", async () => {
+    const lyon = {
+      entities: {
+        Q456: {
+          id: "Q456",
+          claims: {
+            P31: [st({ id: "Q484170" })],
+            P625: [st({ latitude: 45.76, longitude: 4.84 })],
+            P2044: [st({ amount: "+173", unit: "http://www.wikidata.org/entity/Q11573" })],
+            P571: [st({ time: "-0043-00-00T00:00:00Z", precision: 9 })],
+            P1082: [st({ amount: "+518921" }, { qualifiers: { P585: [{ datavalue: { value: { time: "+2025-01-01T00:00:00Z", precision: 11 } } }] } })],
+          },
+        },
+      },
+    };
+    const fetch = fakeFetch([
+      [`${FR}/w/rest.php/v1/search/title?q=Lyon&`, { pages: [{ id: 1, key: "Lyon", title: "Lyon", matched_title: null }] }],
+      [`${FR}/api/rest_v1/page/summary/Lyon`, {
+        type: "standard", title: "Lyon", wikibase_item: "Q456", description: "commune française",
+        content_urls: { desktop: { page: "https://fr.wikipedia.org/wiki/Lyon" } }, extract: "Lyon est une commune française.",
+      }],
+      ["ids=Q456&props=claims", lyon],
+    ]);
+    const html = await inFrench(async () => (await slot.execute("population de Lyon", fakeContext({ fetch, locale: "en-US" }))).html);
+    expect(html).toMatch(/<dl class="tk-kn-facts"><dt>Population<\/dt><dd>518\s921 \(2025\)<\/dd>/);
+    expect(html).toContain("<dt>Altitude</dt><dd>173 m</dd>");
+    expect(html).toContain("<span>Wikipédia · Wikidata · OpenStreetMap</span>");
+  });
+
+  test("capital questions open the capital's panel, in the question's language", async () => {
+    const australia = { entities: { Q408: { id: "Q408", claims: { P36: [st({ id: "Q3141" }, { qualifiers: { P582: [{ datavalue: { value: { time: "+1927-00-00T00:00:00Z", precision: 9 } } }] } }), st({ id: "Q3114" }, { rank: "preferred" })] } } } };
+    const canberra = { entities: { Q3114: { id: "Q3114", claims: { P31: [st({ id: "Q515" })], P625: [st({ latitude: -35.29, longitude: 149.13 })], P1082: [st({ amount: "+466566" })] } } } };
+    const fetch = fakeFetch([
+      [`${FR}/w/rest.php/v1/search/title?q=Australie&`, { pages: [{ id: 1, key: "Australie", title: "Australie", matched_title: null }] }],
+      [`${FR}/api/rest_v1/page/summary/Australie`, { type: "standard", title: "Australie", wikibase_item: "Q408", extract: "L'Australie est un pays." }],
+      ["ids=Q408&props=claims", australia],
+      ["ids=Q3114&props=sitelinks&sitefilter=frwiki", { entities: { Q3114: { sitelinks: { frwiki: { site: "frwiki", title: "Canberra" } } } } }],
+      [`${FR}/api/rest_v1/page/summary/Canberra`, {
+        type: "standard", title: "Canberra", wikibase_item: "Q3114", description: "capitale fédérale de l'Australie",
+        content_urls: { desktop: { page: "https://fr.wikipedia.org/wiki/Canberra" } }, extract: "Canberra est la capitale de l'Australie.",
+      }],
+      ["ids=Q3114&props=claims", canberra],
+    ]);
+    const html = await inFrench(async () => (await slot.execute("capitale de l'Australie", fakeContext({ fetch, locale: "en-US" }))).html);
+    expect(html).toContain(">Canberra</a></h2>");
+    expect(html).toContain("Capitale fédérale de l&#39;Australie");
+    expect(html).toMatch(/<dt>Population<\/dt><dd>466\s566<\/dd>/);
+    expect(fetch.calls.some((c) => c.url.includes("Q3141"))).toBe(false);
+  });
+
+  test("countries show their current capital and latest population, and no directions", async () => {
+    const australia = { entities: { Q408: { id: "Q408", claims: { P31: [st({ id: "Q6256" })], P625: [st({ latitude: -25, longitude: 133 })], P36: [st({ id: "Q3141" }, { qualifiers: { P582: [{ datavalue: { value: { time: "+1927-00-00T00:00:00Z", precision: 9 } } }] } }), st({ id: "Q3114" })], P1082: [st({ amount: "+23000000" }, { rank: "preferred", qualifiers: { P585: [{ datavalue: { value: { time: "+2014-00-00T00:00:00Z", precision: 9 } } }] } }), st({ amount: "+27614411" }, { qualifiers: { P585: [{ datavalue: { value: { time: "+2025-00-00T00:00:00Z", precision: 9 } } }] } })], P856: [st("https://www.australia.gov.au/")] } } } };
+    const fetch = fakeFetch([
+      [`${WIKI}/w/rest.php/v1/search/title?q=Australia&`, { pages: [{ id: 1, key: "Australia", title: "Australia", matched_title: null }] }],
+      [`${WIKI}/api/rest_v1/page/summary/Australia`, { type: "standard", title: "Australia", wikibase_item: "Q408", description: "Country in Oceania", extract: "Australia is a country." }],
+      ["ids=Q408&props=claims", australia],
+      ["props=labels", (url) => {
+        expect(url).toContain("Q3114");
+        expect(url).not.toContain("Q3141");
+        return { entities: { Q3114: { labels: { en: { value: "Canberra" } } } } };
+      }],
+    ]);
+    const html = await run("Australia", fetch);
+    expect(html).toContain("<dt>Capital</dt><dd>Canberra</dd>");
+    expect(html).toContain("<dt>Population</dt><dd>27,614,411 (2025)</dd>");
+    expect(html).not.toContain("Directions");
+    expect(html).not.toContain("OpenStreetMap");
+  });
+
+  test("a word that only redirects on the English Wikipedia but names a French article gets the French panel", async () => {
+    const australie = { entities: { Q408: { id: "Q408", claims: { P31: [st({ id: "Q6256" })], P625: [st({ latitude: -25, longitude: 133 })] } } } };
+    const fetch = fakeFetch([
+      [`${WIKI}/w/rest.php/v1/search/title?q=Australie&`, { pages: [{ id: 9, key: "Emily_Manning", title: "Emily Manning", matched_title: "Australie" }] }],
+      [`${FR}/w/rest.php/v1/search/title?q=Australie&`, { pages: [{ id: 1, key: "Australie", title: "Australie", matched_title: null }] }],
+      [`${FR}/api/rest_v1/page/summary/Australie`, {
+        type: "standard", title: "Australie", wikibase_item: "Q408", description: "pays d'Océanie",
+        content_urls: { desktop: { page: "https://fr.wikipedia.org/wiki/Australie" } }, extract: "L'Australie est un pays.",
+      }],
+      ["ids=Q408&props=claims", australie],
+    ]);
+    const html = await inFrench(async () => (await slot.execute("Australie", fakeContext({ fetch, locale: "en-US" }))).html);
+    expect(html).toContain(">Australie</a></h2>");
+    expect(html).toContain("Modifier sur Wikidata");
+    expect(fetch.calls.some((c) => c.url.includes("Emily_Manning"))).toBe(false);
+  });
+
+  test("an English name the French Wikipedia does not know gets the English panel on a French page", async () => {
+    const fetch = fakeFetch([
+      [`${FR}/w/rest.php/v1/search/title?q=pont%20du%20gard%20bridge&`, { pages: [{ id: 7, key: "Heroes", title: "Heroes", matched_title: "Pont du Gard Bridges" }] }],
+      [`${WIKI}/w/rest.php/v1/search/title?q=pont%20du%20gard%20bridge&`, { pages: [{ id: 4, key: "Pont_du_Gard_bridge", title: "Pont du Gard bridge", matched_title: null }] }],
+      [`${WIKI}/api/rest_v1/page/summary/Pont_du_Gard_bridge`, SUMMARY_PDG],
+      ...routes(),
+    ]);
+    const html = await inFrench(async () => (await slot.execute("pont du gard bridge", fakeContext({ fetch, locale: "fr-FR" }))).html);
+    expect(html).toContain('data-variant="place"');
+    expect(html).toContain("Edit on Wikidata");
+    expect(html).not.toContain("Modifier sur Wikidata");
+  });
+
+  test("English questions read the English Wikipedia and answer in English on a French page", async () => {
+    const fetch = fakeFetch(routes());
+    const html = await inFrench(async () => (await slot.execute("how old is charlie cox", fakeContext({ fetch, locale: "fr-FR" }))).html);
+    expect(fetch.calls[0].url).toStartWith(`${WIKI}/w/rest.php/v1/search/title?q=charlie%20cox&`);
+    expect(html).toContain(`(age ${_age()})`);
+    expect(html).toContain("Edit on Wikidata");
+  });
+
+  test("an English redirect is kept when the French Wikipedia has no article of that name", async () => {
+    const fetch = fakeFetch([
+      [`${WIKI}/w/rest.php/v1/search/title?q=charlie%20cox%20actor&`, { pages: [{ id: 4322284, key: "Charlie_Cox", title: "Charlie Cox", matched_title: "Charlie Cox actor" }] }],
+      [`${FR}/w/rest.php/v1/search/title`, { pages: [] }],
+      ...routes(),
+    ]);
+    const html = await run("charlie cox actor", fetch);
+    expect(html).toContain('data-variant="person"');
+    expect(html).toContain("Edit on Wikidata");
+  });
+
+  test("titles keep their display form (iPhone, not IPhone)", async () => {
+    const phone = { entities: { Q117: { id: "Q117", claims: { P31: [st({ id: "Q19723451" })] } } } };
+    const fetch = fakeFetch([
+      [`${WIKI}/w/rest.php/v1/search/title`, { pages: [{ id: 1, key: "IPhone_15_Pro", title: "IPhone 15 Pro", matched_title: null }] }],
+      [`${WIKI}/api/rest_v1/page/summary/IPhone_15_Pro`, {
+        type: "standard", title: "IPhone 15 Pro", displaytitle: '<span class="mw-page-title-main">iPhone 15 Pro</span>', wikibase_item: "Q117",
+        content_urls: { desktop: { page: "https://en.wikipedia.org/wiki/IPhone_15_Pro" } }, extract: "The iPhone 15 Pro is a smartphone.",
+      }],
+      ["ids=Q117&props=claims", phone],
+    ]);
+    const html = await run("iphone 15 pro", fetch);
+    expect(html).toContain(">iPhone 15 Pro</a></h2>");
+    expect(html).not.toContain(">IPhone");
+  });
+
+  test("politicians and athletes get no filmography or TMDB pill; heights show for people", async () => {
+    const politician = {
+      entities: {
+        Q3052772: {
+          id: "Q3052772",
+          claims: {
+            P31: [st({ id: "Q5" })],
+            P106: [st({ id: "Q82955" })],
+            P569: [st({ time: "+1977-12-21T00:00:00Z", precision: 11 })],
+            P345: [st("nm2329491")],
+            P4985: [st("1251429")],
+            P2048: [st({ amount: "+1.73", unit: "http://www.wikidata.org/entity/Q11573" })],
+            P856: [st("https://www.elysee.fr/")],
+          },
+        },
+      },
+    };
+    const fetch = fakeFetch([
+      [`${WIKI}/w/rest.php/v1/search/title`, { pages: [{ id: 1, key: "Emmanuel_Macron", title: "Emmanuel Macron", matched_title: null }] }],
+      [`${WIKI}/api/rest_v1/page/summary/Emmanuel_Macron`, {
+        type: "standard", title: "Emmanuel Macron", wikibase_item: "Q3052772", description: "President of France since 2017",
+        content_urls: { desktop: { page: "https://en.wikipedia.org/wiki/Emmanuel_Macron" } }, extract: "Emmanuel Macron is a French politician.",
+      }],
+      ["ids=Q3052772&props=claims", politician],
+    ]);
+    const html = await run("emmanuel macron", fetch);
+    expect(html).not.toContain("Filmography");
+    expect(html).not.toContain("themoviedb.org");
+    expect(html).toContain('<a class="tk-chip tk-on" href="https://en.wikipedia.org/wiki/Emmanuel_Macron"');
+    expect(html).toContain('href="https://www.elysee.fr/"');
+    expect(html).toContain("<dt>Height</dt><dd>1.73 m</dd>");
+  });
+
+  test("a place whose Wikipedia image is a logo or a drawing shows its Wikidata photo", async () => {
+    const tower = {
+      entities: {
+        Q243: {
+          id: "Q243",
+          claims: { P31: [st({ id: "Q1440476" })], P625: [st({ latitude: 48.858, longitude: 2.294 })], P18: [st("Tour Eiffel Wikimedia Commons.jpg")] },
+        },
+      },
+    };
+    const fetch = fakeFetch([
+      [`${WIKI}/w/rest.php/v1/search/title`, { pages: [{ id: 1, key: "Eiffel_Tower", title: "Eiffel Tower", matched_title: null }] }],
+      [`${WIKI}/api/rest_v1/page/summary/Eiffel_Tower`, {
+        type: "standard", title: "Eiffel Tower", wikibase_item: "Q243",
+        thumbnail: { source: "https://thumb.wikimedia.org/wikipedia/en/thumb/b/ba/Eiffel_Tower_logo.svg/330px-Eiffel_Tower_logo.svg.png", width: 330, height: 423 },
+        content_urls: { desktop: { page: "https://en.wikipedia.org/wiki/Eiffel_Tower" } }, extract: "The Eiffel Tower is a lattice tower.",
+      }],
+      ["ids=Q243&props=claims", tower],
+    ]);
+    const html = await run("eiffel tower", fetch);
+    expect(html).toContain(encodeURIComponent("https://commons.wikimedia.org/wiki/Special:FilePath/Tour_Eiffel_Wikimedia_Commons.jpg?width=960"));
+    expect(html).not.toContain("logo.svg");
+    expect(html).toContain('class="tk-kn-hero tk-kn-mid"');
+  });
+
+  test("missions, wars and battles show their dates", async () => {
+    const thing = (qid, cls, claims) => ({ entities: { [qid]: { id: qid, claims: { P31: [st({ id: cls })], ...claims } } } });
+    const summary = (key, qid) => ({ type: "standard", title: key.replace(/_/g, " "), wikibase_item: qid, content_urls: { desktop: { page: `https://en.wikipedia.org/wiki/${key}` } }, extract: `${key} happened.` });
+    const fetch = fakeFetch([
+      [`${WIKI}/w/rest.php/v1/search/title?q=apollo%2011&`, { pages: [{ id: 1, key: "Apollo_11", title: "Apollo 11", matched_title: null }] }],
+      [`${WIKI}/w/rest.php/v1/search/title?q=world%20war%20ii&`, { pages: [{ id: 2, key: "World_War_II", title: "World War II", matched_title: null }] }],
+      [`${WIKI}/w/rest.php/v1/search/title?q=battle%20of%20marathon&`, { pages: [{ id: 3, key: "Battle_of_Marathon", title: "Battle of Marathon", matched_title: null }] }],
+      [`${WIKI}/api/rest_v1/page/summary/Apollo_11`, summary("Apollo_11", "Q43653")],
+      [`${WIKI}/api/rest_v1/page/summary/World_War_II`, summary("World_War_II", "Q362")],
+      [`${WIKI}/api/rest_v1/page/summary/Battle_of_Marathon`, summary("Battle_of_Marathon", "Q31900")],
+      ["ids=Q43653&props=claims", thing("Q43653", "Q752783", { P619: [st({ time: "+1969-07-16T00:00:00Z", precision: 11 })] })],
+      ["ids=Q362&props=claims", thing("Q362", "Q103495", { P580: [st({ time: "+1939-09-01T00:00:00Z", precision: 11 })], P582: [st({ time: "+1945-09-02T00:00:00Z", precision: 11 })] })],
+      ["ids=Q31900&props=claims", thing("Q31900", "Q178561", { P585: [st({ time: "-0490-09-12T00:00:00Z", precision: 9 })] })],
+    ]);
+    expect(await run("apollo 11", fetch)).toContain("<dt>Launched</dt><dd>July 16, 1969</dd>");
+    expect(await run("world war ii", fetch)).toContain("<dt>Period</dt><dd>September 1, 1939 to September 2, 1945</dd>");
+    expect(await run("battle of marathon", fetch)).toContain("<dt>Date</dt><dd>490 BC</dd>");
   });
 });
 

@@ -25,7 +25,7 @@ const _state = (card) => {
   if (!s) {
     const from = Number(card.dataset.from);
     const to = Number(card.dataset.to);
-    s = { from, to, home: [from, to], drag: null, pending: null, frame: 0 };
+    s = { from, to, home: [from, to], drag: null, wanted: null, pending: null, frame: 0 };
     _states.set(card, s);
   }
   return s;
@@ -57,14 +57,19 @@ function _paint(card) {
 
 async function _show(card, from, to) {
   const s = _state(card);
+  const wanted = [from, to];
+  s.wanted = wanted;
   try {
     s.lib ??= await _load();
   } catch (err) {
     console.debug("[trankil-plot] library unavailable", err);
+    if (s.wanted === wanted) s.wanted = null;
     return;
   }
+  if (s.wanted !== wanted) return;
+  s.wanted = null;
   if (!s.lib.validRange(from, to)) return;
-  s.pending = [from, to];
+  s.pending = wanted;
   if (!s.frame) s.frame = requestAnimationFrame(() => _paint(card));
 }
 
@@ -75,7 +80,7 @@ const _viewX = (svg, clientX) => {
 
 const _current = (card) => {
   const s = _state(card);
-  return s.pending ?? [s.from, s.to];
+  return s.wanted ?? s.pending ?? [s.from, s.to];
 };
 
 const _zoom = (card, factor, anchorFrac = 0.5) => {
@@ -122,6 +127,12 @@ function _endDrag(event) {
   delete card.dataset.dragging;
 }
 
+function _warm(event) {
+  if (_svgFrom(event)) _load().catch(() => {});
+}
+
+document.addEventListener("pointerover", _warm);
+document.addEventListener("focusin", _warm);
 document.addEventListener("pointerup", _endDrag);
 document.addEventListener("pointercancel", _endDrag);
 

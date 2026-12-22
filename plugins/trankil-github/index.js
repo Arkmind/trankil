@@ -8,6 +8,8 @@ const API = "https://api.github.com";
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const MAX_DESCRIPTION = 200;
 const SEARCH_SIZE = 10;
+const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?";
+const DATE_ONLY = new RegExp(`^(?:${MONTH}\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH},?\\s+\\d{4}|\\d{4}-\\d{2}-\\d{2}|\\d{4}/\\d{2}/\\d{2})$`, "i");
 
 const OWNER = "[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})";
 const REPO = "[A-Za-z0-9._-]{1,100}";
@@ -113,11 +115,13 @@ const _latestRelease = async (context, fullName) => {
     const tag = String(rel.tag_name);
     const name = String(rel.name || "")
       .replace(tag, "")
+      .replace(tag.replace(/^v(?=\d)/i, ""), "")
       .replace(/[[\]()]/g, " ")
       .replace(/^[\s·:–—-]+|[\s·:–—-]+$/g, "")
       .replace(/\s+/g, " ")
       .trim();
-    return { tag, name: _key(name) === _key(tag) || _key(name) === _key(tag.replace(/^v/i, "")) ? "" : name, date: rel.published_at || "", url: safeUrl(rel.html_url) };
+    const same = _key(name) === _key(tag) || _key(name) === _key(tag.replace(/^v/i, "")) || DATE_ONLY.test(name);
+    return { tag, name: same ? "" : name, date: rel.published_at || "", url: safeUrl(rel.html_url) };
   } catch (err) {
     console.debug(`[${NS}] no release: ${err?.message || err}`);
     return null;
@@ -188,7 +192,7 @@ export const slot = {
   name: "Trankil · GitHub",
   description: "Repository card for \"<name> github\": description, language, stars, forks, latest release and the clone command.",
   position: SLOT_POSITIONS.ABOVE_RESULTS,
-  slotPositions: [SLOT_POSITIONS.ABOVE_RESULTS, SLOT_POSITIONS.ABOVE_SIDEBAR],
+  slotPositions: [SLOT_POSITIONS.ABOVE_RESULTS, SLOT_POSITIONS.ABOVE_SIDEBAR, SLOT_POSITIONS.BELOW_SIDEBAR],
 
   settingsSchema: [
     {
