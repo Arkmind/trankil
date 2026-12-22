@@ -281,7 +281,8 @@
       "bite": "bouchée",
       "fl": "fl",
       "quartered": "en quartiers",
-      "cup-slices": "tasse en tranches"
+      "cup-slices": "tasse en tranches",
+      "avocado": "avocat"
     },
     "ai": {
       "summary": "{food} : {kcal} kcal pour {portion}",

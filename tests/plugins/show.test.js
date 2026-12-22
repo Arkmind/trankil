@@ -270,7 +270,7 @@ describe("trankil-show in French", () => {
   test("a French query on an English page asks TMDB in French and labels the card in French", async () => {
     const { html, fetch } = await french("série daredevil born again");
     expect(fetch.calls.map((c) => new URL(c.url).searchParams.get("language"))).toEqual(["fr-FR", "fr-FR", "fr-FR"]);
-    expect(html).toContain("Série · depuis 2025 · Disney+ · Crime, action &amp; adventure");
+    expect(html).toContain("Série · depuis 2025 · Disney+ · Crime, action et aventure");
     expect(html).toContain(">Saison 2</button>");
     expect(html).toContain("3 épisodes diffusés sur 8");
     expect(html).toContain('aria-label="Épisode 1 · Opening &lt;Night&gt; · 8 octobre 2025"');
@@ -337,6 +337,37 @@ describe("trankil-show in French", () => {
     expect(html).toContain(">Achat · Apple TV</a>");
     const none = tmdbFetch([NO_MOVIE, [/\/3\/tv\/202555\?/, { ...SHOW, "watch/providers": { results: {} } }]]);
     expect((await french("où regarder daredevil born again", { fetch: none })).html).toContain("Pas disponible en streaming pour le moment (France)");
+  });
+
+  test("a French title on an English page is found in French, and its card and season route stay French", async () => {
+    const bridgerton = { id: 202555, name: "La Chronique des Bridgerton", original_name: "Bridgerton", vote_count: 3000, popularity: 90 };
+    const fetch = tmdbFetch([
+      NO_MOVIE,
+      [/\/3\/search\/tv\?.*language=en-US/, { results: [{ ...bridgerton, name: "Bridgerton" }] }],
+      [/\/3\/search\/tv\?.*language=fr-FR/, { results: [bridgerton] }],
+      [/\/3\/tv\/202555\?/, { ...SHOW, name: "La Chronique des Bridgerton", original_name: "Bridgerton" }],
+    ]);
+    const { html } = await french("la chronique des bridgerton", { fetch, results: [{ url: "https://en.wikipedia.org/wiki/Bridgerton_(TV_series)" }] });
+    expect(fetch.calls.map((c) => new URL(c.url).searchParams.get("language"))).toEqual(["en-US", "fr-FR", "fr-FR", "fr-FR"]);
+    expect(html).toContain('<h2 class="tk-h">La Chronique des Bridgerton</h2>');
+    expect(html).toContain('data-lang="fr-FR"');
+    expect(html).toContain("Série");
+  });
+
+  test("a bare query with a series page in the results needs the exact title", async () => {
+    const results = [{ url: "https://en.wikipedia.org/wiki/Severance_(TV_series)" }];
+    const fetch = tmdbFetch([[/\/3\/search\/tv\?/, { results: [{ id: 202555, name: "Daredevil: Born Again", original_name: "Daredevil: Born Again", vote_count: 900, popularity: 80 }] }]]);
+    expect((await render("daredevil", { fetch, results })).html).toBe("");
+    expect((await render("daredevil born again", { fetch, results })).html).toContain("Daredevil: Born Again");
+  });
+
+  test.each(["série", "series", "la série", "tv show", "saison", "épisodes", "streaming"])("a generic word alone (%s) is not a title", (query) => {
+    expect(slot.trigger(query)).toBe(false);
+  });
+
+  test("a named series may start with a question word", () => {
+    expect(parseQuery("what we do in the shadows series")).toMatchObject({ term: "what we do in the shadows", keyword: true });
+    expect(slot.trigger("how many seasons of the office")).toBe(false);
   });
 
   test("the season route answers in the card's language", async () => {

@@ -11,6 +11,7 @@ const SEPARATOR = "-";
 const MAX_TRIES = 50;
 
 let _words = null;
+let _list = null;
 const _timers = new WeakMap();
 const _tokens = new WeakMap();
 
@@ -19,7 +20,7 @@ const _key = (prefix, name, suffix = "") => `${prefix}${name[0].toUpperCase()}${
 const _loadWords = () => {
   _words ??= fetch(WORDS_URL, { credentials: "same-origin" })
     .then((res) => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
-    .then((text) => text.split("\n").map((w) => w.trim()).filter(Boolean))
+    .then((text) => (_list = text.split("\n").map((w) => w.trim()).filter(Boolean)))
     .catch((err) => {
       _words = null;
       throw err;
@@ -90,6 +91,10 @@ async function _generate(card) {
   let out = "";
   let poolSize = 1;
   if (mode === "passphrase") {
+    if (!_list) {
+      value.textContent = "…";
+      copy.disabled = true;
+    }
     let words;
     try {
       words = await _loadWords();

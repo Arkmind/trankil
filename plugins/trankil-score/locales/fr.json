@@ -12,6 +12,12 @@
     "today": "Aujourd’hui",
     "matchday": "{n}e journée",
     "round": "Tour {n}",
+    "stage": {
+      "quarter": "Quart de finale",
+      "semi": "Demi-finale",
+      "playoff": "Barrages",
+      "final": "Finale"
+    },
     "goal": "But · {player} ({team})",
     "penalty": "But · {player} ({team}), sur penalty",
     "ownGoal": "But contre son camp · {player} ({team})",

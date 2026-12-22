@@ -1,7 +1,7 @@
 {
   "name": "Trankil · Recipes",
   "description": "\"pain perdu recipe\" or \"recette crêpes\" shows three recipe cards (photo, time, rating) read from the schema.org data of the recipe pages in your results, with quick, vegetarian and no-oven filters. No ads, no pop-ups.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

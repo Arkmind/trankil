@@ -50,6 +50,9 @@ const _series = async (doFetch, idx, range) => {
   if (range === "5d") {
     const [week, daily] = await Promise.all([_chart(doFetch, idx, "5d"), _chart(doFetch, idx, "1m").catch(() => null)]);
     series = seriesOf(week, range, closeBefore(idx, daily, week.points[0]?.[0]));
+  } else if (range === "1d") {
+    const [day, daily] = await Promise.all([_chart(doFetch, idx, "1d"), _chart(doFetch, idx, "1m").catch(() => null)]);
+    series = seriesOf(withDailyClose(idx, day, daily), range);
   } else {
     series = seriesOf(await _chart(doFetch, idx, range), range);
   }
@@ -97,6 +100,11 @@ export const closeBefore = (idx, daily, time) => {
   return null;
 };
 
+export const withDailyClose = (idx, day, daily) => {
+  const prev = closeBefore(idx, daily, day?.points?.[0]?.[0] ?? day?.time);
+  return day && Number.isFinite(prev) ? { ...day, previousClose: prev } : day;
+};
+
 const _minutes = (hhmm) => {
   const [h, m] = hhmm.split(":").map(Number);
   return h * 60 + m;
@@ -129,14 +137,18 @@ export const dailyQuote = (idx, chart) => {
 };
 
 const _latest = async (doFetch, idx) => {
-  const day = await _chart(doFetch, idx, "1d").catch((err) => {
-    console.debug(`[${NS}] 1d: ${err?.message || err}`);
-    return null;
-  });
+  const [raw, daily] = await Promise.all([
+    _chart(doFetch, idx, "1d").catch((err) => {
+      console.debug(`[${NS}] 1d: ${err?.message || err}`);
+      return null;
+    }),
+    _chart(doFetch, idx, "1m").catch(() => null),
+  ]);
+  const day = withDailyClose(idx, raw, daily);
   const series = seriesOf(day, "1d");
   const quote = series ? sessionQuote(idx, day) : null;
   if (series && quote) return { quote, series, range: "1d" };
-  const month = await _chart(doFetch, idx, "1m");
+  const month = daily ?? (await _chart(doFetch, idx, "1m"));
   const monthly = { quote: dailyQuote(idx, month), series: seriesOf(month, "1m"), range: "1m" };
   if (!monthly.series || !monthly.quote) throw new Error("Not enough data");
   return monthly;

@@ -94,10 +94,17 @@ const _reviews = (app) => Number(app?.recommendations?.total) || 0;
 
 const _exact = (term, name) => norm(term) === norm(name);
 
+const _sequelOrSubtitle = (term, name) => {
+  const head = String(name).split(/\s*(?::|\s[-–—]\s)/)[0];
+  if (head !== name && norm(head) === norm(term)) return true;
+  const rest = norm(name).slice(norm(term).length).trim();
+  return norm(name).startsWith(`${norm(term)} `) && /^(?:\d+|[ivx]+)(?: |$)/.test(rest);
+};
+
 export const fromSearch = async (context, parsed, region) => {
   const items = await _search(context, parsed.term, region);
   const exact = items.filter((i) => _exact(parsed.term, i.name));
-  const loose = parsed.strength === "strong" ? items.filter((i) => !exact.includes(i) && titleMatches(parsed.term, [i.name])) : [];
+  const loose = parsed.strength === "strong" ? items.filter((i) => !exact.includes(i) && titleMatches(parsed.term, [i.name]) && _sequelOrSubtitle(parsed.term, i.name)) : [];
   for (const item of [...exact, ...loose].slice(0, MAX_CANDIDATES)) {
     const app = await appDetails(context, item.id, region);
     if (!playable(app)) continue;

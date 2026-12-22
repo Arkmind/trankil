@@ -1,4 +1,4 @@
-import { SLOT_POSITIONS, chip, esc, link, localize, makeT, offerAiTools, proxyImage, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, chip, esc, formatNumber, link, localize, makeT, offerAiTools, proxyImage, queryLocale, tKey, widget } from "./_kit/kit.js";
 import { toolsFor } from "./lib/ai.js";
 import { applySettings, config, setRuntime } from "./lib/config.js";
 import { creditRole, filmography, findPerson } from "./lib/credits.js";
@@ -52,6 +52,12 @@ const DEPARTMENTS = {
   Creator: "creator",
 };
 
+const JOBS = {
+  Director: "director", "Co-Director": "director", Screenplay: "screenplay", Writer: "writer", Story: "story", Novel: "novel",
+  Teleplay: "screenplay", Characters: "characters", Producer: "producer", "Executive Producer": "executiveProducer",
+  "Original Music Composer": "composer", Music: "composer", "Director of Photography": "photography", Editor: "editor", Creator: "creator",
+};
+
 const _cleanName = (name) => String(name || "").trim().replace(/\s+/g, " ");
 
 const _lang = (kind, m, q) => {
@@ -90,7 +96,8 @@ const _credit = (tr, context, credit, filter, locale) => {
   const poster = proxyImage(context, credit.poster);
   const img = poster ? `<img src="${esc(poster)}" alt="" loading="lazy">` : "";
   const kind = tr(credit.kind === "movie" ? "kind.movie" : "kind.tv", {}, locale);
-  const meta = credit.role ? `${kind} · ${esc(credit.role)}` : kind;
+  const role = credit.job ? _job(credit.role, locale) : esc(credit.role);
+  const meta = role ? `${kind} · ${role}` : kind;
   const hidden = filter !== "all" && filter !== credit.kind ? " hidden" : "";
   const q = credit.year ? `${credit.title} (${credit.year})` : credit.title;
   return `<a class="tk-fm-credit" role="listitem" href="?q=${encodeURIComponent(q)}" data-kind="${credit.kind}"${hidden}>
@@ -98,6 +105,13 @@ const _credit = (tr, context, credit, filter, locale) => {
   <span class="tk-fm-t">${esc(credit.title)}</span>
   <span class="tk-fm-r">${meta}</span>
 </a>`;
+};
+
+const _job = (job, locale) => {
+  const key = JOBS[job];
+  const text = key && typeof slot.t === "function" ? slot.t(`${NS}.jobs.${key}`, undefined, locale) : "";
+  if (text && !text.startsWith(NS)) return esc(text);
+  return String(locale).toLowerCase().startsWith("en") ? esc(job) : "";
 };
 
 const _department = (name, locale) => {
@@ -110,7 +124,8 @@ const _render = (tr, context, person, role, data, filter, loc) => {
   const locale = loc.tag;
   const kinds = new Set(data.credits.map((c) => c.kind));
   const active = kinds.has(filter) ? filter : "all";
-  const shown = data.credits.filter((c) => active === "all" || c.kind === active).length;
+  const totals = data.totals || { all: data.credits.length };
+  const shown = totals[active] ?? data.credits.filter((c) => active === "all" || c.kind === active).length;
   const filters =
     kinds.size > 1
       ? `<div class="tk-wrap tk-fm-filters" role="group" aria-label="${tr("filterLabel", {}, locale)}">${KINDS.map((k) =>
@@ -123,7 +138,8 @@ const _render = (tr, context, person, role, data, filter, loc) => {
       : role.department === "Directing"
         ? tr("subtitleDirected", {}, locale)
         : tr("subtitleCrew", { department: _department(person.known_for_department, locale) }, locale);
-  const count = `<span class="tk-fm-count" data-one="${tr("count.one", { count: "{count}" }, locale)}" data-other="${tr("count.other", { count: "{count}" }, locale)}">${tr(`count.${_plural(locale, shown)}`, { count: shown }, locale)}</span>`;
+  const totalsData = KINDS.filter((k) => Number.isInteger(totals[k])).map((k) => ` data-total-${k}="${totals[k]}"`).join("");
+  const count = `<span class="tk-fm-count" data-one="${tr("count.one", { count: "{count}" }, locale)}" data-other="${tr("count.other", { count: "{count}" }, locale)}"${totalsData}>${tr(`count.${_plural(locale, shown)}`, { count: formatNumber(shown, locale) }, locale)}</span>`;
   const personHref = tmdbSite(`person/${person.id}`);
   const body = `<div class="tk-fm-head">
   <div class="tk-row tk-fm-title">

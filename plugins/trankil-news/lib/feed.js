@@ -125,13 +125,18 @@ const _item = (block, base) => {
   return { title, url, summary, date: _date(block), image: _image(block, base) };
 };
 
+const _siteName = (title) => {
+  const short = title.split(/\s+[-–—|]\s+/)[0].trim();
+  return short.length >= 2 ? short : title;
+};
+
 export const parseFeed = (xml, feedUrl) => {
   const text = String(xml ?? "").replace(/<!--[\s\S]*?-->/g, "");
   if (!/<(rss|feed|rdf:RDF)\b/i.test(text)) return null;
   const blocks = [...text.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)].map((m) => m[2]);
   const headEnd = text.search(/<(item|entry)\b/i);
   const head = headEnd === -1 ? text : text.slice(0, headEnd);
-  const title = _clip(_stripTags(_unwrap(_first(head, ["title"]))), 120);
+  const title = _siteName(_clip(_stripTags(_unwrap(_first(head, ["title"]))), 120));
   let host = "";
   try {
     host = new URL(feedUrl).hostname.replace(/^www\./, "");

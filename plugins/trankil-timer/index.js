@@ -59,6 +59,8 @@ const _words = (text) =>
     .replace(/\b(\d+)\s*(?:heures?|h)\s+et\s+demie\b/g, "$1 h 30")
     .replace(/\b(\d+)\s*(?:minutes?|min)\s+et\s+demie\b/g, "$1 min 30 s")
     .replace(/\b(\d+)\s*(?:hours?)\s+and\s+a\s+half\b/g, "$1 h 30")
+    .replace(/\b(\d+)\s*(?:minutes?|mins?)\s+and\s+a\s+half\b/g, "$1 min 30 s")
+    .replace(/\b(\d+)\s+and\s+a\s+half\s+(hours?|minutes?|mins?)\b/g, (_, n, unit) => (unit.startsWith("h") ? `${n} h 30` : `${n} min 30 s`))
     .replace(NUMBER_PATTERN, (_, sep, word) => `${sep}${NUMBER_WORDS[word]}`);
 
 export const parseDuration = (raw) => {

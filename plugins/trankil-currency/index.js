@@ -89,7 +89,11 @@ const QUERY_PATTERNS = [
 ];
 
 const PREFIX =
-  /^(?:(?<fr>convertir|convertis|convertissez|convertisseur(?:\s+de\s+devises?)?|convertion|taux\s+de\s+change|taux|cours|prix)|convert|conversion|change|exchange\s+rate|rate)\s+(?:(?:des|de|du|les|la|le)\s+|(?:d|l)'\s*)?/;
+  /^(?:(?<fr>convertir|convertis|convertissez|convertisseur(?:\s+de\s+devises?)?|convertion|taux\s+de\s+change|taux|cours|prix)|convert|conversion|change|exchange\s+rate|rate)\s+(?:de\s+l'\s*|de\s+la\s+|(?:des|de|du|les|la|le)\s+|(?:d|l)'\s*)?/;
+const SUFFIX = /\s+(?:exchange\s+rate|rate)$/;
+const LONE = new RegExp(`^(?<from>${CURRENCY_TOKEN})$`, "u");
+const TICKER = /^(?<from>[a-z]{3})(?<to>[a-z]{3})$/;
+const SHAKY = new Set(["try", "php", "real", "reals", "reais", "rand", "rands", "won", "wons", "lev", "leva", "lei", "leu", "ron", "lira", "peso", "pesos", "cad", "ils"]);
 
 const _code = (token) => {
   const key = String(token || "").replace(/\s+/g, " ").trim();
@@ -123,17 +127,40 @@ const _isFrench = (raw, q, { pattern, sep, prefix, from, to }) =>
   /[àâçéèêëîïôûù]/i.test(raw) ||
   [from, to].some((t) => FRENCH_NAMES.test(t.replace(/\s+/g, " ")));
 
+const _steady = (...tokens) => tokens.every((t) => !SHAKY.has(String(t).replace(/\s+/g, " ")));
+
+const _lone = (raw, q, prefix) => {
+  const from = _code(q.match(LONE)?.groups.from);
+  if (!from) return null;
+  return { amount: 1, from, to: from === "EUR" ? "USD" : "EUR", lang: prefix?.groups.fr || /[àâçéèêëîïôûù]/i.test(raw) ? "fr" : undefined };
+};
+
+const _ticker = (q) => {
+  const m = q.match(TICKER);
+  if (!m || !_steady(m.groups.from, m.groups.to)) return null;
+  const from = _code(m.groups.from);
+  const to = _code(m.groups.to);
+  return from && to && from !== to ? { amount: 1, from, to } : null;
+};
+
 export const parseQuery = (query) => {
   const raw = String(query || "").trim();
   let q = fold(raw).replace(/\s*\?+$/, "");
   const prefix = q.match(PREFIX);
   if (prefix) q = q.slice(prefix[0].length);
+  else if (SUFFIX.test(q)) q = q.replace(SUFFIX, "");
   if (!q || q.length > 80) return null;
+  if (prefix || q !== fold(raw).replace(/\s*\?+$/, "")) {
+    const lone = _lone(raw, q, prefix);
+    if (lone) return lone;
+  }
+  const ticker = _ticker(q);
+  if (ticker) return ticker;
   for (const pattern of QUERY_PATTERNS) {
-    if (pattern.keyed && !prefix) continue;
     const match = q.match(pattern.re);
     if (!match) continue;
     const { pre, from, post, to, sep } = match.groups;
+    if (pattern.keyed && !prefix && !_steady(from, to)) return null;
     if (pre && post) return null;
     const fromCode = _code(from);
     const toCode = _code(to);

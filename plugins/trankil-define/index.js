@@ -1,4 +1,4 @@
-import { SLOT_POSITIONS, esc, fetchJson, link, localize, makeT, offerAiTools, queryLocale, tKey, widget } from "./_kit/kit.js";
+import { SLOT_POSITIONS, esc, fetchJson, fold, link, localize, makeT, offerAiTools, queryLocale, tKey, widget } from "./_kit/kit.js";
 import { toolsFor } from "./lib/ai.js";
 import { POS as FR_POS, isRedirect, parseEntry } from "./lib/frwiktionary.js";
 import { parseQuery } from "./lib/query.js";
@@ -14,6 +14,8 @@ const REST_API = "https://en.wiktionary.org/api/rest_v1/page/definition/";
 const RAW_API = "https://en.wiktionary.org/w/index.php";
 const FR_WIKI = "https://fr.wiktionary.org/wiki/";
 const FR_RAW_API = "https://fr.wiktionary.org/w/index.php";
+const FR_SEARCH_API = "https://fr.wiktionary.org/w/api.php?action=query&list=search&srnamespace=0&srlimit=8&srprop=&format=json&srsearch=";
+const PLAIN_WORD = /^[a-z' -]+$/i;
 const HEADERS = { "Api-User-Agent": "Trankil degoog widget" };
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
@@ -29,6 +31,8 @@ const POS_KEYS = new Set([
 ]);
 
 const CHIP_PREFIX = { en: "define", fr: "définir" };
+const TRANSLINGUAL = "Translingual";
+const NESTED_LIST = /<(?:ol|ul|dl)\b/i;
 
 const _title = (word) => word.replace(/ /g, "_");
 
@@ -52,12 +56,17 @@ const _frRaw = async (context, title) => {
 const _usableParts = (parts) =>
   (Array.isArray(parts) ? parts : [])
     .map((part) => {
+      const seen = new Set();
       const defs = (part?.definitions || [])
-        .map((d) => ({
-          text: htmlToText(d?.definition),
-          example: htmlToText(d?.examples?.[0] ?? d?.parsedExamples?.[0]?.example ?? ""),
-        }))
-        .filter((d) => d.text);
+        .map((d) => {
+          const html = String(d?.definition ?? "");
+          const nested = html.search(NESTED_LIST);
+          return {
+            text: htmlToText(nested === -1 ? html : html.slice(0, nested)),
+            example: nested === -1 ? htmlToText(d?.examples?.[0] ?? d?.parsedExamples?.[0]?.example ?? "") : "",
+          };
+        })
+        .filter((d) => d.text && !seen.has(d.text) && seen.add(d.text));
       return { pos: String(part?.partOfSpeech || ""), language: String(part?.language || ""), defs };
     })
     .filter((part) => part.defs.length);
@@ -67,7 +76,7 @@ const _pickLanguage = (data, preferred) => {
   for (const code of order) {
     const parts = _usableParts(data?.[code]);
     if (!parts.length) continue;
-    const language = parts[0].language;
+    const language = parts.find((p) => p.language !== TRANSLINGUAL)?.language || parts[0].language;
     return { code: code === "other" ? "" : code, language, parts: parts.filter((p) => p.language === language) };
   }
   return null;
@@ -153,9 +162,30 @@ const _lookupFr = async (context, word) => {
   return null;
 };
 
+const _accented = async (context, word) => {
+  if (!PLAIN_WORD.test(word)) return "";
+  const data = await fetchJson(context, `${FR_SEARCH_API}${encodeURIComponent(word)}`, { headers: HEADERS });
+  const want = fold(word);
+  const titles = (data?.query?.search || [])
+    .map((page) => String(page?.title ?? ""))
+    .filter((title) => title.toLowerCase() !== word.toLowerCase() && fold(title) === want);
+  return titles.find((title) => title === title.toLowerCase()) || titles[0] || "";
+};
+
+const _lookupFrAnyAccent = async (context, word) => {
+  const found = await _lookupFr(context, word);
+  if (found?.code === "fr") return found;
+  const accented = await _accented(context, word).catch((err) => {
+    console.debug(`[${NS}] fr.wiktionary search: ${err?.message || err}`);
+    return "";
+  });
+  const better = accented ? await _lookupFr(context, accented) : null;
+  return better?.code === "fr" ? better : found || better;
+};
+
 const _find = async (context, word, dict) => {
   if (dict !== "fr") return _lookup(context, { word, lang: "en" });
-  const french = await _lookupFr(context, word).catch((err) => {
+  const french = await _lookupFrAnyAccent(context, word).catch((err) => {
     console.debug(`[${NS}] fr.wiktionary: ${err?.message || err}`);
     return null;
   });
@@ -231,7 +261,7 @@ export const slot = {
       for (const dict of dicts) {
         const entry = await _find(context, parsed.word, dict);
         if (!entry) continue;
-        const locale = queryLocale(dict === "fr" ? "fr" : undefined, page);
+        const locale = queryLocale(dict, page);
         return { html: localize(this, _render(makeT(this, NS), entry, dict, locale), locale) };
       }
       return { html: "" };

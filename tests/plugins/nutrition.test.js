@@ -109,8 +109,8 @@ describe("trankil-nutrition parsing", () => {
     ["banana kcal", "banana"],
     ["avocado nutrition facts", "avocado"],
     ["nutrition facts for brown rice", "brown rice"],
-    ["protein in eggs", "eggs"],
-    ["calories in 2 eggs", "eggs"],
+    ["protein in eggs", "egg whole"],
+    ["calories in 2 eggs", "egg whole"],
   ])("%s", (query, term) => {
     expect(slot.trigger(query)).toBe(true);
     expect(parseQuery(query).term).toBe(term);
@@ -314,8 +314,43 @@ describe("trankil-nutrition bundled food table", () => {
     ["egg", "Egg, whole, raw"],
     ["avocado", "Avocados, raw, all commercial varieties"],
     ["croissant", "Croissants, butter"],
+    ["brown rice", "Rice, brown, long-grain"],
   ])("finds %s", async (term, description) => {
     expect((await localFood(term))?.description).toStartWith(description);
+  });
+
+  test("USDA's survey notes are left out of portion labels, and the avocado portion reads in French", async () => {
+    const { portions } = await import("../../plugins/trankil-nutrition/lib/usda.js");
+    expect(portions({ foodPortions: [{ portionDescription: "1 avocado, NS as to Florida or California", gramWeight: 201 }] })).toEqual([{ label: "1 avocado", grams: 201 }]);
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-nutrition", "fr") });
+    try {
+      const html = (await slot.execute("combien de calories dans un avocat", fakeContext({ locale: "en-US" }))).html;
+      expect(html).toContain("1 avocat (201 g)");
+      expect(html).not.toContain("NS as to");
+    } finally {
+      slot.t = t;
+    }
+  });
+
+  test.each([
+    ["how many calories in a slice of bread", "Bread, white wheat"],
+    ["calories milk", "Milk, whole, 3.25% milkfat"],
+    ["calories butter", "Butter, salted"],
+    ["calories sugar", "Sugars, granulated"],
+    ["calories cookies", "Cookies, chocolate chip"],
+    ["calories bacon", "Pork, cured, bacon"],
+    ["kcal in 100g rice", "Rice, white, long-grain, regular, raw"],
+  ])("everyday English words get the everyday food: %s", async (query, description) => {
+    expect((await localFood(parseQuery(query).term))?.description).toStartWith(description);
+  });
+
+  test("bare English food words get the same food in English as in French", async () => {
+    for (const [query, french] of [["kcal in 100g rice", "calories riz"], ["calories pasta", "calories pâtes"], ["calories in bread", "calories pain"], ["beef calories", "calories bœuf"]]) {
+      const en = parseQuery(query);
+      const fr = parseQuery(french);
+      expect((await localFood(en.term))?.description).toBe((await localFood(fr.term))?.description);
+    }
   });
 
   test("without a key, a food missing from the table shows nothing and sends nothing", async () => {
@@ -473,6 +508,12 @@ describe("trankil-nutrition: the nutrition_facts tool for AI mode", () => {
     const out = await (await toolWith()).run({ food: "banana", grams: 150 }, aiContext());
     expect(out.text).toContain("Per 150 g: 134 kcal");
     expect(out.summary).toBe("Bananas, raw: 134 kcal per 150 g");
+  });
+
+  test("plain English food words get the everyday food, as on the card", async () => {
+    const out = await (await toolWith()).run({ food: "bread" }, aiContext());
+    expect(out.text).toContain("Bread, white wheat");
+    expect(out.text).not.toContain("salvadoran");
   });
 
   test("a French food in a French conversation gets its French name and French portions", async () => {

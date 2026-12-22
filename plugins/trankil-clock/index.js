@@ -22,13 +22,13 @@ const ZONE_EN = "(?:time\\s*zone|time\\s+difference)";
 // [pattern, how the place may be found, language]: "loose" accepts any acceptable place (geocoded if unknown),
 // "known" only places from the built-in lists, so "heure de pointe" or "heure d'été" never match.
 const PATTERNS = [
-  [new RegExp(`^${WHAT_TIME_EN}\\s+(?:in|at|for)\\s+(?<place>.+)$`), "loose", ""],
+  [new RegExp(`^${WHAT_TIME_EN}\\s+(?:in|at|for)\\s+(?<place>.+)$`), "loose", "en"],
   [new RegExp(`^${WHAT_TIME_FR}\\s+(?:a|au|aux|en|sur)\\s+(?<place>.+)$`), "loose", "fr"],
   [new RegExp(`^${WHAT_TIME_FR}\\s+(?:de|du|des|d'|pour)\\s*(?<place>.+)$`), "known", "fr"],
   [new RegExp(`^${WHAT_TIME_FR}\\s+(?<place>.+)$`), "known", "fr"],
   [new RegExp(`^${ZONE_FR}\\s+(?:(?:de|du|des|a|au|aux|en|pour|avec|sur)\\s+|d')?(?<place>.+)$`), "loose", "fr"],
-  [new RegExp(`^${ZONE_EN}(?:\\s+(?:in|of|for|with|at))?\\s+(?<place>.+)$`), "loose", ""],
-  [/^(?<place>.+?)\s+(?:local\s+|current\s+)?(?:time(?:\s*zone)?|time\s+difference)(?:\s+now)?$/, "known", ""],
+  [new RegExp(`^${ZONE_EN}(?:\\s+(?:in|of|for|with|at))?\\s+(?<place>.+)$`), "loose", "en"],
+  [/^(?<place>.+?)\s+(?:local\s+|current\s+)?(?:time(?:\s*zone)?|time\s+difference)(?:\s+now)?$/, "known", "en"],
   [/^(?<place>.+?)\s+(?:heure|fuseau\s+horaire|decalage\s+horaire)(?:\s+(?:actuelle|locale|exacte))?$/, "known", "fr"],
 ];
 

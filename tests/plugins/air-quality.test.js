@@ -127,6 +127,10 @@ describe("trankil-air-quality parsing", () => {
     expect(band("european", 140).key).toBe("extremelyPoor");
     expect(band("european", 400).position).toBe(100);
     expect(band("us", 57).key).toBe("moderate");
+    expect([0, 50, 51, 100, 101, 150, 151, 200, 201, 300, 301].map((v) => band("us", v).key)).toEqual([
+      "good", "good", "moderate", "moderate", "sensitive", "sensitive", "unhealthy", "unhealthy", "veryUnhealthy", "veryUnhealthy", "hazardous",
+    ]);
+    expect(band("us", 50).position).toBe(16.7);
     expect(pollenLevels(NY_AIR.current)).toBe(null);
     expect(pollenLevels(LYON_AIR.current)).toEqual([]);
     expect(pollenLevels(SPRING_AIR.current).map((p) => `${p.name}:${p.level}`)).toEqual(["grass:high", "birch:low"]);
@@ -218,6 +222,30 @@ describe("trankil-air-quality rendering", () => {
     expect(html).toContain("Moderate");
     expect(html).not.toContain("Pollen");
     expect(html).toContain("airnow.gov");
+  });
+
+  test("a US AQI of 50 is still Good, 100 still Moderate (EPA bands include their top)", async () => {
+    slot.configure({ scale: "us" });
+    const { html } = await render("air quality in new york", { fetch: routes(reading({ ...NY_AIR.current, us_aqi: 50 })) });
+    expect(html).toContain('<p class="tk-big">50</p>');
+    expect(html).toContain('data-level="0">Good</span>');
+  });
+
+  test("a French search prefers a French town over a bigger namesake abroad (Brest)", async () => {
+    const fetch = fakeFetch([
+      [
+        /geocoding-api\.open-meteo\.com\/v1\/search\?name=brest&count=10&language=fr/i,
+        {
+          results: [
+            { name: "Brest", latitude: 52.09755, longitude: 23.68775, feature_code: "PPLA", country_code: "BY", timezone: "Europe/Minsk", population: 347138, country: "Biélorussie", admin1: "Brest" },
+            { name: "Brest", latitude: 48.39029, longitude: -4.48628, feature_code: "PPLA3", country_code: "FR", timezone: "Europe/Paris", population: 144899, country: "France", admin1: "Bretagne" },
+          ],
+        },
+      ],
+      [/air-quality-api\.open-meteo\.com\/v1\/air-quality\?latitude=48\.39&longitude=-4\.49&/, LYON_AIR],
+    ]);
+    const { html } = await render("qualité de l'air à Brest", { locale: "fr-FR", fetch });
+    expect(html).toContain('title="Bretagne, France">Brest · ');
   });
 
   test("renders nothing on failure", async () => {

@@ -95,7 +95,8 @@
   color: var(--tk-mut);
 }
 
-.tk-mono {
+.tk-mono,
+.tk-mono * {
   font-family: var(--tk-font-mono);
 }
 
@@ -507,6 +508,10 @@
   font-family: var(--tk-font-mono);
   font-size: 10px;
   fill: var(--tk-mut);
+  paint-order: stroke;
+  stroke: var(--tk-raised);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
 .tk-w[data-tk="plot"] .tk-plot-foot {

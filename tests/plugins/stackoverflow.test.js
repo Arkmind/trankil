@@ -109,6 +109,11 @@ describe("trankil-stackoverflow triggers", () => {
     ["How do I parse JSON in Rust?", "rust", "parse JSON"],
     ["typescript get keys of an object", "typescript", "get keys object"],
     ["react call useEffect once", "reactjs", "call useEffect once"],
+    ["how to center a div", "css", "center div"],
+    ["how to vertically center a div", "css", "vertically center div"],
+    ["how to squash commits", "git", "squash commits"],
+    ["undo last commit", "git", "undo last commit"],
+    ["how to rename a column in a dataframe", "pandas", "rename column dataframe"],
   ])("%s", (query, tag, q) => {
     const parsed = parseQuery(query);
     expect(parsed?.tag).toBe(tag);
@@ -142,6 +147,8 @@ describe("trankil-stackoverflow triggers", () => {
     "weather tomorrow",
     "js",
     "https://stackoverflow.com/questions/9229645",
+    "how to calculate profit margin",
+    "how to open a branch",
   ])("ignores %s", (query) => {
     expect(slot.trigger(query)).toBe(false);
   });
@@ -163,6 +170,8 @@ describe("trankil-stackoverflow triggers", () => {
     ["react appeler useEffect une seule fois", "reactjs", "call useEffect once"],
     ["typescript récupérer les clés d’un objet", "typescript", "get key object"],
     ["git supprimer une branche distante", "git", "remove branch remote"],
+    ["comment centrer une div", "css", "center div"],
+    ["comment annuler le dernier commit", "git", "undo last commit"],
   ])("French: %s", (query, tag, q) => {
     expect(parseQuery(query)).toEqual({ tag, terms: q.split(" "), q, lang: "fr" });
   });
@@ -216,6 +225,24 @@ describe("trankil-stackoverflow answer extraction", () => {
     expect(blocks[2].inline.some((p) => p.code && p.text === "uniq")).toBe(true);
   });
 
+  test("Stack Snippets wrapped in a paragraph come out as code blocks, not inline code", () => {
+    const body = [
+      "<p>Below is the best all-around solution.</p>",
+      '<p><div class="snippet" data-lang="js" data-hide="false">',
+      '<div class="snippet-code">',
+      '<pre class="snippet-code-css lang-css prettyprint-override"><code>.outer {\n  display: table;\n}</code></pre>',
+      '<pre class="snippet-code-html lang-html prettyprint-override"><code>&lt;div class="outer"&gt;&lt;/div&gt;</code></pre>',
+      "</div>",
+      "</div>",
+      "</p>",
+      "<p>It should work well for overlays.</p>",
+    ].join("\n");
+    const blocks = pickBlocks(body);
+    expect(blocks.map((b) => b.type)).toEqual(["text", "code", "code"]);
+    expect(blocks[1].code).toBe(".outer {\n  display: table;\n}");
+    expect(blocks[2].code).toBe('<div class="outer"></div>');
+  });
+
   test("decodes entities once", () => {
     expect(decode("a &lt;b&gt; &amp;lt; &#39;x&#x27; &quot;")).toBe("a <b> &lt; 'x' \"");
   });
@@ -265,6 +292,21 @@ describe("trankil-stackoverflow rendering", () => {
     expect(search.searchParams.get("accepted")).toBe("True");
     expect(new URL(fetch.calls[1].url).pathname).toBe("/2.3/questions/9229645/answers");
     expect(html).toContain("uniq = [...new Set(array)];");
+  });
+
+  test("among matching titles the search takes the closest one, then the most voted, not just the first", async () => {
+    const fetch = se([
+      [/api\.stackexchange\.com\/2\.3\/search\/advanced\?/, {
+        items: [
+          { question_id: 1459150, score: 2062, title: "How to undo &quot;git commit --amend&quot; done instead of &quot;git commit&quot;" },
+          { question_id: 692246, score: 2131, title: "Undo working copy modifications of one file in Git" },
+          { question_id: 111, score: 90, title: "Undo the last commit in git" },
+          { question_id: 927358, score: 187, title: "How to undo last commit" },
+        ],
+      }],
+    ]);
+    await slot.execute("git undo last commit", fakeContext({ fetch, results: [] }));
+    expect(new URL(fetch.calls[1].url).pathname).toBe("/2.3/questions/927358/answers");
   });
 
   test("a French question on an English page searches in English and answers in French", async () => {

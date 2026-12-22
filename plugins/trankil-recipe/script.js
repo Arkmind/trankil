@@ -30,3 +30,16 @@ document.addEventListener("click", (event) => {
   chip.setAttribute("aria-pressed", on ? "true" : "false");
   _apply(chip.closest(CARD));
 });
+
+document.addEventListener(
+  "error",
+  (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || !img.closest(`${CARD} .tk-rcp-item`)) return;
+    const placeholder = document.createElement("span");
+    placeholder.className = "tk-rcp-ph";
+    placeholder.setAttribute("aria-hidden", "true");
+    img.replaceWith(placeholder);
+  },
+  true,
+);

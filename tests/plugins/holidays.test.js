@@ -30,8 +30,38 @@ const DE_2027 = [
   h("2027-03-26", "Karfreitag", "Good Friday", { countryCode: "DE" }),
 ];
 
+const GB = { countryCode: "GB" };
+const GB_2027 = [
+  h("2027-01-01", "New Year's Day", "New Year's Day", { ...GB, global: false, counties: ["GB-ENG", "GB-NIR", "GB-SCT", "GB-WLS"] }),
+  h("2027-01-02", "2 January", "2 January", { ...GB, global: false, counties: ["GB-SCT"] }),
+  h("2027-03-26", "Good Friday", "Good Friday", GB),
+  h("2027-03-29", "Easter Monday", "Easter Monday", { ...GB, global: false, counties: ["GB-ENG", "GB-WLS", "GB-NIR"] }),
+  h("2027-08-02", "Summer Bank Holiday", "Summer Bank Holiday", { ...GB, global: false, counties: ["GB-SCT"] }),
+  h("2027-08-30", "Summer Bank Holiday", "Summer Bank Holiday", { ...GB, global: false, counties: ["GB-ENG", "GB-WLS", "GB-NIR"] }),
+  h("2027-12-27", "Christmas Day", "Christmas Day", GB),
+  h("2027-12-28", "Boxing Day", "St. Stephen's Day", GB),
+];
+
+const US_2027 = [
+  h("2027-02-15", "Washington's Birthday", "Presidents Day", { countryCode: "US" }),
+  h("2027-09-06", "Labor Day", "Labour Day", { countryCode: "US" }),
+  h("2027-10-11", "Columbus Day", "Columbus Day", { countryCode: "US", global: false, counties: ["US-AL", "US-NY"] }),
+  h("2027-10-11", "Columbus Day", "Columbus Day", { countryCode: "US" }),
+  h("2027-10-11", "Indigenous Peoples' Day", "Indigenous Peoples' Day", { countryCode: "US", global: false, counties: ["US-AK"] }),
+];
+
+const CA_2027 = [
+  h("2027-07-01", "Canada Day", "Canada Day", { countryCode: "CA" }),
+  h("2027-06-24", "Fête nationale du Québec", "National Holiday", { countryCode: "CA", global: false, counties: ["CA-QC"] }),
+  h("2027-05-24", "National Patriots' Day", "National Patriots' Day", { countryCode: "CA", global: false, counties: ["CA-QC"] }),
+  h("2027-08-02", "Civic Holiday", "Civic Holiday", { countryCode: "CA", global: false, counties: ["CA-ON"] }),
+].sort((a, b) => a.date.localeCompare(b.date));
+
 const nager = () =>
   fakeFetch([
+    [/date\.nager\.at\/api\/v3\/PublicHolidays\/2027\/GB$/, GB_2027],
+    [/date\.nager\.at\/api\/v3\/PublicHolidays\/2027\/US$/, US_2027],
+    [/date\.nager\.at\/api\/v3\/PublicHolidays\/2027\/CA$/, CA_2027],
     [/date\.nager\.at\/api\/v3\/PublicHolidays\/2027\/FR$/, FR_2027],
     [/date\.nager\.at\/api\/v3\/PublicHolidays\/2026\/FR$/, FR_2026],
     [/date\.nager\.at\/api\/v3\/PublicHolidays\/2027\/DE$/, DE_2027],
@@ -109,11 +139,17 @@ describe("trankil-holidays in French", () => {
     ["c'est quand le prochain jour férié", { country: null, year: null, next: true }],
     ["prochain férié", { country: null, year: null, next: true }],
     ["prochain jour férié en Belgique", { country: "BE", year: null, next: true }],
-    ["prochain jour ferie au quebec", { country: "CA", year: null, next: true }],
+    ["prochain jour ferie au quebec", { country: "CA", region: "CA-QC", year: null, next: true }],
     ["jour férié", { country: null, year: null }],
     ["jours feriés", { country: null, year: null }],
     ["Jours Fériés Belgique", { country: "BE", year: null }],
-    ["jours fériés au Québec", { country: "CA", year: null }],
+    ["jours fériés au Québec", { country: "CA", region: "CA-QC", year: null }],
+    ["jours fériés afrique du sud 2027", { country: "ZA", year: 2027 }],
+    ["jours feries en Corée du Sud", { country: "KR", year: null }],
+    ["jours fériés côte d’ivoire", { country: "CI", year: null }],
+    ["jours fériés pays de galles", { country: "GB", region: "GB-WLS", year: null }],
+    ["jours feries canton de geneve", { country: "CH", region: "CH-GE", year: null }],
+    ["jours feries france l annee prochaine", { country: "FR", year: 2027 }],
     ["jours fériés suisse 2027", { country: "CH", year: 2027 }],
     ["jours feries alsace", { country: "FR", year: null }],
     ["jours fériés cette année", { country: null, year: null }],
@@ -206,6 +242,52 @@ describe("trankil-holidays rendering", () => {
     expect(html).toContain('<dt class="tk-m tk-hol-past">');
   });
 
+  test("UK-wide days listed nation by nation count as national; England gets its own days", async () => {
+    const uk = await render("bank holidays uk 2027");
+    expect(uk.html).toContain("Public holidays · United Kingdom 2027");
+    expect(uk.html).toContain(">New Year&#39;s Day</dd>");
+    expect(uk.html).toContain(">Boxing Day</dd>");
+    expect(uk.html).not.toContain("Easter Monday");
+    expect(uk.html).toContain("Plus 3 regional holidays.");
+    const england = await render("bank holidays england 2027");
+    expect(england.html).toContain("Public holidays · England, United Kingdom 2027");
+    expect(england.html).toContain(">Easter Monday</dd>");
+    expect(england.html).toContain('datetime="2027-08-30"');
+    expect(england.html).not.toContain('datetime="2027-08-02"');
+    expect(england.html).toContain("Plus 2 regional holidays.");
+    expect(england.html).toContain("region=GB-ENG");
+  });
+
+  test("an English page names US holidays the American way, without listing a day twice", async () => {
+    const { html } = await render("public holidays us 2027", { locale: "en-US" });
+    expect(html).toContain(">Labor Day</dd>");
+    expect(html).not.toContain("Labour");
+    expect(html.match(/Columbus Day/g)).toHaveLength(1);
+    expect(html).toContain("Plus 1 regional holiday.");
+    expect(html).toContain("names=local");
+  });
+
+  test("a province or canton adds its own days, and its calendar file has them", async () => {
+    slot.t = makeLocaleTranslate(BANKS);
+    try {
+      const out = await slot.execute("jours fériés au Québec 2027", fakeContext({ fetch: nager(), locale: "en-US" }));
+      expect(out.html).toContain("Jours fériés · Québec, Canada 2027");
+      expect(out.html).toContain("Fête nationale du Québec");
+      expect(out.html).toContain("Journée nationale des patriotes");
+      expect(out.html).not.toContain("Civic Holiday");
+      expect(out.html).toContain("Plus 1 jour férié régional.");
+      const route = routes.find((r) => r.path === "/ics");
+      const res = await route.handler(new Request("http://localhost/api/plugin/test/ics?country=CA&year=2027&names=fr&region=CA-QC"));
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Content-Disposition")).toContain("holidays-CA-QC-2027.ics");
+      const ics = await res.text();
+      expect(ics).toContain("SUMMARY:Fête nationale du Québec");
+      expect(ics).not.toContain("Civic Holiday");
+    } finally {
+      slot.t = makeTranslate(bank);
+    }
+  });
+
   test("no country, or a failing API, renders nothing", async () => {
     expect((await render("public holidays", { locale: "en" })).html).toBe("");
     const down = fakeFetch([[/nager/, new Response("down", { status: 500 })]]);
@@ -214,6 +296,13 @@ describe("trankil-holidays rendering", () => {
 });
 
 describe("trankil-holidays calendar route", () => {
+  test("refuses a region of another country or an unknown one", async () => {
+    for (const query of [{ country: "FR", year: "2027", names: "en", region: "CA-QC" }, { country: "CA", year: "2027", names: "en", region: "CA-ZZ" }]) {
+      const { status } = await callRoute(routes, "get", "/ics", query);
+      expect(status).toBe(400);
+    }
+  });
+
   test("validates parameters", async () => {
     expect((await callRoute(routes, "get", "/ics", { country: "XX", year: "2027" })).status).toBe(400);
     expect((await callRoute(routes, "get", "/ics", { country: "FR", year: "1900" })).status).toBe(400);

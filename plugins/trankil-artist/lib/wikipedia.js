@@ -32,6 +32,24 @@ const _sentences = (text, lang) => {
   return out.length > MAX_BIO ? `${out.slice(0, MAX_BIO - 1).trimEnd()}…` : out;
 };
 
+export const wikiPage = async (context, cache, lang, title) => {
+  if (!LANG.test(lang || "") || !title) return null;
+  const key = `page:${lang}:${title}`;
+  const hit = await cache?.get(key);
+  if (hit) return hit.value;
+  const summary = await fetchJson(
+    context,
+    `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`,
+    { headers: _headers },
+  );
+  const value =
+    summary && summary.type !== "disambiguation"
+      ? { qid: QID.test(summary.wikibase_item || "") ? summary.wikibase_item : "", description: String(summary.description || "") }
+      : { qid: "", description: "" };
+  await cache?.set(key, { value });
+  return value;
+};
+
 const _capitalise = (s) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : "");
 
 export const fetchWiki = async (context, cache, qid, locale) => {

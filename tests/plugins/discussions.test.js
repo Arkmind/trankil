@@ -113,9 +113,13 @@ describe("trankil-discussions parsing", () => {
     expect(parseQuery(query)).toMatchObject({ kind, subject, lang: "fr" });
   });
 
-  test("English wording keeps the page language", () => {
-    expect(parseQuery("best self hosted search engine").lang).toBeUndefined();
+  test("English wording answers in English, a bare versus keeps the page language", () => {
+    expect(parseQuery("best self hosted search engine").lang).toBe("en");
+    expect(parseQuery("plex alternatives").lang).toBe("en");
+    expect(parseQuery("alternative to notion").lang).toBe("en");
+    expect(parseQuery("nas recommendations").lang).toBe("en");
     expect(parseQuery("searxng vs degoog").lang).toBeUndefined();
+    expect(parseQuery("jellyfin reddit").lang).toBeUndefined();
   });
 
   test.each([
@@ -127,7 +131,6 @@ describe("trankil-discussions parsing", () => {
     "meilleur ami",
     "meilleure amie",
     "meilleur buteur ligue 1",
-    "meilleur vpn",
     "pile ou face",
     "vrai ou faux",
     "vaccin contre la grippe",
@@ -146,6 +149,8 @@ describe("trankil-discussions parsing", () => {
 
   test("vs searches look up both sides without the vs", () => {
     expect(parseQuery("searxng vs degoog").term).toBe("searxng degoog");
+    expect(parseQuery("alternatives à google photos").term).toBe("google photos alternative");
+    expect(parseQuery("notion alternatives").term).toBe("notion alternative");
   });
 });
 
@@ -225,6 +230,47 @@ describe("trankil-discussions rendering", () => {
     expect((await slot.execute("best self hosted search engine", fakeContext({ fetch: down }))).html).toBe("");
   });
 
+  test("a one-word \"best\" needs a Reddit thread in the results, unless the query names the forum", async () => {
+    expect(parseQuery("meilleur vpn")).toEqual({ kind: "best", subject: "vpn", term: "vpn", lang: "fr", loose: true });
+    expect(parseQuery("what is the best laptop")).toEqual({ kind: "best", subject: "laptop", term: "laptop", lang: "en", loose: true });
+    expect(slot.trigger("best laptop")).toBe(true);
+    expect(parseQuery("best laptop reddit")).toEqual({ kind: "best", subject: "laptop", term: "laptop", lang: "en" });
+    expect(parseQuery("meilleur nas sur reddit")).toEqual({ kind: "best", subject: "nas", term: "nas", lang: "fr" });
+    expect(parseQuery("vim vs emacs reddit")).toEqual({ kind: "vs", subject: "vim vs emacs", term: "vim emacs" });
+    expect(parseQuery("jellyfin reddit")).toEqual({ kind: "site", subject: "jellyfin", term: "jellyfin" });
+
+    slot.init(fakePluginContext());
+    const engine = [{ title: "Best search engine?", url: "https://www.reddit.com/r/selfhosted/comments/1q2w3e/best_search_engine/" }];
+    const fetch = upstream();
+    expect((await slot.execute("best engine", fakeContext({ fetch, results: RESULTS.slice(2, 3) }))).html).toBe("");
+    expect(fetch.calls).toHaveLength(0);
+    const html = (await slot.execute("best engine", fakeContext({ fetch: upstream(), results: engine }))).html;
+    expect(html).toContain("https://www.reddit.com/r/selfhosted/comments/1q2w3e/best_search_engine");
+    slot.init(fakePluginContext());
+    const named = (await slot.execute("best search engine reddit", fakeContext({ fetch: upstream(), results: [] }))).html;
+    expect(named).toContain("lemmy.world/post/6301281");
+  });
+
+  test("leaves out Lemmy's meme and humour communities", async () => {
+    slot.init(fakePluginContext());
+    const memes = {
+      ...LEMMY,
+      posts: [
+        _lemmy(27673625, "micro within emacs within vim within emacs", "linuxmemes", 16),
+        _lemmy(27673626, "Vim vs Emacs, the eternal war", "programmerhumor", 40),
+        _lemmy(27673627, "Switched from Vim to Emacs after ten years", "linux", 30),
+      ],
+    };
+    const fetch = fakeFetch([
+      [/^https:\/\/lemmy\.world\/api\/v3\/search\?/, memes],
+      [/hn\.algolia\.com/, { hits: [] }],
+    ]);
+    const html = (await slot.execute("vim vs emacs", fakeContext({ fetch }))).html;
+    expect(html).toContain("lemmy.world/post/27673627");
+    expect(html).not.toContain("27673625");
+    expect(html).not.toContain("27673626");
+  });
+
   test("nothing relevant renders nothing", async () => {
     slot.init(fakePluginContext());
     const fetch = upstream();
@@ -235,11 +281,27 @@ describe("trankil-discussions rendering", () => {
     slot.init(fakePluginContext());
     const t = slot.t;
     slot.t = makeTranslate(fr);
-    const out = await slot.execute("best self hosted search engine", fakeContext({ fetch: upstream(), locale: "fr-FR" }));
+    const out = await slot.execute("self hosted search engine reddit", fakeContext({ fetch: upstream(), locale: "fr-FR" }));
     slot.t = t;
     const html = resolveTemplates(out.html, fr);
     expect(html).toContain("!selfhosted sur Lemmy · 65 commentaires");
     expect(html).toContain(">Plus</a>");
+  });
+});
+
+describe("trankil-discussions in English", () => {
+  test("an English query on a French page answers in English", async () => {
+    slot.init(fakePluginContext());
+    slot.configure({});
+    const t = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const html = (await slot.execute("best self hosted search engine", fakeContext({ fetch: upstream(), results: RESULTS, locale: "fr-FR" }))).html;
+      expect(html).toContain("!selfhosted on Lemmy · 65 comments");
+      expect(html).toContain(">More</a>");
+    } finally {
+      slot.t = t;
+    }
   });
 });
 

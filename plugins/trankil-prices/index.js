@@ -22,7 +22,7 @@ const PATTERNS = [
   },
   {
     lang: "en",
-    re: /^(?:prices?\s+(?:of|for)|cheapest|buy|where\s+to\s+buy|compare\s+prices?(?:\s+(?:of|for|on))?|price\s+comparison(?:\s+(?:of|for))?|best\s+price\s+(?:for|on)|deals?\s+(?:on|for))\s+(?<product>.+)$/d,
+    re: /^(?:prices?(?:\s+(?:of|for))?|cheapest|buy|where\s+to\s+buy|compare\s+prices?(?:\s+(?:of|for|on))?|price\s+comparison(?:\s+(?:of|for))?|best\s+price\s+(?:for|on)|deals?\s+(?:on|for))\s+(?<product>.+)$/d,
   },
   { lang: "en", re: /^(?<product>.+?)\s+(?:best\s+price|lowest\s+price|cheapest|prices?|pricing|price\s+comparison|deals?|for\s+sale|on\s+sale)$/d },
 ];
@@ -33,6 +33,7 @@ const PHRASE_STOPS = [
   /\bprix\s+(?:nobel|goncourt|renaudot|femina|medicis|interallie|litteraire|cesar|lumiere|pulitzer)\b/,
   /\bprice\s+is\s+right\b/,
   /\bjuste\s+prix\b/,
+  /\bcartes?\s+grises?\b/,
   /\belasticit/,
   /\bprix\s+de\s+revient\b/,
   /\bprice\s+index\b/,
@@ -50,6 +51,7 @@ const HARD_STOPS = new Set([
   "assurance", "assurances", "mutuelle", "insurance", "credit", "pret", "loan", "mortgage", "hypotheque", "billet", "billets",
   "vol", "vols", "flight", "flights", "avion", "hotel", "hotels", "nuit", "nuits", "train", "trains", "sncf", "vie",
   "mariage", "wedding", "permis", "salaire", "salary", "smic", "loyer", "location", "parking", "peage",
+  "passeport", "passport", "amende", "amendes", "fourriere", "taxe", "taxes", "tax", "impot", "impots", "navigo", "metro",
 ]);
 const SOFT_STOPS = new Set([
   "oil", "crude", "brent", "wti", "gold", "or", "silver", "argent", "copper", "cuivre", "platinum", "platine",

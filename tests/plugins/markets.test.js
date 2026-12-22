@@ -125,6 +125,8 @@ describe("trankil-markets queries", () => {
     ["cac 40 aujourd'hui", "cac40"],
     ["s&p 500", "spx"],
     ["sp500 index", "spx"],
+    ["spx", "spx"],
+    ["SPX today", "spx"],
     ["dow jones today", "dji"],
     ["the dow", "dji"],
     ["nasdaq", "nasdaq"],
@@ -222,8 +224,12 @@ describe("trankil-markets queries", () => {
     expect(slot.trigger(query)).toBe(true);
   });
 
-  test.each(["cac 40", "CAC40", "nikkei", "dow jones today", "sp500 index", "the dow", "smi index"])("%s is not French", (query) => {
+  test.each(["cac 40", "CAC40", "nikkei", "spx"])("%s is in no particular language", (query) => {
     expect(parseIndexQuery(query).lang).toBeUndefined();
+  });
+
+  test.each(["dow jones today", "sp500 index", "the dow", "smi index", "nasdaq right now", "ftse 100 quote"])("%s is English", (query) => {
+    expect(parseIndexQuery(query).lang).toBe("en");
   });
 
   test.each([
@@ -344,7 +350,10 @@ describe("trankil-markets rendering", () => {
     expect(html).toContain("Yahoo Finance · Not financial advice");
     expect(html).toContain('href="https://finance.yahoo.com/quote/%5EFCHI/"');
     expect(html).toContain("Open on Yahoo Finance");
-    expect(fetch.calls.map((c) => c.url)).toEqual(["https://query1.finance.yahoo.com/v8/finance/chart/%5EFCHI?range=1d&interval=5m"]);
+    expect(fetch.calls.map((c) => c.url).sort()).toEqual([
+      "https://query1.finance.yahoo.com/v8/finance/chart/%5EFCHI?range=1d&interval=5m",
+      "https://query1.finance.yahoo.com/v8/finance/chart/%5EFCHI?range=1mo&interval=1d",
+    ]);
     expect(fetch.calls[0].init.headers["User-Agent"]).toBeTruthy();
     expect(fetch.calls[0].init.signal).toBeInstanceOf(AbortSignal);
   });
@@ -353,7 +362,22 @@ describe("trankil-markets rendering", () => {
     const fetch = yahoo();
     await slot.execute("cac 40", fakeContext({ fetch }));
     expect((await slot.execute("cours du cac 40", fakeContext({ fetch }))).html).toContain("8\u202f154,31");
-    expect(fetch.calls.length).toBe(1);
+    expect(fetch.calls.length).toBe(2);
+  });
+
+  test("the day change counts from the last daily close when Yahoo's previous close is stale", async () => {
+    const stale = chartJson(meta({ previousClose: 8012.95, chartPreviousClose: 8012.95 }), SESSION_CLOSES.map((_, i) => OPEN_S + i * 300), SESSION_CLOSES);
+    const html = resolveTemplates((await slot.execute("cac 40", fakeContext({ fetch: yahoo({ day: stale }) }))).html, bank);
+    expect(html).toContain('<span class="tk-mk-change" data-dir="up">+79.86 (+0.99%)</span>');
+    slot.init(fakePluginContext({ fetch: yahoo({ day: stale }) }));
+    const { status, body } = await callRoute(routes, "get", "/series", { id: "cac40", range: "1d" });
+    expect(status).toBe(200);
+    slot.init(fakePluginContext({ fetch: yahoo() }));
+    const fresh = await callRoute(routes, "get", "/series", { id: "cac40", range: "1d" });
+    expect(body.base).toBe(fresh.body.base);
+    slot.init(fakePluginContext({ fetch: yahoo({ day: stale, month: NOT_FOUND }) }));
+    const fallback = resolveTemplates((await slot.execute("cac 40", fakeContext({ fetch: yahoo({ day: stale, month: NOT_FOUND }) }))).html, bank);
+    expect(fallback).toContain("+141.36 (+1.76%)");
   });
 
   test("French formatting", async () => {
@@ -383,6 +407,21 @@ describe("trankil-markets rendering", () => {
       expect(plain).toContain("8,154.31");
       expect(plain).toContain("CAC 40 · Euronext Paris · closed");
       expect(plain).toContain("Not financial advice");
+    } finally {
+      slot.t = original;
+    }
+  });
+
+  test("an English query answers in English on a French page", async () => {
+    const original = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const html = (await slot.execute("cac 40 index", fakeContext({ fetch: yahoo(), locale: "fr-FR" }))).html;
+      expect(html).toContain("CAC 40 · Euronext Paris · closed");
+      expect(html).toContain('<p class="tk-big">8,154.31</p>');
+      expect(html).toContain("Not financial advice");
+      const plain = (await slot.execute("cac 40", fakeContext({ fetch: yahoo(), locale: "fr-FR" }))).html;
+      expect(plain).toContain("CAC 40 · Euronext Paris · fermé");
     } finally {
       slot.t = original;
     }

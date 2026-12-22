@@ -42,6 +42,22 @@ const ELEMENT_FR_RE = /^(?:(?:l'|la)\s*)?(?:element|balise)\s+(?:(?:html\s+)?<(?
 const EXPLICIT_RE = /^(?:(?:la\s+)?doc(?:umentation)?\s+)?(?:mdn\s+(?<a>.{2,60})|(?<b>.{2,60}?)\s+(?:(?<on>sur|dans)\s+(?:la\s+)?(?:doc(?:umentation)?\s+)?|(?:la\s+)?doc(?:umentation)?\s+)?mdn)$/di;
 const FRENCH_WORDS = /(?:^|\s)(?:propriete|proprietes|element|balise|tableau|tableaux|chaine|chaines|fonction|fonctions|methode|methodes|objet|objets|evenement|evenements|selecteur|selecteurs|boucle|promesse|promesses|nombre|entier|liste|attribut|attributs|feuille|style|styles|couleur|police|grille|boite|marge|bordure|fond|largeur|hauteur|centrer|comment|pour|avec|les|des|une|du|de|la|le|en|et)(?=\s|$)/;
 
+const CSS_TERM = "[a-z][a-z-]{1,40}(?:\\s[a-z][a-z-]{1,30})?";
+const CSS_RE = new RegExp(`^(?:(?<fr>(?:la\\s+)?propriete\\s+)css\\s+(?<c>${CSS_TERM})|css\\s+(?<a>${CSS_TERM})(?:\\s+property)?|(?<b>${CSS_TERM})\\s+css(?:\\s+property)?)$`, "i");
+const CSS_FR = {
+  grille: "grid", couleur: "color", couleurs: "color", police: "font", marge: "margin", marges: "margin", bordure: "border",
+  bordures: "border", fond: "background", largeur: "width", hauteur: "height", ombre: "shadow", centrer: "center",
+  transparence: "opacity", degrade: "gradient", positionnement: "position", espacement: "gap",
+};
+const CSS_ALIASES = { flexbox: ["flexbox", "flexiblebox"], flex: ["flex", "flexiblebox"] };
+const CSS_BLOCKERS = new Set([
+  "tricks", "framework", "frameworks", "generator", "generateur", "minifier", "minify", "tutorial", "tuto", "tutoriel",
+  "course", "cours", "formation", "validator", "formatter", "beautifier", "cheat", "cheatsheet", "template", "templates",
+  "library", "librairie", "interview", "jobs", "emploi", "art", "loader", "zen", "garden", "battle", "html", "js",
+  "javascript", "file", "fichier", "selector", "online", "en", "ligne", "vs", "or", "and", "et", "ou", "the", "le", "la",
+  "mdn", "doc", "docs", "documentation", "w3schools", "reference",
+]);
+
 const _letters = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
 
 const _flat = (text) =>
@@ -74,6 +90,15 @@ export const parseQuery = (query) => {
   g = flat.match(ELEMENT_FR_RE)?.groups;
   const tag = (g?.a || g?.b || g?.c || "").toLowerCase();
   if (tag) return { kind: "element", q: `<${tag}>`, suffixes: [`/elements/${tag}`], ...(/élément|balise|^l'|^la\s|\bsur\s+mdn$/i.test(text) ? { lang: "fr" } : {}) };
+  g = flat.match(CSS_RE)?.groups;
+  const term = (g?.a || g?.b || g?.c || "").toLowerCase().replace(/\s+property$/, "");
+  const words = term.split(/\s+/).filter(Boolean);
+  if (term && !words.some((w) => CSS_BLOCKERS.has(w))) {
+    const english = words.map((w) => CSS_FR[w] || w);
+    const french = Boolean(g.fr) || words.some((w) => CSS_FR[w]);
+    const css = english.join(" ");
+    return { kind: "css", q: `CSS ${css}`, css: CSS_ALIASES[_letters(css)] || [_letters(css)], ...(french ? { lang: "fr" } : {}) };
+  }
   const m = EXPLICIT_RE.exec(flat);
   g = m?.groups;
   const at = g?.a !== undefined ? m.indices?.groups?.a : g?.b !== undefined ? m.indices?.groups?.b : null;
@@ -88,6 +113,10 @@ export const parseQuery = (query) => {
 export const matches = (parsed, slug) => {
   const s = `/${String(slug || "").toLowerCase()}`;
   if (parsed.kind === "free") return true;
+  if (parsed.kind === "css") {
+    const last = _letters(s.split("/").pop());
+    return s.includes("/web/css/") && parsed.css.some((term) => last.includes(term) || (last.length >= 4 && term.startsWith(last)));
+  }
   if (parsed.kind === "api") {
     const last = s.split("/").pop();
     return last.endsWith("_api") && (_letters(last).includes(parsed.api) || parsed.api.includes(_letters(last).replace(/api$/, "")));

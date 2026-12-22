@@ -5,6 +5,7 @@ const GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const GEOCODE_TTL_MS = 12 * 60 * 60 * 1000;
 const MAX_PLACE_LENGTH = 60;
 const MAX_PLACE_WORDS = 5;
+const GEOCODE_COUNT = 5;
 
 const _env = { fetch: null, places: null };
 
@@ -66,17 +67,17 @@ const _fromIana = (place) => {
 
 const _matches = (hitName, place) => {
   const name = normalize(hitName);
-  return name === place || (place.length >= 4 && name.startsWith(place));
+  return name === place || stripArticle(name) === place || (place.length >= 4 && name.startsWith(place));
 };
 
 const _geocode = async (context, place, lang) => {
   const key = `${lang}:${place}`;
   const cached = await _env.places?.get(key);
   if (cached) return cached.tz ? cached : null;
-  const url = `${GEOCODE_URL}?name=${encodeURIComponent(place)}&count=1&language=${lang}&format=json`;
+  const url = `${GEOCODE_URL}?name=${encodeURIComponent(place)}&count=${GEOCODE_COUNT}&language=${lang}&format=json`;
   const data = await fetchJson(context, url);
-  const hit = Array.isArray(data?.results) ? data.results[0] : null;
-  const tz = hit && _matches(hit.name, place) ? _canonicalZone(hit.timezone) : null;
+  const hit = (Array.isArray(data?.results) ? data.results : []).find((h) => _matches(String(h?.name || ""), place));
+  const tz = hit ? _canonicalZone(hit.timezone) : null;
   const country = String(hit?.country || "");
   const entry = tz
     ? { tz, name: String(hit.name), country: normalize(country) === normalize(hit.name) ? "" : country, geocoded: true }

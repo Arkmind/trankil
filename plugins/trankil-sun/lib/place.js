@@ -9,6 +9,8 @@ const MAX_PLACE_WORDS = 5;
 const PLACE_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}\s'’.,-]*$/u;
 const LANG_PATTERN = /^[a-z]{2}$/;
 const STRICT_MIN_POPULATION = 1000;
+const HOME_COUNTRIES = { fr: ["FR"] };
+const HOME_MIN_POPULATION = 5000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const PREPOSITIONS = ["in", "at", "for", "near", "à", "a", "au", "aux", "en", "de", "du", "des", "d'", "pour", "sur", "dans", "vers"];
@@ -148,12 +150,14 @@ const REGIONS = {
 
 const _usable = (r) => USABLE.test(r?.feature_code || "") && Number.isFinite(r?.latitude) && Number.isFinite(r?.longitude);
 
-const _pick = (results, { country = "", strict = false } = {}) => {
+const _pick = (results, { country = "", strict = false, home = [] } = {}) => {
   let list = results.filter(_usable);
   if (country) {
     const want = fold(country);
     list = list.filter((r) => [r.country_code, r.country, r.admin1].some((v) => v && fold(v) === want));
   }
+  const local = !country && list.find((r) => home.includes(r.country_code) && Number(r.population) >= HOME_MIN_POPULATION);
+  if (local) return local;
   if (strict) return list.find((r) => Number(r.population) >= STRICT_MIN_POPULATION) || null;
   return list.find((r) => Number(r.population) > 0) || list[0] || null;
 };
@@ -186,7 +190,7 @@ export const geocode = async (context, raw, { lang = "en", strict = false, cache
   if (rest.length) {
     found = _pick(await _search(context, head, lang), { country: rest.join(" "), strict: false });
   } else {
-    found = _pick(await _search(context, name, lang), { strict: strict && name === asked });
+    found = _pick(await _search(context, name, lang), { strict: strict && name === asked, home: HOME_COUNTRIES[lang] || [] });
     const words = name.split(" ");
     if (!found && words.length > 1) {
       const country = words.pop();

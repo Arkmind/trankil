@@ -3,17 +3,25 @@ import { norm } from "./match.js";
 import { cached, tmdb, tmdbImage, yearOf } from "./tmdb.js";
 
 const POSTER_SIZE = "w342";
-const MAX_CREDITS = 40;
+const MAX_PER_KIND = 40;
 const MIN_VOTES = 5;
+const MIN_SURNAME_POPULARITY = 1;
+const SURNAME_LEAD = 2;
 const SELF_GENRES = new Set([10763, 10764, 10767]);
 const SELF_ROLE = /^(?:self|himself|herself|themselves|themself|narrator \(voice\)|lui-même|elle-même|host|presenter)\b/i;
+
+const _surname = (people, wanted) => {
+  if (wanted.includes(" ")) return null;
+  const [best, next] = people.filter((p) => norm(p.name).split(" ").at(-1) === wanted);
+  const pop = (p) => Number(p?.popularity) || 0;
+  return best && pop(best) >= MIN_SURNAME_POPULARITY && pop(best) >= SURNAME_LEAD * pop(next) ? best : null;
+};
 
 export const findPerson = async (context, parsed, loc) => {
   const data = await tmdb(context, config().apiKey, "search/person", { query: parsed.name, language: loc.language, include_adult: "false" });
   const wanted = norm(parsed.name);
-  return (data?.results || [])
-    .filter((p) => p?.id && norm(p.name) === wanted)
-    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))[0] ?? null;
+  const people = (data?.results || []).filter((p) => p?.id && p.name).sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+  return people.find((p) => norm(p.name) === wanted) ?? _surname(people, wanted);
 };
 
 export const creditRole = (person, parsed) => {
@@ -52,6 +60,7 @@ const _credits = (raw, role) => {
       date: _dateOf(c),
       year: yearOf(_dateOf(c)),
       role: role.mode === "cast" ? String(c.character || "").replace(/\s*\((?:voice|uncredited)\)\s*$/i, "").trim() : c.job || "",
+      job: role.mode !== "cast",
       poster: tmdbImage(c.poster_path, POSTER_SIZE),
     });
   }
@@ -59,8 +68,16 @@ const _credits = (raw, role) => {
 };
 
 export const filmography = (context, person, role, loc) =>
-  cached(config().cache, `credits:${person.id}:${role.mode}:${role.department || ""}:${loc.language}`, async () => {
+  cached(config().cache, `credits2:${person.id}:${role.mode}:${role.department || ""}:${loc.language}`, async () => {
     const raw = await tmdb(context, config().apiKey, `person/${person.id}/combined_credits`, { language: loc.language });
     const credits = _credits(raw, role);
-    return credits.length ? { total: credits.length, credits: credits.slice(0, MAX_CREDITS) } : null;
+    if (!credits.length) return null;
+    const movies = credits.filter((c) => c.kind === "movie");
+    const shows = credits.filter((c) => c.kind === "tv");
+    const kept = new Set([...movies.slice(0, MAX_PER_KIND), ...shows.slice(0, MAX_PER_KIND)]);
+    return {
+      total: credits.length,
+      totals: { all: credits.length, movie: movies.length, tv: shows.length },
+      credits: credits.filter((c) => kept.has(c)),
+    };
   });

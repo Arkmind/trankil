@@ -70,7 +70,7 @@ describe("trankil-book parsing", () => {
     ["the hobbit book by tolkien", { term: "the hobbit", author: "tolkien", query: "the hobbit book by tolkien", search: "the hobbit book by tolkien", hint: true, lang: "" }],
     ["the hobbit", { term: "the hobbit", author: "", query: "the hobbit", search: "the hobbit", hint: false, lang: "" }],
     ["the hobbit by tolkien", { term: "the hobbit", author: "tolkien", query: "the hobbit by tolkien", search: "the hobbit by tolkien", hint: false, lang: "" }],
-    ["le hobbit de tolkien", { term: "le hobbit", author: "tolkien", query: "le hobbit de tolkien", search: "le hobbit de tolkien", hint: false, lang: "" }],
+    ["le hobbit de tolkien", { term: "le hobbit", author: "tolkien", query: "le hobbit de tolkien", search: "le hobbit de tolkien", hint: false, lang: "fr" }],
   ])("%s", (query, expected) => {
     expect(parseQuery(query)).toEqual(expected);
   });
@@ -182,6 +182,53 @@ describe("trankil-book rendering", () => {
     const out = await slot.execute("the hobbit", fakeContext({ fetch, results }));
     expect(out.html).toBe("");
     expect(fetch.calls).toHaveLength(0);
+  });
+
+  test("a title followed by its author's name is that book", async () => {
+    const fetch = fakeFetch(routes());
+    const results = [result("https://en.wikipedia.org/wiki/The_Hobbit_(Tolkien_novel)")];
+    const out = await slot.execute("the hobbit tolkien", fakeContext({ fetch, results }));
+    expect(out.html).toContain('data-work="OL27482W"');
+    const full = await slot.execute("the hobbit j.r.r. tolkien", fakeContext({ fetch: fakeFetch(routes()), results }));
+    expect(full.html).toContain('data-work="OL27482W"');
+    expect((await slot.execute("the hobbit jackson", fakeContext({ fetch: fakeFetch(routes()), results }))).html).toBe("");
+  });
+
+  test("a Wikipedia page titled like the book backs a title-and-author query", async () => {
+    const fetch = fakeFetch(routes());
+    const results = [result("https://fr.wikipedia.org/wiki/The_Hobbit")];
+    const out = await slot.execute("the hobbit de tolkien", fakeContext({ fetch, results }));
+    expect(out.html).toContain('data-work="OL27482W"');
+    const other = await slot.execute("the hobbit de tolkien", fakeContext({ fetch: fakeFetch(routes()), results: [result("https://fr.wikipedia.org/wiki/Tolkien")] }));
+    expect(other.html).toBe("");
+  });
+
+  test("a title and author query prefers that author's book over a book titled like the whole query", async () => {
+    const adaptation = { key: "/works/OL5W", title: "Les misérables de Victor Hugo", author_name: ["Edmond Benoit-Lévy"], edition_count: 3, readinglog_count: 1 };
+    const novel = { key: "/works/OL6W", title: "Les Misérables", author_name: ["Victor Hugo"], first_publish_year: 1862, edition_count: 2400 };
+    const fetch = fakeFetch([[/search\.json/, { numFound: 2, docs: [adaptation, novel] }], [/works\/OL6W\.json/, { key: "/works/OL6W" }]]);
+    const results = [result("https://en.wikipedia.org/wiki/Les_Mis%C3%A9rables")];
+    const out = await slot.execute("les misérables de victor hugo", fakeContext({ fetch, results }));
+    expect(out.html).toContain('data-work="OL6W"');
+  });
+
+  test("a year-like title with a book word is a title", () => {
+    expect(parseQuery("1984 livre")).toMatchObject({ term: "1984", hint: true, lang: "fr" });
+    expect(parseQuery("1984 novel")).toMatchObject({ term: "1984", hint: true });
+    expect(parseQuery("1984")).toBe(null);
+  });
+
+  test("a description in another language than the card is marked with its language", async () => {
+    const saved = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-book", "fr") });
+    try {
+      const out = await slot.execute("le livre the hobbit", fakeContext({ fetch: fakeFetch(routes()), locale: "en-US" }));
+      expect(out.html).toContain('<p class="tk-p" lang="en">The Hobbit is a tale');
+      const en = await slot.execute("the hobbit book", fakeContext({ fetch: fakeFetch(routes()), locale: "en-US" }));
+      expect(en.html).toContain('<p class="tk-p">The Hobbit is a tale');
+    } finally {
+      slot.t = saved;
+    }
   });
 
   test("evidence for another book does not render a card", async () => {

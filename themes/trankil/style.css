@@ -432,6 +432,12 @@ samp {
   flex-shrink: 0;
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .tk-kbd {
+    display: none;
+  }
+}
+
 .tk-submit,
 #btn-search.tk-submit {
   width: 48px;
@@ -497,6 +503,11 @@ samp {
   height: 220px;
   z-index: 1;
   pointer-events: none;
+}
+
+.nojs-results #home-footer {
+  position: relative;
+  margin-top: 48px;
 }
 
 .tk-waves {
@@ -602,6 +613,11 @@ samp {
     background: var(--tk-bg);
     white-space: nowrap;
   }
+
+  .nojs-results #results-page > details {
+    grid-column: 1;
+    grid-row: 2;
+  }
 }
 
 #results-header {
@@ -621,6 +637,26 @@ samp {
 
 .tk-results-logo .tk-wordmark {
   font-size: 28px;
+}
+
+.nojs-results #results-header .results-logo {
+  letter-spacing: normal !important;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nojs-results #results-header .nojs-logo-letter {
+  display: none;
+}
+
+.nojs-results #results-header .results-logo::after {
+  content: "trankil";
+  font-family: var(--tk-font-display);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: var(--tk-ink);
 }
 
 #results-search-bar {
@@ -677,6 +713,11 @@ samp {
 
 #results-header .tk-header-actions {
   margin-left: auto;
+}
+
+#results-header .tk-header-actions .settings-gear {
+  position: static;
+  margin: 0;
 }
 
 /* tabs */
@@ -1123,6 +1164,17 @@ samp {
 
   .sidebar-accordion > .sidebar-accordion-toggle svg {
     display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .sidebar-accordion:has(> .sidebar-accordion-body .tk-w) > .sidebar-accordion-toggle {
+    display: none;
+  }
+
+  .sidebar-accordion:has(> .sidebar-accordion-body .tk-w) > .sidebar-accordion-body {
+    display: block;
+    padding: 0;
   }
 }
 

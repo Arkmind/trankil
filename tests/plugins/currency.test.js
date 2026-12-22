@@ -1,8 +1,11 @@
 import { describe, expect, test } from "bun:test";
+import { join } from "node:path";
+import { PLUGINS_DIR } from "../../scripts/sync-kit.mjs";
 import { aiContext, aiToolsOf, callRoute, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
 
 const { slot, routes, bank, mod } = await loadPlugin("trankil-currency");
 const { parseQuery, parseAmount } = mod;
+const rates = await import(join(PLUGINS_DIR, "trankil-currency", "lib", "rates.js"));
 
 const SERIES = {
   amount: 1,
@@ -38,6 +41,16 @@ describe("trankil-currency parsing", () => {
       expect(slot.trigger(query)).toBe(false);
     },
   );
+
+  test("rates keep five significant digits, as the ECB publishes them", () => {
+    expect(rates.fmtRate(1.1941, "en-US")).toBe("1.1941");
+    expect(rates.fmtRate(1.07, "fr-FR")).toBe("1,0700");
+    expect(rates.fmtRate(1.099, "en-US")).toBe("1.0990");
+    expect(rates.fmtRate(25.123, "en-US")).toBe("25.123");
+    expect(rates.fmtRate(161.08, "en-US")).toBe("161.08");
+    expect(rates.fmtRate(1 / 173.05, "en-US")).toBe("0.0057787");
+    expect(rates.fmtRate(17452.31, "en-US")).toBe("17,452");
+  });
 
   test("amount parsing", () => {
     expect(parseAmount("12,5")).toBe(12.5);
@@ -94,7 +107,26 @@ describe("trankil-currency in French", () => {
     expect(parsed.lang).toBeUndefined();
   });
 
-  test.each(["10 livres en kg", "livres en anglais", "euro dollar", "eur/usd", "taux de change", "cours de l'euro", "1 bitcoin en euros", "taux d'intérêt", "cours d'anglais en ligne"])(
+  test.each([
+    ["euro dollar", { amount: 1, from: "EUR", to: "USD" }],
+    ["eur/usd", { amount: 1, from: "EUR", to: "USD" }],
+    ["eur usd", { amount: 1, from: "EUR", to: "USD" }],
+    ["eurusd", { amount: 1, from: "EUR", to: "USD" }],
+    ["GBPUSD", { amount: 1, from: "GBP", to: "USD" }],
+    ["100 eur usd", { amount: 100, from: "EUR", to: "USD" }],
+    ["dollar exchange rate", { amount: 1, from: "USD", to: "EUR" }],
+    ["euro to dollar rate", { amount: 1, from: "EUR", to: "USD" }],
+    ["livre euro", fr(1, "GBP", "EUR")],
+    ["cours du dollar", fr(1, "USD", "EUR")],
+    ["cours de l'euro", fr(1, "EUR", "USD")],
+    ["cours de l'euro en dollar", fr(1, "EUR", "USD")],
+    ["taux de change du yen", fr(1, "JPY", "EUR")],
+    ["prix de la livre sterling", fr(1, "GBP", "EUR")],
+  ])("a bare pair, a ticker or one currency's rate: %s", (query, expected) => {
+    expect(parseQuery(query)).toEqual(expected);
+  });
+
+  test.each(["10 livres en kg", "livres en anglais", "taux de change", "1 bitcoin en euros", "taux d'intérêt", "cours d'anglais en ligne", "php try", "try php", "real madrid", "won dollar", "euro", "dollars", "ilseur", "eureka", "cadeur"])(
     "ignores %s",
     (query) => {
       expect(slot.trigger(query)).toBe(false);

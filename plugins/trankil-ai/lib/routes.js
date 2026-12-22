@@ -218,6 +218,7 @@ const _relay = (prompt, signal) => {
         }
       };
       send(PING);
+      if (prompt.locale) send(_event("lang", { locale: prompt.locale }));
       ping = setInterval(() => send(PING), timing.pingMs);
       let size = 0;
       try {
@@ -384,6 +385,7 @@ const _chat = async (req, auth) => {
     budget,
     definitions,
     tools,
+    locale,
   };
   return new Response(_relay(prompt, req.signal), {
     status: 200,

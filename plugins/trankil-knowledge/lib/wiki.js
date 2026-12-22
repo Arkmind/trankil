@@ -10,6 +10,7 @@ const WIKI_LANGS = new Set([
 const ABBR_END = /(?:^|[\s(])(?:\p{Lu}|St|Mr|Mrs|Ms|Dr|Jr|Sr|Prof|Inc|Ltd|Co|Corp|Mt|No|vs|ca|approx|e\.g|i\.e|U\.S|U\.K|av|apr|J\.-C|Mme|Mgr|env|cf)\.$/u;
 const SENTENCE_SPLIT = /(?<=[.!?])\s+(?=[\p{Lu}\p{N}"“«(])/u;
 const THUMB_WIDTH = /\/(\d+)px-/;
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'", nbsp: " " };
 
 export const wikiLang = (locale) => {
   const lang = safeLocale(locale).split("-")[0].toLowerCase();
@@ -49,6 +50,16 @@ export const confidentMatch = (pages, subject) => {
 export const fetchSummary = async (context, lang, key) => {
   const data = await wikiJson(context, `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(key)}`);
   return data && data.type === "standard" && data.extract ? data : null;
+};
+
+export const displayTitle = (summary) => {
+  const title = String(summary?.title ?? "");
+  const shown = String(summary?.displaytitle ?? "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/g, (_, name) => ENTITIES[name])
+    .replace(/\s+/g, " ")
+    .trim();
+  return shown && normalize(shown) === normalize(title) ? shown : title;
 };
 
 export const pageUrl = (summary, lang) =>

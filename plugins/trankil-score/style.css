@@ -95,7 +95,8 @@
   color: var(--tk-mut);
 }
 
-.tk-mono {
+.tk-mono,
+.tk-mono * {
   font-family: var(--tk-font-mono);
 }
 
@@ -472,7 +473,7 @@
 .tk-w[data-tk="score"] .tk-sc-board {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: 12px;
   text-align: center;
 }
@@ -514,6 +515,7 @@
 
 .tk-w[data-tk="score"] .tk-sc-score {
   font-size: 48px;
+  line-height: 52px;
   white-space: nowrap;
 }
 

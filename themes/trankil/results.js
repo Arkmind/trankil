@@ -1,10 +1,13 @@
 const RESULT_SCAN = 10;
+const ANCHOR_SCAN = 3;
 const MIN_SITELINKS = 2;
 const MAX_SITELINKS = 6;
 const NAME_SHARE = 0.6;
 const HOME_SEGMENT = /^(?:[a-z]{2}(?:[-_][a-z]{2,4})?|index\.[a-z]+|home|accueil)$/i;
 const TITLE_SPLIT = /\s+[-–—|·:]\s+/;
 const SITE_OPERATOR = /(?:^|\s)-?site:/i;
+const SHARED_HOSTS = new Set(["github.io", "gitlab.io", "blogspot.com", "wordpress.com", "tumblr.com", "substack.com", "medium.com", "fandom.com", "wixsite.com", "netlify.app", "vercel.app", "pages.dev", "herokuapp.com", "neocities.org", "readthedocs.io", "itch.io", "bandcamp.com"]);
+const SECOND_LEVEL = /^(?:co|com|org|net|gov|gouv|edu|ac|or|ne|go)$/;
 const RELATED_ID = "tk-related";
 const ENGINES_ID = "tk-engines";
 
@@ -16,6 +19,19 @@ const _compact = (text) =>
     .replace(/[^a-z0-9]/g, "");
 
 const _siteKey = (host) => String(host || "").toLowerCase().replace(/^www\./, "");
+
+const _siteDomain = (host) => {
+  const labels = _siteKey(host).split(".");
+  const tld = labels[labels.length - 1] || "";
+  const take = labels.length > 2 && tld.length === 2 && SECOND_LEVEL.test(labels[labels.length - 2]) ? 3 : 2;
+  return labels.slice(-take).join(".");
+};
+
+const _sameSite = (top, host) => {
+  if (_siteKey(top) === _siteKey(host)) return true;
+  const domain = _siteDomain(top);
+  return domain.includes(".") && !SHARED_HOSTS.has(domain) && _siteDomain(host) === domain;
+};
 
 const _siteLabel = (host) =>
   _siteKey(host)
@@ -50,14 +66,20 @@ const _nameMatches = (query, host) => {
 
 const _isNavigational = (query, top) => _isHome(top.url) || _nameMatches(query, top.url.hostname);
 
-const _pickSitelinks = (query, rows) => {
-  const [top, ...rest] = rows;
-  if (!top || SITE_OPERATOR.test(query) || !_isNavigational(query, top)) return [];
-  const host = _siteKey(top.url.hostname);
+const _anchorIndex = (query, rows) => {
+  if (SITE_OPERATOR.test(query)) return -1;
+  return rows
+    .slice(0, ANCHOR_SCAN)
+    .findIndex((row, i) => (i === 0 ? _isNavigational(query, row) : _isHome(row.url) && _nameMatches(query, row.url.hostname)));
+};
+
+const _pickSitelinks = (query, rows, at = _anchorIndex(query, rows)) => {
+  const top = rows[at];
+  if (!top) return [];
   const seen = new Set([_urlKey(top.url)]);
   const picked = [];
-  for (const row of rest) {
-    if (_siteKey(row.url.hostname) !== host) continue;
+  for (const row of rows.slice(at + 1)) {
+    if (!_sameSite(top.url.hostname, row.url.hostname)) continue;
     const key = _urlKey(row.url);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -180,13 +202,14 @@ function _syncSitelinks() {
   const rows = [...list.children]
     .filter((el) => el.classList.contains("degoog-result"))
     .slice(0, RESULT_SCAN)
-    .map(_readRow);
-  if (!rows[0]) return;
+    .map(_readRow)
+    .filter(Boolean);
   const query = _query();
-  const links = _pickSitelinks(query, rows.filter(Boolean));
+  const at = _anchorIndex(query, rows);
+  const links = _pickSitelinks(query, rows, at);
   if (!links.length) return;
   for (const row of links) row.el.classList.add("tk-folded");
-  const top = rows[0];
+  const top = rows[at];
   (top.el.querySelector(".result-body") || top.el).append(_sitelinksBlock(top, links, query));
 }
 

@@ -49,6 +49,15 @@
     "ai": {
       "noSeries": "No series called “{title}” on TMDB",
       "watch": "{title} · {country}: {list}"
+    },
+    "genres": {
+      "actionAdventure": "Action & Adventure",
+      "kids": "Kids",
+      "news": "News",
+      "reality": "Reality",
+      "soap": "Soap",
+      "talk": "Talk",
+      "warPolitics": "War & Politics"
     }
   }
 }

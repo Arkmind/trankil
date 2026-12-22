@@ -1,9 +1,9 @@
 import { SLOT_POSITIONS, chip, esc, fold, link, localize, makeT, offerAiTools, proxyImage, queryLocale, source, tKey, widget } from "./_kit/kit.js";
 import { toolsFor } from "./lib/ai.js";
 import { config, setRuntime } from "./lib/config.js";
-import { findEvidence, isBareTitle, titleMatches } from "./lib/match.js";
+import { findEvidence, isBareTitle, norm, titleMatches } from "./lib/match.js";
 import { canonicalUrl, idFromName, idFromUrl, lifeSpan, lookupArtist } from "./lib/musicbrainz.js";
-import { fetchWiki, wikiLang } from "./lib/wikipedia.js";
+import { fetchWiki, wikiLang, wikiPage } from "./lib/wikipedia.js";
 
 export { setMusicBrainzGap } from "./lib/musicbrainz.js";
 
@@ -42,6 +42,11 @@ const EVIDENCE = [
   ["page", /(allmusic\.com\/artist\/)/],
 ];
 
+const WIKI_PAGE = /^https?:\/\/([a-z]{2,3})\.(?:m\.)?wikipedia\.org\/wiki\/([^?#:]+)$/i;
+const TOP_RESULTS = 8;
+const MUSICAL =
+  /\b(?:band|duo|trio|group|singer|rapper|musician|songwriter|composer|dj|disc jockey|producer|vocalist|guitarist|drummer|pianist|orchestra|choir|chanteu(?:r|se)|groupe|rappeu(?:r|se)|musicien(?:ne)?|compositeur|compositrice|interprete|pianiste|guitariste|batteu(?:r|se)|orchestre|chorale|producteu(?:r|se)|beatmaker)s?\b/;
+
 const TYPE_KEYS = { Person: "types.person", Group: "types.group", Orchestra: "types.orchestra", Choir: "types.choir" };
 
 const _cut = (raw, folded, [from, to]) => (raw.length === folded.length ? raw.slice(from, to) : folded.slice(from, to)).trim();
@@ -63,9 +68,36 @@ export const parseQuery = (query) => {
   return isBareTitle(raw) ? { term: raw, hint: false, latest: false, lang: "" } : null;
 };
 
+const _wikiTitle = (url) => {
+  const m = String(url || "").match(WIKI_PAGE);
+  if (!m) return null;
+  try {
+    return { lang: m[1].toLowerCase(), title: decodeURIComponent(m[2]).replace(/_/g, " ") };
+  } catch {
+    return null;
+  }
+};
+
+const _wikiEvidence = (results, term) => {
+  const wanted = norm(term);
+  for (const result of (Array.isArray(results) ? results : []).slice(0, TOP_RESULTS)) {
+    const page = _wikiTitle(result?.url);
+    if (page && wanted && norm(page.title.replace(/\s*\([^)]*\)$/, "")) === wanted) return { type: "wiki", ...page };
+  }
+  return null;
+};
+
+const _fromWiki = async (context, cache, term, ev) => {
+  const page = await wikiPage(context, cache, ev.lang, ev.title);
+  if (!page?.qid || !MUSICAL.test(fold(page.description))) return null;
+  const hit = await idFromUrl(context, cache, `https://www.wikidata.org/wiki/${page.qid}`);
+  return hit && titleMatches(term, [hit.name]) ? hit.id : null;
+};
+
 const _resolve = async (context, term, ev) => {
   if (ev?.type === "mbid") return ev.id.toLowerCase();
   const { cache } = config();
+  if (ev?.type === "wiki") return _fromWiki(context, cache, term, ev);
   const canonical = ev ? canonicalUrl(ev.url) : "";
   if (canonical) {
     const hit = await idFromUrl(context, cache, canonical);
@@ -155,7 +187,7 @@ export const slot = {
   async execute(query, context) {
     const parsed = parseQuery(query);
     if (!parsed) return { html: "" };
-    const ev = findEvidence(context?.results, EVIDENCE);
+    const ev = findEvidence(context?.results, EVIDENCE) || (parsed.hint ? null : _wikiEvidence(context?.results, parsed.term));
     if (!ev && !parsed.hint) return { html: "" };
     const locale = queryLocale(parsed.lang, context?.locale);
     try {

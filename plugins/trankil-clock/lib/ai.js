@@ -24,8 +24,13 @@ const _span = (minutes) => {
   return [h ? `${h} hour${h === 1 ? "" : "s"}` : "", m ? `${m} minutes` : ""].filter(Boolean).join(" ");
 };
 
-const _hours = (minutes, locale) =>
-  new Intl.NumberFormat(locale, { style: "unit", unit: "hour", unitDisplay: "long", maximumFractionDigits: 2 }).format(Math.abs(minutes) / 60);
+const _unit = (value, unit, locale) => new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "long" }).format(value);
+
+const _hours = (minutes, locale) => {
+  const h = Math.floor(Math.abs(minutes) / 60);
+  const m = Math.abs(minutes) % 60;
+  return [h ? _unit(h, "hour", locale) : "", m ? _unit(m, "minute", locale) : ""].filter(Boolean).join(" ");
+};
 
 const _gap = (target, other, now) => {
   const diff = offsetMinutes(target.tz, now) - offsetMinutes(other.tz, now);

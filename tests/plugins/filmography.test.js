@@ -150,6 +150,40 @@ describe("trankil-filmography rendering", () => {
     expect((await render("movies with charlie cox", { fetch })).html).toBe("");
   });
 
+  test("a surname alone finds the clearly most famous person of that name", async () => {
+    const people = {
+      results: [
+        { id: 138, name: "Quentin Tarantino", known_for_department: "Directing", popularity: 6.1 },
+        { id: 7, name: "Paul Tarantino", known_for_department: "Writing", popularity: 0.3 },
+        { id: 8, name: "Tarantino Smith", known_for_department: "Acting", popularity: 9 },
+      ],
+    };
+    const fetch = tmdbFetch([[/search\/person\?.*query=tarantino/, people], [/person\/138\/combined_credits/, DIRECTOR_CREDITS]]);
+    const { html } = await render("films de tarantino", { fetch });
+    expect(html).toContain("Quentin Tarantino · Movies &amp; shows");
+    expect(html).toContain("Barbie");
+  });
+
+  test("a surname shared by people of similar fame, or by nobody known, renders nothing", async () => {
+    const close = { results: [{ id: 1, name: "Anna Nolan", popularity: 3 }, { id: 2, name: "Bob Nolan", popularity: 2 }] };
+    expect((await render("films de nolan", { fetch: tmdbFetch([[/search\/person/, close]]) })).html).toBe("");
+    const obscure = { results: [{ id: 1, name: "Steve Requin", popularity: 0.1 }] };
+    expect((await render("films de requin", { fetch: tmdbFetch([[/search\/person/, obscure]]) })).html).toBe("");
+  });
+
+  test("the count is the whole filmography and each kind keeps its own newest 40", async () => {
+    const movies = Array.from({ length: 50 }, (_, i) => ({ media_type: "movie", id: 1000 + i, title: `Film ${i}`, release_date: `${2025 - i}-01-01`, character: "Role", poster_path: "/p.jpg", vote_count: 50 }));
+    const shows = [{ media_type: "tv", id: 9, name: "Old Show", first_air_date: "1960-01-01", character: "Lead", poster_path: "/s.jpg", vote_count: 50 }];
+    const fetch = tmdbFetch([[/person\/17052\/combined_credits/, { cast: [...movies, ...shows], crew: [] }]]);
+    const { html } = await render("séries avec charlie cox", { fetch });
+    expect(html).toContain("Old Show");
+    expect((html.match(/data-kind="movie"/g) || []).length).toBe(40);
+    expect(html).toContain('data-total-all="51" data-total-movie="50" data-total-tv="1"');
+    expect(html).toContain(">1 credit</span>");
+    const all = await render("movies with charlie cox", { fetch: tmdbFetch([[/person\/17052\/combined_credits/, { cast: [...movies, ...shows], crew: [] }]]) });
+    expect(all.html).toContain(">51 credits</span>");
+  });
+
   test("renders nothing without a key or when TMDB fails", async () => {
     slot.configure({});
     const quiet = tmdbFetch();
@@ -235,6 +269,15 @@ describe("trankil-filmography in French", () => {
     expect(html).toContain("Toute la filmographie");
     expect(html).toContain('data-lang="fr-FR"');
     expect(html).not.toContain("{{ t:");
+  });
+
+  test("a crew job is translated in a French card, and an unknown job is left out rather than shown in English", async () => {
+    const { html } = await french("films réalisés par greta gerwig");
+    expect(html).toContain("Film · Réalisation</span>");
+    expect(html).not.toContain("Director");
+    const odd = { ...DIRECTOR_CREDITS, crew: [{ ...DIRECTOR_CREDITS.crew[0], job: "Second Unit Director" }] };
+    const other = await french("films réalisés par greta gerwig", { fetch: tmdbFetch([[/person\/45400\/combined_credits/, odd]]) });
+    expect(other.html).not.toContain("Second Unit Director");
   });
 
   test("a crew member's department is translated", async () => {

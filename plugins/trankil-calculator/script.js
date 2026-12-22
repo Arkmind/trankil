@@ -29,8 +29,8 @@ const _refresh = async (card) => {
   try {
     const lib = await _loadLib();
     if (input.value.trim() !== expr) return;
-    const value = lib.evaluate(expr);
-    output.textContent = value === null ? "…" : lib.format(value, _lang(card));
+    const { value, error } = lib.outcome(expr);
+    output.textContent = value !== undefined ? lib.format(value, _lang(card)) : error ? card.dataset.error || "…" : "…";
   } catch (err) {
     console.debug("[trankil-calculator] evaluation unavailable", err);
   }

@@ -144,6 +144,7 @@
       "online": "Online",
       "offline": "Offline",
       "unreachable": "Seedy didn’t answer. Check that the server is up.",
+      "keyRefused": "The server is up but refused the API key. Check it in the plugin settings.",
       "playing": "Playing now",
       "idle": "Nothing",
       "nobody": "Nobody’s watching",

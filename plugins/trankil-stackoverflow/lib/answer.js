@@ -17,6 +17,12 @@ export const decode = (s) =>
 
 const _strip = (s) => String(s).replace(/<[^>]*>/g, "");
 
+const _unwrapSnippets = (html) =>
+  String(html || "")
+    .replace(/<\/?div\b[^>]*>/gi, "")
+    .replace(/<p\b[^>]*>\s*(?=<pre\b)/gi, "")
+    .replace(/(<\/pre>)\s*<\/p>/gi, "$1");
+
 const _code = (html) => {
   const lines = decode(_strip(html)).replace(/\s+$/, "").split("\n");
   return lines.length > MAX_CODE_LINES ? [...lines.slice(0, MAX_CODE_LINES), "…"].join("\n") : lines.join("\n");
@@ -52,7 +58,7 @@ export const pickBlocks = (html) => {
   let codes = 0;
   let textsBefore = 0;
   let textsAfter = 0;
-  for (const m of String(html || "").matchAll(BLOCK)) {
+  for (const m of _unwrapSnippets(html).matchAll(BLOCK)) {
     if (m[1] !== undefined) {
       const code = _code(m[1]);
       if (!code.trim()) continue;

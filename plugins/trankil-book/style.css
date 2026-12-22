@@ -95,7 +95,8 @@
   color: var(--tk-mut);
 }
 
-.tk-mono {
+.tk-mono,
+.tk-mono * {
   font-family: var(--tk-font-mono);
 }
 
@@ -474,7 +475,8 @@
   background: #3f5a3a;
   color: #f1e6c8;
   font-size: 15px;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .tk-w[data-tk="book"] .tk-book-text {

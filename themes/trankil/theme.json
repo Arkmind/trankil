@@ -2,7 +2,7 @@
   "name": "Trankil",
   "author": "Arkmind",
   "description": "Sand and sage by day, night blue after dark.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "css": "style.css",
   "html": {
     "index": "index.html",

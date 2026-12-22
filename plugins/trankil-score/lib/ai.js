@@ -23,7 +23,9 @@ const _when = (ts, tz, locale = "en-GB") =>
 
 const _score = (e) => `${e.home.score ?? 0} – ${e.away.score ?? 0}`;
 
-const _where = (e) => [e.league, e.round ? `round ${e.round}` : ""].filter(Boolean).join(", ");
+const STAGE_NAMES = { quarter: "quarter-final", semi: "semi-final", playoff: "play-off", final: "final" };
+
+const _where = (e) => [e.league, e.round ? `round ${e.round}` : STAGE_NAMES[e.stage] || ""].filter(Boolean).join(", ");
 
 const _line = (e, tz) => {
   const when = _when(e.ts, tz) || "date unknown";

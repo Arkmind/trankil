@@ -40,7 +40,9 @@ const SUFFIXES = [
   [new RegExp(`^(.+?)\\s+(?:${COUNTDOWN_FR}|c'est\\s+quand|tombe\\s+quand|quand|tombe\\s+quel\\s+jour|c'est\\s+quel\\s+jour|quel\\s+jour|date)$`), "fr"],
 ];
 
-const FRENCH_TARGET = /\b(?:noel|paques|nouvel|nouvelle|jour\s+de\s+l'an|reveillon|saint|sainte|fete|toussaint|chandeleur|epiphanie|pentecote|cendres|vendredi|lundi|jeudi|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|janv|fevr|avr|juil|1er|assomption|victoire|annee)\b/;
+const FRENCH_TARGET = /\b(?:noel|paques|nouvel|nouvelle|jour\s+de\s+l'an|reveillon|saint|sainte|fete|toussaint|chandeleur|epiphanie|pentecote|cendres|vendredi|lundi|jeudi|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|janv|fevr|avr|juil|1er|assomption|victoire|annee|printemps|ete|automne|hiver|solstice|equinoxe)\b/;
+
+const WITH_YEAR = /^\D+\s\d{4}$/;
 
 let _apiBase = "/api/plugin/trankil-countdown";
 
@@ -64,14 +66,14 @@ const _event = (text, today, since) => {
   return validDate(y, m, d) && inRange(y, today) ? { id: yearId, date: { y, m, d }, explicit: true } : null;
 };
 
-const _target = (raw, today, direction) => {
+const _target = (raw, today, direction, lang = "") => {
   const text = _clean(raw);
   if (!text) return null;
   const since = direction === "since";
   const event = _event(text, today, since);
   if (event) return event.date ? event : null;
   if (direction === "event" && !/\d/.test(text)) return null;
-  const parsed = parseDate(text);
+  const parsed = parseDate(text, lang);
   if (!parsed) return null;
   if (parsed.explicit) return inRange(parsed.y, today) ? { id: null, date: parsed, explicit: true } : null;
   const date = (since ? lastOccurrence : nextOccurrence)(() => [parsed.m, parsed.d], today);
@@ -87,7 +89,7 @@ export const parseQuery = (query, now = new Date()) => {
   for (const [pattern, direction, lang] of PATTERNS) {
     const match = q.match(pattern);
     if (!match) continue;
-    const found = _target(match[1].trim(), today, direction);
+    const found = _target(match[1].trim(), today, direction, lang);
     if (found) return { ...found, lang };
   }
   for (const [pattern, lang] of SUFFIXES) {
@@ -95,7 +97,8 @@ export const parseQuery = (query, now = new Date()) => {
     const found = match && _target(match[1].trim(), today, "event");
     if (found?.id) return { ...found, lang: _lang(lang, match[1]) };
   }
-  return null;
+  const dated = WITH_YEAR.test(q) && _event(_clean(q), today, false);
+  return dated?.date ? { ...dated, lang: _lang("", q) } : null;
 };
 
 const _raw = (slot, key, locale) => {
@@ -104,9 +107,10 @@ const _raw = (slot, key, locale) => {
 };
 
 const _fmtDate = ({ y, m, d }, locale) =>
-  new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
-    Date.UTC(y, m - 1, d),
-  );
+  new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .formatToParts(Date.UTC(y, m - 1, d))
+    .map(({ type, value }) => (type === "day" && value === "1" && /^fr\b/i.test(locale) ? "1er" : value))
+    .join("");
 
 export const segments = (days) => {
   const n = Math.min(Math.max(Math.abs(days), 1), MAX_SEGMENTS);

@@ -1,5 +1,6 @@
 import { fold } from "../_kit/kit.js";
 import { foodUrl, hasApiKey, lookupFood } from "./fdc.js";
+import { englishTerm } from "./foods-en.js";
 import { translate } from "./foods-fr.js";
 import { choosePortion, portionText } from "./portion.js";
 
@@ -44,7 +45,8 @@ const _terms = (food, lang) => {
   const typed = fold(food);
   const french = translate(typed, food);
   const other = french.hits && french.en && french.en !== typed ? { term: french.en, name: french.fr } : null;
-  return (lang === "fr" && french.french ? [other, { term: typed }] : [{ term: typed }, other]).filter(Boolean);
+  const own = { term: englishTerm(typed) || typed };
+  return (lang === "fr" && french.french ? [other, own] : [own, other]).filter(Boolean);
 };
 
 const _find = async (food, lang) => {

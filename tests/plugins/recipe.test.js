@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPlugin, makeLocaleTranslate, readLocale, resolveTemplates } from "../helpers.js";
-import { isPrivateIp, resolver } from "../../plugins/trankil-recipe/lib/jsonld.js";
+import { cleanText, isPrivateIp, resolver } from "../../plugins/trankil-recipe/lib/jsonld.js";
+import { recipeFirst } from "../../plugins/trankil-recipe/lib/recipes.js";
 
 const PUBLIC_LOOKUP = async () => [{ address: "93.184.216.34", family: 4 }];
 
@@ -135,8 +136,10 @@ describe("trankil-recipe triggers", () => {
     ["recipe for banana bread", "banana bread"],
     ["recipes of a tarte tatin", "tarte tatin"],
     ["how to make french toast", "french toast"],
+    ["how to make pancakes", "pancakes"],
+    ["how to cook rice", "rice"],
   ])("%s", (query, dish) => {
-    expect(parseQuery(query)).toEqual({ dish, lang: "" });
+    expect(parseQuery(query)).toEqual({ dish, lang: "en" });
     expect(slot.trigger(query)).toBe(true);
   });
 
@@ -172,6 +175,10 @@ describe("trankil-recipe triggers", () => {
     ["preparation pate a crepes", "pate a crepes"],
     ["faire un gâteau au chocolat", "gâteau au chocolat"],
     ["recette de grand-mère pot au feu", "pot au feu"],
+    ["pâte à crêpes", "pâte à crêpes"],
+    ["pate a crepe", "pate a crepe"],
+    ["pâte à pizza", "pâte à pizza"],
+    ["pâte brisée", "pâte brisée"],
   ])("French: %s", (query, dish) => {
     expect(parseQuery(query)).toEqual({ dish, lang: "fr" });
     expect(slot.trigger(query)).toBe(true);
@@ -209,6 +216,15 @@ describe("trankil-recipe triggers", () => {
     "weather tomorrow",
     "12 € in yen",
     "pont du gard",
+    "how to make money",
+    "how to make friends",
+    "pâte à modeler",
+    "pâte à sel",
+    "pâtes",
+    "idée recette",
+    "idées recettes",
+    "recette du bonheur",
+    "recette pour 4 personnes",
   ])("ignores %s", (query) => {
     expect(slot.trigger(query)).toBe(false);
   });
@@ -236,11 +252,11 @@ describe("trankil-recipe rendering", () => {
     expect(html).toContain('<h2 class="tk-h">Recipes</h2>');
     expect(html).toContain(">Pain perdu</span>");
     expect(html).not.toContain("meilleure recette");
-    expect(html).toContain("20 min · 4.8 ★");
+    expect(html).toContain("20\u00a0min · 4.8\u00a0★");
     expect(html).toContain("Brioche pain perdu with salted caramel &amp; apples");
-    expect(html).toContain("1 h 5 min · 4.7 ★");
+    expect(html).toContain("1\u00a0h\u00a05\u00a0min · 4.7\u00a0★");
     expect(html).toContain("Savoury pain perdu, with comté");
-    expect(html).toContain(">30 min</span>");
+    expect(html).toContain(">30\u00a0min</span>");
     expect(html).toContain("marmiton.org");
     expect(html).toContain("cuisine-du-jour.fr");
 
@@ -278,7 +294,7 @@ describe("trankil-recipe rendering", () => {
     expect(html2).not.toContain('data-filter="quick"');
   });
 
-  test("relevant recipes come first, extra ones start hidden", async () => {
+  test("relevant recipes come first, in the query's language, extra ones start hidden", async () => {
     const other = page({ "@context": "https://schema.org", "@type": "Recipe", name: "Cake aux olives", totalTime: "PT1H" });
     const results = [
       { url: "https://a-cuisine.fr/cake" },
@@ -295,7 +311,8 @@ describe("trankil-recipe rendering", () => {
     const out = await slot.execute("pain perdu recipe", fakeContext({ fetch, results }));
     const items = [...out.html.matchAll(/<a class="tk-rcp-item"[^>]*>/g)].map((m) => m[0]);
     expect(items).toHaveLength(4);
-    expect(items[0]).toContain("marmiton.org");
+    expect(items[0]).toContain("example-food.com");
+    expect(items[1]).toContain("marmiton.org");
     expect(items[3]).toContain("a-cuisine.fr");
     expect(items[3]).toContain(" hidden");
     expect(items[2]).not.toContain(" hidden");
@@ -369,13 +386,37 @@ describe("trankil-recipe rendering", () => {
       const html2 = resolveTemplates(out.html, bank);
       expect(html2).toContain('aria-label="Recettes de vos résultats"');
       expect(html2).toContain('<h2 class="tk-h">Recettes</h2>');
-      expect(html2).toContain("1 h 15 min · 4 personnes · 4,6 ★");
-      expect(html2).toContain("40 min · 1 personne");
+      expect(html2).toContain("1\u00a0h\u00a015\u00a0min · 4\u00a0personnes · 4,6\u00a0★");
+      expect(html2).toContain("40\u00a0min · 1\u00a0personne");
       expect(html2).toContain("Sites de recettes, lus via schema.org");
       expect(html2).toContain("Aucune recette ici ne correspond à ces filtres.");
       const items = [...html2.matchAll(/<a class="tk-rcp-item" href="([^"]+)"/g)].map((m) => m[1]);
       expect(items).toEqual(["https://www.marmiton.org/recettes/quiche", "https://cuisine.example.com/quiche-fr", "https://www.allrecipes-like.com/quiche"]);
       expect(html2).not.toContain("Recipes from your results");
+    } finally {
+      slot.t = english;
+    }
+  });
+
+  test("an English query on a French page answers in English and puts English recipes first", async () => {
+    const english = slot.t;
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    try {
+      const quiche = (name, extra) => page({ "@context": "https://schema.org", "@type": "Recipe", name, ...extra });
+      const results = [
+        { url: "https://www.marmiton.org/recettes/quiche" },
+        { url: "https://www.allrecipes-like.com/quiche" },
+      ];
+      const fetch = fakeFetch([
+        ["marmiton.org", html(quiche("Quiche lorraine", { totalTime: "PT1H15M", recipeYield: "4 personnes", recipeInstructions: "Préchauffer le four. Étaler la pâte dans le moule et verser les œufs battus avec la crème." }))],
+        ["allrecipes-like.com", html(quiche("Classic quiche", { totalTime: "PT55M", recipeYield: "6", recipeInstructions: "Preheat the oven and bake the crust, then pour the filling and bake until set." }))],
+      ]);
+      const out = (await slot.execute("quiche recipe", fakeContext({ fetch, results, locale: "fr-FR" }))).html;
+      expect(out).toContain('<h2 class="tk-h">Recipes</h2>');
+      expect(out).toContain("55\u00a0min · 6\u00a0servings");
+      expect(out).toContain("1\u00a0h\u00a015\u00a0min · 4\u00a0servings");
+      const items = [...out.matchAll(/<a class="tk-rcp-item" href="([^"]+)"/g)].map((m) => m[1]);
+      expect(items).toEqual(["https://www.allrecipes-like.com/quiche", "https://www.marmiton.org/recettes/quiche"]);
     } finally {
       slot.t = english;
     }
@@ -440,7 +481,7 @@ describe("trankil-recipe: the read_recipe tool for AI mode", () => {
         "3. Cuire les crêpes dans une poêle chaude.",
       ].join("\n"),
     );
-    expect(out.summary).toBe("Crêpes · 1 h 5 min · 4 servings");
+    expect(out.summary).toBe("Crêpes · 1\u00a0h\u00a05\u00a0min · 4\u00a0servings");
     expect(out.sources).toEqual([
       { title: "Crêpes", url: CREPES_URL, snippet: "Time: 1 h 5 min in all (prep 15 min, cook 50 min). Serves 4. Rated 4.6/5.", name: "crepes-maison.fr" },
     ]);
@@ -474,7 +515,7 @@ describe("trankil-recipe: the read_recipe tool for AI mode", () => {
     expect(out.text).toContain(
       "\n\nOther recipes among the results:\nSavoury pain perdu, with comté (30 min, blog.cuisine-du-jour.fr) https://blog.cuisine-du-jour.fr/pain-perdu-sale-comte\nBrioche pain perdu with salted caramel & apples (1 h 5 min, cooking.example-food.com) https://cooking.example-food.com/brioche-pain-perdu",
     );
-    expect(out.summary).toBe("Pain perdu · 20 min");
+    expect(out.summary).toBe("Pain perdu · 20\u00a0min");
     expect(out.sources.map((source) => source.name)).toEqual(["marmiton.org", "blog.cuisine-du-jour.fr", "cooking.example-food.com"]);
   });
 
@@ -484,7 +525,7 @@ describe("trankil-recipe: the read_recipe tool for AI mode", () => {
     try {
       const tool = await toolWith(fakeFetch([["crepes-maison.fr", () => html(CREPES)], ["histoire-food.fr", () => html(NOT_A_RECIPE)]]));
       const ctx = aiContext({ locale: "fr-FR", lang: "fr" });
-      expect((await tool.run({ url: CREPES_URL }, ctx)).summary).toBe("Crêpes · 1 h 5 min · 4 personnes");
+      expect((await tool.run({ url: CREPES_URL }, ctx)).summary).toBe("Crêpes · 1\u00a0h\u00a05\u00a0min · 4\u00a0personnes");
       expect((await tool.run({ url: "https://www.histoire-food.fr/pain-perdu" }, ctx)).summary).toBe("Aucune recette trouvée");
     } finally {
       slot.t = english;
@@ -528,5 +569,89 @@ describe("trankil-recipe: the read_recipe tool for AI mode", () => {
     await tool.run({ url: CREPES_URL }, aiContext());
     await tool.run({ url: CREPES_URL }, aiContext());
     expect(fetch.calls).toHaveLength(1);
+  });
+});
+
+describe("trankil-recipe page order", () => {
+  test("recipe pages come before the rest, and site home pages are dropped", () => {
+    const urls = [
+      "https://www.make.com",
+      "https://www.allrecipes.com/recipe/21014/good-old-fashioned-pancakes",
+      "https://www.make.com/login",
+      "https://us1.make.com/",
+      "https://www.bbc.co.uk/food/recipes/how_to_make_pancakes_02824",
+      "https://www.marmiton.org/recettes/recette_pate-a-crepes_12372.aspx",
+    ];
+    expect(recipeFirst(urls.map((url) => ({ url }))).map((r) => r.url)).toEqual([
+      "https://www.allrecipes.com/recipe/21014/good-old-fashioned-pancakes",
+      "https://www.bbc.co.uk/food/recipes/how_to_make_pancakes_02824",
+      "https://www.marmiton.org/recettes/recette_pate-a-crepes_12372.aspx",
+      "https://www.make.com/login",
+    ]);
+  });
+
+  test("odd entries are ignored", () => {
+    expect(recipeFirst(null)).toEqual([]);
+    expect(recipeFirst([{ url: "not a url" }, {}, { url: "https://example.com/blog/pancakes" }]).map((r) => r.url)).toEqual(["https://example.com/blog/pancakes"]);
+  });
+});
+
+describe("trankil-recipe text from JSON-LD", () => {
+  test("decodes the named HTML entities sites leave in their JSON-LD", () => {
+    expect(cleanText("Recette inratable des crêpes moelleuses d&rsquo;Hervé Cuisine")).toBe("Recette inratable des crêpes moelleuses d’Hervé Cuisine");
+    expect(cleanText("Cr&egrave;me br&ucirc;l&eacute;e &laquo; maison &raquo; &ndash; 4&nbsp;pers.")).toBe("Crème brûlée « maison » – 4 pers.");
+    expect(cleanText("&Eacute;clair &amp; caf&eacute; &#8217; &#x2019; &unknown;")).toBe("Éclair & café ’ ’ &unknown;");
+  });
+});
+
+describe("trankil-recipe client", () => {
+  test("a photo that fails to load becomes the placeholder", async () => {
+    const saved = { document: globalThis.document, Element: globalThis.Element, HTMLImageElement: globalThis.HTMLImageElement };
+    const listeners = {};
+    class FakeElement {
+      constructor(tag) {
+        this.tagName = tag.toUpperCase();
+        this.attrs = {};
+        this.className = "";
+      }
+      setAttribute(name, value) {
+        this.attrs[name] = value;
+      }
+    }
+    class FakeImage extends FakeElement {
+      constructor(inCard) {
+        super("img");
+        this.inCard = inCard;
+        this.replaced = null;
+      }
+      closest(selector) {
+        return this.inCard && selector === '.tk-w[data-tk="recipe"] .tk-rcp-item' ? {} : null;
+      }
+      replaceWith(node) {
+        this.replaced = node;
+      }
+    }
+    globalThis.Element = FakeElement;
+    globalThis.HTMLImageElement = FakeImage;
+    globalThis.document = {
+      addEventListener: (type, fn, capture) => (listeners[type] ??= []).push({ fn, capture }),
+      createElement: (tag) => new FakeElement(tag),
+    };
+    try {
+      const code = await Bun.file(new URL("../../plugins/trankil-recipe/script.js", import.meta.url)).text();
+      new Function("__PLUGIN_ID__", code)("trankil-recipe");
+      expect(listeners.error?.[0]?.capture).toBe(true);
+      const broken = new FakeImage(true);
+      const elsewhere = new FakeImage(false);
+      for (const { fn } of listeners.error) {
+        fn({ target: broken });
+        fn({ target: elsewhere });
+      }
+      expect(broken.replaced?.className).toBe("tk-rcp-ph");
+      expect(broken.replaced?.attrs["aria-hidden"]).toBe("true");
+      expect(elsewhere.replaced).toBeNull();
+    } finally {
+      Object.assign(globalThis, saved);
+    }
   });
 });

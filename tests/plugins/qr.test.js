@@ -258,6 +258,15 @@ describe("trankil-qr rendering", () => {
   });
 });
 
+describe("trankil-qr styles", () => {
+  test("the Wi-Fi fields share the card's width in three columns, one under the other on a phone", async () => {
+    const css = await readFile(join(PLUGINS_DIR, "trankil-qr", "style.css"), "utf-8");
+    expect(css).toMatch(/\.tk-qr-wifi \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+    expect(css).toMatch(/@media \(max-width: 560px\) \{\s*\.tk-w\[data-tk="qr"\] \.tk-qr-wifi \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+    expect(css).not.toContain("auto-fit");
+  });
+});
+
 describe("trankil-qr encoder route", () => {
   test("serves the encoder module to the page", async () => {
     slot.init({ ...fakePluginContext(), readFile: (name) => readFile(join(PLUGINS_DIR, "trankil-qr", name), "utf-8") });

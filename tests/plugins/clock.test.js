@@ -42,7 +42,7 @@ describe("trankil-clock parsing", () => {
     ["time zone tokyo", "tokyo"],
     ["tokyo timezone", "tokyo"],
   ])("%s", (query, place) => {
-    expect(parseQuery(query)).toEqual({ place, lang: "" });
+    expect(parseQuery(query)).toEqual({ place, lang: "en" });
   });
 
   test.each([
@@ -135,6 +135,10 @@ describe("trankil-clock in French", () => {
       const english = await slot.execute("time in new york", fakeContext({ locale: "en-US" }));
       expect(english.html).toContain("4:02 AM");
       expect(english.html).toContain('data-locale="en-US"');
+      const onFrench = await slot.execute("time in new york", fakeContext({ locale: "fr-FR" }));
+      expect(onFrench.html).toContain('data-locale="en-GB"');
+      expect(onFrench.html).toContain("New York, United States · UTC-5");
+      expect(onFrench.html).toContain("Sunday 20 December");
     } finally {
       slot.t = makeTranslate(bank);
     }
@@ -200,6 +204,53 @@ describe("trankil-clock rendering", () => {
     expect(await run("time in springfeld", { fetch })).toBe("");
   });
 
+  test("a place named with its article is found among the geocoding hits (la Réunion)", async () => {
+    const fetch = fakeFetch([
+      [
+        /geocoding-api\.open-meteo\.com\/v1\/search\?name=reunion/,
+        {
+          results: [
+            { name: "Île de la Reunion", feature_code: "ISL", country_code: "RE", timezone: "Indian/Reunion" },
+            { name: "La Réunion", feature_code: "PCLD", country_code: "RE", timezone: "Indian/Reunion" },
+            { name: "Réunion", feature_code: "PPL", country_code: "MU", timezone: "Indian/Mauritius", country: "Maurice" },
+          ],
+        },
+      ],
+    ]);
+    const html = await run("heure à la Réunion", { fetch, locale: "en-US" });
+    expect(fetch.calls[0].url).toContain("count=5");
+    expect(html).toContain("La Réunion · UTC+4");
+  });
+
+  test("a country hit without a time zone does not fall through to a village of the same name", async () => {
+    const fetch = fakeFetch([
+      [
+        /geocoding-api\.open-meteo\.com/,
+        {
+          results: [
+            { name: "Mongolie", feature_code: "PCLI", country_code: "MN", country: "Mongolie" },
+            { name: "Mongolie", feature_code: "PPL", country_code: "MQ", timezone: "America/Martinique" },
+          ],
+        },
+      ],
+    ]);
+    expect(await run("heure en Mongolie", { fetch })).toBe("");
+  });
+
+  test("countries spanning several zones answer with their capital, no request", async () => {
+    const fetch = fakeFetch([]);
+    const fr = await run("fuseau horaire du Brésil", { fetch, locale: "en-US" });
+    expect(fr).toContain("Brasilia, Brésil · UTC-3");
+    expect(await run("heure aux États-Unis", { fetch, locale: "en-US" })).toContain("Washington, États-Unis · UTC-5");
+    expect(await run("time in Brazil", { fetch, locale: "en-US" })).toContain("Brasília, Brazil · UTC-3");
+    expect(await run("time in the usa", { fetch, locale: "en-US" })).toContain("Washington, United States · UTC-5");
+    expect(await run("heure au Canada", { fetch, locale: "en-US" })).toContain("Ottawa, Canada · UTC-5");
+    expect(await run("heure en Russie", { fetch, locale: "en-US" })).toContain("Moscou, Russie · UTC+3");
+    expect(await run("time in australia", { fetch, locale: "en-US" })).toContain("Canberra, Australia · UTC+11");
+    expect(await run("heure à Tahiti", { fetch, locale: "en-US" })).toContain("UTC-10");
+    expect(fetch.calls).toHaveLength(0);
+  });
+
   test("renders nothing when geocoding fails", async () => {
     const fetch = fakeFetch([[/open-meteo/, new Response("nope", { status: 503 })]]);
     expect(await run("time in Ushuaia", { fetch })).toBe("");
@@ -242,7 +293,10 @@ describe("trankil-clock: the current_time tool for AI mode", () => {
       "Tokyo is 14 hours ahead of New York.",
     ]);
     expect(out.summary).toBe("Tokyo: 6:02 PM, Sunday, December 20 · 14 hours ahead of New York");
-    expect((await tool.run({ place: "Kathmandu", compare: "London" }, at)).text).toContain("Kathmandu is 5 hours 45 minutes ahead of London.");
+    const kathmandu = await tool.run({ place: "Kathmandu", compare: "London" }, at);
+    expect(kathmandu.text).toContain("Kathmandu is 5 hours 45 minutes ahead of London.");
+    expect(kathmandu.summary).toContain("5 hours 45 minutes ahead of London");
+    expect((await tool.run({ place: "Brazil" }, at)).text).toContain("Brasília, Brazil (America/Sao_Paulo, UTC-3)");
     expect((await tool.run({ place: "Lisbon", compare: "London" }, at)).text).toContain("Lisbon and London have the same time.");
     const summer = await tool.run({ place: "Paris", compare: "Tokyo" }, aiContext({ now: Date.UTC(2026, 6, 1, 12) }));
     expect(summer.text).toContain("Wednesday, 1 July 2026 at 14:00");
@@ -279,5 +333,30 @@ describe("trankil-clock: the current_time tool for AI mode", () => {
   test("throws when geocoding fails", async () => {
     const tool = await toolWith(fakeFetch([[/open-meteo/, new Response("nope", { status: 503 })]]));
     await expect(tool.run({ place: "Ushuaia" }, at)).rejects.toThrow("HTTP 503");
+  });
+});
+
+describe("trankil-clock script.js", () => {
+  test("half- and quarter-hour gaps read in hours and minutes, not decimals", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const code = await readFile(new URL("../../plugins/trankil-clock/script.js", import.meta.url), "utf-8");
+    const saved = { document: globalThis.document, MO: globalThis.MutationObserver, setTimeout: globalThis.setTimeout, tz: process.env.TZ };
+    const node = (dataset = {}) => ({ dataset, hidden: true, textContent: "", querySelectorAll: () => [], querySelector: () => null });
+    const rel = node({ ahead: "{d} ahead of you", behind: "{d} behind you", same: "same time as you" });
+    const card = { ...node({ tz: "Asia/Kathmandu", locale: "en-GB" }), querySelector: (s) => (s === ".tk-clock-rel" ? rel : null) };
+    try {
+      process.env.TZ = "Europe/London";
+      globalThis.document = { documentElement: { lang: "en" }, querySelectorAll: () => (card.dataset.ready ? [] : [card]) };
+      globalThis.MutationObserver = class {
+        observe() {}
+      };
+      globalThis.setTimeout = () => 0;
+      new Function("__PLUGIN_ID__", code)("trankil-clock");
+      expect(rel.textContent).toBe(" · 5 hours 45 minutes ahead of you");
+    } finally {
+      Object.assign(globalThis, { document: saved.document, MutationObserver: saved.MO, setTimeout: saved.setTimeout });
+      if (saved.tz === undefined) delete process.env.TZ;
+      else process.env.TZ = saved.tz;
+    }
   });
 });

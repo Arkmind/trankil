@@ -13,9 +13,11 @@ const HASH_HEX = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const BARE_HEX = /^#?([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const FUNCTIONAL = /^(?:rgba?|hsla?)\s*\(.*\)$/i;
 const RGB_WORDS = /^rgb\s+(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})$/i;
+const HSL_WORDS = /^hsl\s+(\d{1,3})(?:°|deg)?[\s,]+(\d{1,3})%?[\s,]+(\d{1,3})%?$/i;
+const ZERO_X = /^0x([0-9a-f]{6}|[0-9a-f]{8})$/i;
 const NAME = /^[a-z][a-z' -]{1,30}$/;
 const ASK = /^(?:(?<fr>c'est\s+quoi|quel(?:le)?\s+est|donne(?:\s*-?\s*moi)?|trouver?)|what(?:'s|\s+is))\s+(?:(?:la|le|the)\s+|l'\s*)?/;
-const VERB = /^(?:(?<fr>convertir|convertis|conversion|convertisseur|traduire|traduis)|convert|conversion)\s+(?:(?:la|le|une|un|the|a)\s+)?(?:(?<frc>couleur)\s+|colou?r\s+)?/;
+const VERB = /^(?:(?:(?<fr>convertir|convertis|conversion|convertisseur|traduire|traduis)|convert|conversion)\s+(?:(?:la|le|une|un|the|a)\s+)?(?:(?<frc>couleur)\s+|colou?r\s+)?|(?:hexa?|rgba?|hsla?)\s+(?:to|(?<frt>en|vers))\s+(?:hexa?|rgba?|hsla?)\s+)/;
 const TARGET = /\s+(?:(?<fr>en|vers)|in|to|into|as)\s+(?:code\s+)?(?:hex(?:a(?:decimal)?)?|rgba?|hsla?|css)(?:\s+code)?$/;
 const LEAD = /^(?:(?<fr>code\s+couleur|code\s+hex(?:a(?:decimal)?)?|code\s+rgb|couleur)|colou?r(?:\s+code)?|hex(?:a)?|hexadecimal|rgb\s+code)(?:\s*:\s*|\s+|(?=#))(?:(?<frd>(?:de\s+la|du|de|des)\s+(?:couleur\s+)?|d'\s*)|of\s+(?:the\s+)?(?:colou?r\s+)?)?/;
 const TAIL = /\s+(?:(?<fr>en\s+code\s+couleur|code\s+couleur|couleur|en\s+hexa?)|colou?r(?:\s+code)?|hex(?:a)?(?:\s+code)?)$/;
@@ -49,7 +51,7 @@ const _strip = (text, re) => {
 export const parseQuery = (query) => {
   const raw = String(query || "").trim();
   if (!raw || raw.length > 64) return null;
-  const hash = raw.match(HASH_HEX);
+  const hash = raw.match(HASH_HEX) || raw.match(ZERO_X);
   if (hash) {
     const color = _hex(hash[1]);
     return color && { ...color, lang: undefined };
@@ -62,7 +64,7 @@ export const parseQuery = (query) => {
     if (!m) continue;
     q = text.trim();
     keyed = keyed || re !== ASK;
-    french = french || Boolean(m.groups?.fr || m.groups?.frc || m.groups?.frd);
+    french = french || Boolean(m.groups?.fr || m.groups?.frc || m.groups?.frd || m.groups?.frt);
   }
   const lang = french ? "fr" : undefined;
   if (!q) return null;
@@ -70,6 +72,8 @@ export const parseQuery = (query) => {
   if (FUNCTIONAL.test(q)) return withLang(parseColor(q));
   const words = q.match(RGB_WORDS);
   if (words) return words.slice(1).every((v) => Number(v) <= 255) ? withLang(parseColor(`rgb(${words[1]}, ${words[2]}, ${words[3]})`)) : null;
+  const hsl = q.match(HSL_WORDS);
+  if (hsl) return Number(hsl[1]) <= 360 && Number(hsl[2]) <= 100 && Number(hsl[3]) <= 100 ? withLang(parseColor(`hsl(${hsl[1]}, ${hsl[2]}%, ${hsl[3]}%)`)) : null;
   if (!keyed) return null;
   const bare = q.match(BARE_HEX);
   if (bare) return withLang(_hex(bare[1]));
@@ -84,6 +88,22 @@ const _frenchName = (color) => {
   const hex = toHex(flatten(color)).slice(1).toLowerCase();
   for (const [css, value] of NAMED) if (value === hex && frenchNameFor(css)) return frenchNameFor(css);
   return "";
+};
+
+const _cssName = (color) => {
+  if (color.a < 1) return "";
+  const hex = toHex(color).slice(1).toLowerCase();
+  for (const [css, value] of NAMED) if (value === hex) return css;
+  return "";
+};
+
+const _name = (color, locale) => {
+  const french = locale.toLowerCase().startsWith("fr") ? color.name || _frenchName(color) : "";
+  if (french) return { name: french, distance: 0 };
+  const near = nearestName(color);
+  if (near && near.distance < EXACT_DELTA) return near;
+  const css = _cssName(color);
+  return css ? { name: css, distance: 0 } : near;
 };
 
 const _ratio = (n, locale) =>
@@ -103,8 +123,7 @@ const _render = (tr, color, locale) => {
   const solid = flatten(color);
   const hsl = toHsl(color);
   const hue = hueOf(color);
-  const french = locale.toLowerCase().startsWith("fr") ? color.name || _frenchName(color) : "";
-  const named = french ? { name: french, distance: 0 } : nearestName(color);
+  const named = _name(color, locale);
   const rgbText = `${color.r}, ${color.g}, ${color.b}${color.a < 1 ? ` · ${_alphaPct(color.a, locale)}` : ""}`;
   const nameText = named
     ? named.distance < EXACT_DELTA

@@ -3,6 +3,7 @@
     "name": "Trankil · Calculator",
     "description": "Answers arithmetic and scientific expressions, with a keypad that keeps calculating in your browser.",
     "label": "Calculator",
+    "error": "Error",
     "expression": "Expression",
     "keys": {
       "sqrt": "Square root",

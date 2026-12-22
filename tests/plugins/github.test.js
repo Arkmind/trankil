@@ -189,6 +189,19 @@ describe("trankil-github rendering", () => {
     }
   });
 
+  test("a release named after its version and date shows the tag once, the date once", async () => {
+    const fetch = github([
+      [/releases\/latest$/, { ...RELEASE, tag_name: "v19.3.1", name: "19.3.1 (October 14th, 2026)", published_at: "2026-10-14T18:00:00Z" }],
+    ]);
+    const html = (await slot.execute("github degoog-org/degoog", fakeContext({ fetch }))).html;
+    expect(html).toContain('<span class="tk-gh-rel">v19.3.1</span>');
+    expect(html).not.toContain("October 14th");
+    expect(html).not.toContain("19.3.1 ·");
+    slot.init(fakePluginContext());
+    const named = (await slot.execute("github degoog-org/degoog", fakeContext({ fetch: github([[/releases\/latest$/, { ...RELEASE, tag_name: "v2.0.0", name: "v2.0.0 Big Owl" }]]) }))).html;
+    expect(named).toContain('<span class="tk-gh-rel">v2.0.0 · Big Owl</span>');
+  });
+
   test("owner/repo goes straight to the repository and caches it", async () => {
     const fetch = github();
     await slot.execute("github degoog-org/degoog", fakeContext({ fetch }));

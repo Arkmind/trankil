@@ -243,6 +243,29 @@ describe("trankil-weather in French", () => {
     const { html } = await render("météo en Bretagne", { locale: "fr-FR", fetch });
     expect(html).toContain('title="Bretagne, France">Rennes · maintenant');
   });
+
+  test("a French search prefers a French town over a bigger namesake abroad (Brest)", async () => {
+    const brest = (lang) =>
+      fakeFetch([
+        [
+          new RegExp(`geocoding-api\\.open-meteo\\.com/v1/search\\?name=brest&count=10&language=${lang}`, "i"),
+          {
+            results: [
+              { name: "Brest", latitude: 52.09755, longitude: 23.68775, feature_code: "PPLA", country_code: "BY", timezone: "Europe/Minsk", population: 347138, country: "Biélorussie", admin1: "Brest" },
+              { name: "Brest", latitude: 48.39029, longitude: -4.48628, feature_code: "PPLA3", country_code: "FR", timezone: "Europe/Paris", population: 144899, country: "France", admin1: "Bretagne" },
+              { name: "Brest", latitude: 52.0, longitude: 9.0, feature_code: "PPLA4", country_code: "DE", timezone: "Europe/Berlin", population: 827, country: "Allemagne" },
+            ],
+          },
+        ],
+        [/api\.open-meteo\.com\/v1\/forecast\?latitude=48\.39&longitude=-4\.49&current=/, FORECAST],
+        [/api\.open-meteo\.com\/v1\/forecast\?latitude=52\.10&longitude=23\.69&current=/, FORECAST],
+      ]);
+    const fr = await render("température à Brest", { locale: "en-US", fetch: brest("fr") });
+    expect(fr.html).toContain('title="Bretagne, France">Brest · ');
+    expect(fr.fetch.calls.at(-1).url).toContain("latitude=48.39&longitude=-4.49");
+    const en = await render("weather in brest", { locale: "en-GB", fetch: brest("en") });
+    expect(en.fetch.calls.at(-1).url).toContain("latitude=52.10&longitude=23.69");
+  });
 });
 
 describe("trankil-weather rendering", () => {

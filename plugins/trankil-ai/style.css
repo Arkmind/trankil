@@ -95,7 +95,8 @@
   color: var(--tk-mut);
 }
 
-.tk-mono {
+.tk-mono,
+.tk-mono * {
   font-family: var(--tk-font-mono);
 }
 
@@ -496,14 +497,23 @@
 }
 
 @media (min-width: 768px) {
-  #results-page:not(.centered-mode) #sidebar-col:has(.tk-w[data-tk="ai"]:not([hidden])) {
+  #results-page:not(.centered-mode) #sidebar-col.tk-ai-pin {
     position: sticky;
     top: 20px;
     align-self: flex-start;
   }
 
-  #results-page:not(.centered-mode) #sidebar-col:has(.tk-w[data-tk="ai"]:not([hidden])) > #slot-above-sidebar {
+  #results-page:not(.centered-mode) #sidebar-col.tk-ai-pin > #slot-above-sidebar {
     margin-bottom: 0;
+  }
+
+  #results-page:not(.centered-mode) #sidebar-col:has(> #slot-below-sidebar.tk-ai-pin) {
+    align-self: stretch;
+  }
+
+  #results-page:not(.centered-mode) #sidebar-col > #slot-below-sidebar.tk-ai-pin {
+    position: sticky;
+    top: 20px;
   }
 
   #results-main > #results-sidebar.tk-ai-panels {
@@ -1736,7 +1746,8 @@ html.tk-ai-side #sidebar-col {
 }
 
 html.tk-ai-side #sidebar-col > :not(:has(.tk-w[data-tk="ai"])),
-html.tk-ai-side #slot-above-sidebar > :not(:has(.tk-w[data-tk="ai"])) {
+html.tk-ai-side #slot-above-sidebar > :not(:has(.tk-w[data-tk="ai"])),
+html.tk-ai-side #slot-below-sidebar > :not(:has(.tk-w[data-tk="ai"])) {
   display: none !important;
 }
 
@@ -1755,6 +1766,11 @@ html.tk-ai-side #slot-above-sidebar > :not(:has(.tk-w[data-tk="ai"])) {
   border-right: 0;
   border-bottom: 0;
   box-shadow: -24px 0 60px -30px var(--tk-shadow);
+}
+
+html:not(.tk-ai-side) .tk-w[data-tk="ai"][data-wide] {
+  border-left: 0;
+  box-shadow: none;
 }
 
 .tk-w[data-tk="ai"][data-wide] .tk-ai-list {

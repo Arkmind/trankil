@@ -1,0 +1,8 @@
+{
+  "trankil-ai-slot": { "baseUrl": "http://127.0.0.1:4497/v1", "model": "trankil-fake", "apiKey": "e2e", "access": "everyone" },
+  "trankil-score-slot": { "apiKey": "123", "timeZone": "Europe/Paris" },
+  "trankil-news-slot": {
+    "feeds": ["https://www.lemonde.fr/rss/une.xml", "https://www.francetvinfo.fr/titres.rss", "https://feeds.bbci.co.uk/news/rss.xml", "https://hnrss.org/frontpage", "https://www.theverge.com/rss/index.xml", "https://www.numerama.com/feed/"],
+    "count": "3"
+  }
+}

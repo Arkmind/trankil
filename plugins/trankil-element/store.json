@@ -1,7 +1,7 @@
 {
   "name": "Trankil · Elements",
   "description": "\"helium\", \"element 26\" or \"boiling point of mercury\" shows the element's tile, family, period and group, boiling and melting points, state and discovery year (PubChem), with a line from Wikipedia.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

@@ -23,7 +23,7 @@ export const INDICES = {
     close: "16:30",
     aliases: ["ftse 100", "ftse100", "ftse", "footsie"],
   },
-  spx: { name: "S&P 500", symbol: "^GSPC", exchange: "NYSE", ...US, aliases: ["s&p 500", "s&p500", "s&p", "sp500", "sp 500", "s and p 500"] },
+  spx: { name: "S&P 500", symbol: "^GSPC", exchange: "NYSE", ...US, aliases: ["s&p 500", "s&p500", "s&p", "sp500", "sp 500", "s and p 500", "spx"] },
   nasdaq: { name: "Nasdaq Composite", symbol: "^IXIC", exchange: "Nasdaq", ...US, aliases: ["nasdaq", "nasdaq composite"] },
   ndx: { name: "Nasdaq 100", symbol: "^NDX", exchange: "Nasdaq", ...US, aliases: ["nasdaq 100", "nasdaq100"] },
   dji: { name: "Dow Jones", symbol: "^DJI", exchange: "NYSE", ...US, aliases: ["dow jones", "dow jones industrial average", "dow", "djia"] },
@@ -106,6 +106,7 @@ const _suffixes = (text, state) => {
     if (!m || /(?:^|\s)(?:de|du|des|la|le|les|l'|d'|a|en)$/.test(q.slice(0, m.index))) break;
     const word = m[0].trim();
     if (fr) state.fr = true;
+    else state.en = true;
     state.qualified = true;
     if (INDEXY.test(word)) state.indexy = true;
     q = q.slice(0, m.index);
@@ -126,6 +127,7 @@ const _leads = (text, state) => {
       state.fr = true;
       q = q.slice(article[0].length);
     } else if (/^the\s+/.test(q)) {
+      state.en = true;
       q = q.replace(/^the\s+/, "");
     }
     const lead = q.match(LEAD);
@@ -141,7 +143,7 @@ const _leads = (text, state) => {
 export const parseIndexQuery = (query) => {
   const text = fold(query).replace(/^[\s"«»]+|[\s?!.,;:"«»]+$/g, "");
   if (!text || text.length > 60) return null;
-  const state = { fr: false, qualified: false, indexy: false, lead: "" };
+  const state = { fr: false, en: false, qualified: false, indexy: false, lead: "" };
   const core = _leads(_suffixes(text, state), state).trim();
   const key = _key(core);
   let id = LOOKUP.get(key) || (state.indexy ? STRICT_LOOKUP.get(key) : undefined);
@@ -149,5 +151,6 @@ export const parseIndexQuery = (query) => {
   if (!id && state.qualified && QUALIFIED[core]) id = QUALIFIED[core];
   if (!id) return null;
   if (core === "bourse" || CITIES[core]) state.fr = state.fr || core !== "wall street";
-  return state.fr ? { id, lang: "fr" } : { id };
+  if (state.fr) return { id, lang: "fr" };
+  return state.en ? { id, lang: "en" } : { id };
 };

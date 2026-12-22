@@ -6,9 +6,11 @@ const _lang = (card) => {
   return lang || undefined;
 };
 
-const _count = (card, shown) => {
+const _count = (card, filter, visible) => {
   const el = card.querySelector(".tk-fm-count");
   if (!el) return;
+  const total = Number(el.getAttribute(`data-total-${filter}`));
+  const shown = Number.isInteger(total) && total > 0 ? total : visible;
   const rule = new Intl.PluralRules(_lang(card)).select(shown) === "one" ? "one" : "other";
   const tpl = el.dataset[rule];
   if (tpl) el.textContent = tpl.replace("{count}", new Intl.NumberFormat(_lang(card)).format(shown));
@@ -30,7 +32,7 @@ const _apply = (card, chip) => {
   }
   card.dataset.filter = filter;
   card.querySelector(".tk-fm-row")?.scrollTo({ left: 0 });
-  _count(card, shown);
+  _count(card, filter, shown);
 };
 
 document.addEventListener("click", (event) => {

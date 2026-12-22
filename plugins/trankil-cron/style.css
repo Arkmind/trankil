@@ -95,7 +95,8 @@
   color: var(--tk-mut);
 }
 
-.tk-mono {
+.tk-mono,
+.tk-mono * {
   font-family: var(--tk-font-mono);
 }
 
@@ -480,6 +481,10 @@
   padding: 0;
   font-size: 13px;
   line-height: 1.7;
+}
+
+.tk-w[data-tk="cron"] .tk-cron-runs :is(li, time) {
+  font-family: inherit;
 }
 
 .tk-w[data-tk="cron"] pre {

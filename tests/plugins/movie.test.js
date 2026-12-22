@@ -358,6 +358,61 @@ describe("trankil-movie in French", () => {
     expect(html).toContain('<p class="tk-p" lang="en">English overview.</p>');
   });
 
+  test("a French title on an English page is found in French and answered in French", async () => {
+    const lion = { id: 8587, title: "Le Roi lion", original_title: "The Lion King", release_date: "1994-06-23", vote_count: 18000, popularity: 30 };
+    const fetch = tmdbFetch([
+      [/\/3\/search\/movie\?.*language=en-US/, { results: [{ ...lion, title: "The Lion King" }] }],
+      [/\/3\/search\/movie\?.*language=fr-FR/, { results: [lion] }],
+      [/\/3\/movie\/8587\?/, { ...DETAILS, id: 8587, title: "Le Roi lion", original_title: "The Lion King", release_date: "1994-06-23" }],
+    ]);
+    const { html } = await french("le roi lion film", { fetch });
+    expect(languages(fetch)).toEqual(["en-US", "fr-FR", "fr-FR"]);
+    expect(html).toContain('<h2 class="tk-h">Le Roi lion</h2>');
+    expect(html).toContain("Réalisé par");
+  });
+
+  test("an English title on a French page is found in English", async () => {
+    const spirited = { id: 129, title: "Spirited Away", original_title: "千と千尋の神隠し", release_date: "2001-07-20", vote_count: 17000, popularity: 20 };
+    const fetch = tmdbFetch([
+      [/\/3\/search\/movie\?.*language=fr-FR/, { results: [{ ...spirited, title: "Le Voyage de Chihiro" }] }],
+      [/\/3\/search\/movie\?.*language=en-US/, { results: [spirited] }],
+      [/\/3\/movie\/129\?/, { ...DETAILS, id: 129, title: "Spirited Away", original_title: "千と千尋の神隠し", release_date: "2001-07-20" }],
+    ]);
+    const { html } = await render("spirited away movie", { fetch, locale: "fr-FR" });
+    expect(fetch.calls.map((c) => new URL(c.url).searchParams.get("language"))).toEqual(["fr-FR", "en-US", "en-US"]);
+    expect(html).toContain('<h2 class="tk-h">Spirited Away</h2>');
+  });
+
+  test("a bare French title with an IMDb result is checked against the French title too", async () => {
+    const results = [{ url: "https://www.imdb.com/title/tt0486655/" }];
+    const fetch = tmdbFetch([
+      [/\/3\/movie\/2270\?.*language=en-US/, { ...DETAILS, title: "The Star", original_title: "The Star" }],
+      [/\/3\/movie\/2270\?.*language=fr-FR/, { ...DETAILS, title: "L'Étoile", original_title: "The Star" }],
+    ]);
+    const { html } = await french("l'étoile", { fetch, results });
+    expect(html).toContain("<h2 class=\"tk-h\">L&#39;Étoile</h2>");
+    expect(html).toContain("Réalisé par");
+  });
+
+  test("a bare query with a film page in the results needs the exact title, not a longer one", async () => {
+    const results = [{ url: "https://en.wikipedia.org/wiki/Varanasi_(film)" }];
+    const fetch = tmdbFetch([[/\/3\/search\/movie\?/, { results: [{ id: 2270, title: "Stardust Memories", original_title: "Stardust Memories", release_date: "1980-09-26", vote_count: 420, popularity: 9 }] }]]);
+    expect((await render("stardust", { fetch, results })).html).toBe("");
+    expect((await render("stardust", { results })).html).toContain("Stardust");
+  });
+
+  test.each(["film", "films", "movie", "le film", "série", "bande annonce", "netflix"])("a generic word alone (%s) is not a title", (query) => {
+    expect(slot.trigger(query)).toBe(false);
+  });
+
+  test.each([
+    ["how to train your dragon movie", "how to train your dragon"],
+    ["quand harry rencontre sally film", "quand harry rencontre sally"],
+    ["le seigneur des anneaux la communauté de l'anneau film", "le seigneur des anneaux la communauté de l'anneau"],
+  ])("a named film may be long or start with a question word: %s", (query, term) => {
+    expect(parseQuery(query)).toMatchObject({ term, keyword: true });
+  });
+
   test("a French part number is retried as a digit when TMDB finds nothing", async () => {
     const part = { results: [{ id: 2270, title: "Stardust : Deuxième partie", original_title: "Stardust: Part Two", release_date: "2007-08-09", vote_count: 900, popularity: 9 }] };
     const fetch = tmdbFetch([

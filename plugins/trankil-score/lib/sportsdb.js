@@ -11,6 +11,8 @@ const ESPORTS = /^e-?sports?$/i;
 const LIVE = new Set(["1H", "2H", "HT", "ET", "BT", "P", "LIVE", "INT", "Q1", "Q2", "Q3", "Q4", "OT", "IN PLAY", "IN PROGRESS"]);
 const DONE = new Set(["FT", "AET", "PEN", "AP", "FT_PEN", "AOT", "MATCH FINISHED", "FINISHED", "AWD", "WO"]);
 const OFF = new Set(["PST", "CANC", "ABD", "SUSP", "POSTPONED", "CANCELLED", "ABANDONED"]);
+const MAX_ROUND = 99;
+const STAGES = { 125: "quarter", 150: "semi", 160: "playoff", 170: "playoff", 180: "playoff", 200: "final" };
 
 export const pages = {
   event: (id) => `${SITE}/event/${encodeURIComponent(id)}`,
@@ -24,6 +26,8 @@ export const getJson = async (doFetch, url, headers = {}) => {
   if (!res.ok) throw new Error(`HTTP ${res.status} from thesportsdb.com`);
   return res.json();
 };
+
+export const searchTerm = (name) => String(name ?? "").trim().replace(/[\s_-]+/g, "_");
 
 export const v1 = (key, path, params) => `${V1}/${encodeURIComponent(key)}/${path}?${new URLSearchParams(params)}`;
 export const v2Live = (leagueId) => `${V2}/livescore/${encodeURIComponent(leagueId)}`;
@@ -40,15 +44,22 @@ const _initials = (name) => {
 export const pickTeam = (teams, search) => {
   const want = words(search);
   if (!want.length || !Array.isArray(teams)) return null;
-  const names = (t) => [t.strTeam, t.strTeamShort, ...(String(t.strAlternate || "").split(","))].filter(Boolean);
+  const names = (t) => [t.strTeam, t.strTeamShort, ...String(t.strTeamAlternate || t.strAlternate || "").split(",")].map((n) => String(n ?? "").trim()).filter(Boolean);
   const exact = (t) => names(t).some((n) => words(n).join(" ") === want.join(" "));
   const covers = (t) => names(t).some((n) => {
     const have = words(n);
     return want.every((w) => have.some((h) => h.startsWith(w)));
   });
   const male = (t) => !/female|women/i.test(`${t.strGender || ""} ${t.strTeam || ""}`);
+  const soccer = (t) => /^soccer$/i.test(String(t.strSport || "").trim());
   const ranked = teams.filter((t) => t?.idTeam && !ESPORTS.test(String(t.strSport || "").trim()) && covers(t));
-  const team = ranked.find((t) => exact(t) && male(t)) || ranked.find(exact) || ranked.find(male) || ranked[0];
+  const team =
+    ranked.find((t) => exact(t) && male(t) && soccer(t)) ||
+    ranked.find((t) => exact(t) && male(t)) ||
+    ranked.find(exact) ||
+    ranked.find((t) => male(t) && soccer(t)) ||
+    ranked.find(male) ||
+    ranked[0];
   if (!team) return null;
   return {
     id: String(team.idTeam),
@@ -85,7 +96,8 @@ export const normalizeEvent = (e) => {
     league: String(e.strLeague || ""),
     leagueId: String(e.idLeague || ""),
     season: String(e.strSeason || ""),
-    round: Number(e.intRound) > 0 ? Number(e.intRound) : null,
+    round: Number(e.intRound) > 0 && Number(e.intRound) <= MAX_ROUND ? Number(e.intRound) : null,
+    stage: STAGES[Number(e.intRound)] || "",
     sport: String(e.strSport || ""),
     status: _status(e.strStatus),
     minute: String(e.strProgress || "").replace(/[^\d+]/g, "").slice(0, 6),

@@ -1,7 +1,7 @@
 {
   "name": "Trankil · Prices",
   "description": "\"calmboard 75 price\" or \"prix iphone 15\" lists the price of that product on each shop page in your results, cheapest first, read from the pages' schema.org data (delivery and used or refurbished flagged). No sponsored rows.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

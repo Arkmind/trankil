@@ -36,6 +36,20 @@
       "lighting": "Éclairage",
       "creator": "Création"
     },
+    "jobs": {
+      "director": "Réalisation",
+      "screenplay": "Scénario",
+      "writer": "Scénario",
+      "story": "Histoire",
+      "novel": "Roman",
+      "characters": "Personnages",
+      "producer": "Production",
+      "executiveProducer": "Production exécutive",
+      "composer": "Musique",
+      "photography": "Image",
+      "editor": "Montage",
+      "creator": "Création"
+    },
     "ai": {
       "noPerson": "Personne du nom de « {name} » sur TMDB"
     }

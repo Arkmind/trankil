@@ -7,6 +7,7 @@ const MIN_COMMENTS = 5;
 const PER_SOURCE = 3;
 const REDDIT_THREAD = /^https?:\/\/(?:(?:www|old|np|new|m)\.)?reddit\.com\/r\/([A-Za-z0-9_]{2,21})\/comments\/([a-z0-9]{3,12})(?:\/([A-Za-z0-9_%-]{0,200}))?\/?(?:[?#].*)?$/;
 const HN_SEARCH = "https://hn.algolia.com/api/v1/search";
+const JOKE_COMMUNITY = /memes?|humou?r|funny|shitpost|jokes?|comics?|circlejerk/i;
 
 export const instanceUrl = (value) => {
   const raw = String(value ?? "").trim();
@@ -61,7 +62,7 @@ export const lemmyPosts = async (context, base, term) => {
   const data = await _get(context, `${base}/api/v3/search?${params}`);
   const words = keywords(term);
   return (Array.isArray(data?.posts) ? data.posts : [])
-    .filter((p) => p?.post?.id && p.post.name && !p.post.deleted && !p.post.removed && !p.post.nsfw)
+    .filter((p) => p?.post?.id && p.post.name && !p.post.deleted && !p.post.removed && !p.post.nsfw && !JOKE_COMMUNITY.test(String(p.community?.name || "")))
     .filter((p) => Number(p?.counts?.comments) >= MIN_COMMENTS && _matches(p.post.name, words))
     .slice(0, PER_SOURCE)
     .map((p) => ({

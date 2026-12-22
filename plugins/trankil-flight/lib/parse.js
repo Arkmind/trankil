@@ -20,11 +20,33 @@ export const AMBIGUOUS = new Set([
   "DE", "UX", "BF", "LS", "PC", "TS", "VS", "ET", "ME", "RO", "SU",
 ]);
 
+export const AIRLINES = {
+  "air france": "AF", klm: "KL", lufthansa: "LH", "british airways": "BA", easyjet: "U2", ryanair: "FR", iberia: "IB",
+  vueling: "VY", transavia: "TO", "brussels airlines": "SN", swiss: "LX", "austrian airlines": "OS", "ita airways": "AZ",
+  "tap air portugal": "TP", tap: "TP", sas: "SK", finnair: "AY", "aer lingus": "EI", lot: "LO", aegean: "A3",
+  "wizz air": "W6", wizzair: "W6", eurowings: "EW", volotea: "V7", "air corsica": "XK", "french bee": "BF", corsair: "SS",
+  "air caraibes": "TX", norwegian: "DY", "turkish airlines": "TK", pegasus: "PC", emirates: "EK", etihad: "EY",
+  "qatar airways": "QR", "el al": "LY", "royal air maroc": "AT", tunisair: "TU", "air algerie": "AH", egyptair: "MS",
+  delta: "DL", "american airlines": "AA", united: "UA", "united airlines": "UA", "air canada": "AC", "air transat": "TS",
+  jetblue: "B6", southwest: "WN", "alaska airlines": "AS", ana: "NH", "japan airlines": "JL", "singapore airlines": "SQ",
+  "cathay pacific": "CX", "korean air": "KE", "air china": "CA", "china eastern": "MU", "china southern": "CZ",
+  qantas: "QF", "air new zealand": "NZ", "ethiopian airlines": "ET", "kenya airways": "KQ", "south african airways": "SA",
+  latam: "LA", avianca: "AV", "copa airlines": "CM", aeromexico: "AM", "air india": "AI", indigo: "6E", "thai airways": "TG",
+  "vietnam airlines": "VN", "malaysia airlines": "MH", "eva air": "BR", "china airlines": "CI", "asiana airlines": "OZ",
+  "virgin atlantic": "VS", "air europa": "UX", "air austral": "UU", "air mauritius": "MK", "air tahiti nui": "TN",
+  saudia: "SV", "oman air": "WY", "gulf air": "GF", "middle east airlines": "ME", aeroflot: "SU",
+};
+
+const WORD_AIRLINES = new Set(["swiss", "tap", "sas", "lot", "delta", "united", "ana", "indigo", "southwest", "corsair", "latam", "emirates", "norwegian", "pegasus"]);
+const AIRLINE_NAMES = Object.keys(AIRLINES).sort((a, b) => b.length - a.length).join("|");
+const AIRLINE = new RegExp(`(^| )(?:la compagnie |avec |chez )?(${AIRLINE_NAMES}) ?(?=\\d)`);
+const AIRLINE_THEN_CODE = new RegExp(`(^| )(?:la compagnie |avec |chez )?(?:${AIRLINE_NAMES}) (?=[a-z0-9]{2,3} ?\\d)`);
+
 const ASK = "(?:(?:ou en est|ou est|quel est|quelle est|c'est quoi) )?";
 const ARTICLE = "(?:(?:le|la|mon|du|l') ?)?";
 const TOPIC =
   "(?:(?:flight status|track flight|track|tracking|status|statut|etat|suivi|suivre|retard|arrivee|depart|horaires?|heure d'arrivee|heure de depart|heure d'atterrissage|atterrissage|decollage|infos?|informations?)(?: (?:du|de|le|mon))? )?";
-const FLIGHT = "(?:(?:vol|flight)(?: (?:n°|n°|numero|no|nr|number|#))? ?)?";
+const FLIGHT = "(?:(?:(?:numero|n°|no) (?:de |du )?vol|(?:vol|flight)(?: (?:n°|n°|numero|no|nr|number|#))?) ?)?";
 const AFTER =
   "est-il a l'heure|est il a l'heure|a l'heure|en retard|flight|status|statut|vol|today|tonight|tomorrow|yesterday|aujourd'?hui|ce soir|demain|hier|retard|arrivee|depart|horaires?|suivi|infos?";
 const PATTERN = new RegExp(
@@ -35,9 +57,17 @@ const TIME_ONLY = /^(?:today|tonight|tomorrow|yesterday|aujourd'?hui|ce soir|dem
 const FRENCH = /\b(?:vol|statut|etat|suivi|suivre|retard|arrivee|depart|horaires?|heure|atterrissage|decollage|infos?|informations?|ou|quel|quelle|mon|du|le|la|aujourd'?hui|ce soir|demain|hier|a l'heure|numero)\b|l'/;
 const DAY_OFFSETS = { tomorrow: 1, demain: 1, yesterday: -1, hier: -1 };
 
+const _airline = (text) => {
+  const m = text.match(AIRLINE);
+  if (!m || !IATA.has(AIRLINES[m[2]])) return null;
+  return { text: `${text.slice(0, m.index)}${m[1]}${AIRLINES[m[2]].toLowerCase()} ${text.slice(m.index + m[0].length)}`, word: WORD_AIRLINES.has(m[2]) };
+};
+
 export const parseQuery = (query) => {
-  const text = fold(query).replace(/[\s?!.]+$/, "");
-  if (!text || text.length > 60) return null;
+  const raw = fold(query).replace(/[\s?!.]+$/, "");
+  if (!raw || raw.length > 60) return null;
+  const named = _airline(raw);
+  const text = named ? named.text : raw.replace(AIRLINE_THEN_CODE, "$1");
   const match = text.match(PATTERN);
   if (!match) return null;
   const { pre, code, num, post } = match.groups;
@@ -49,7 +79,8 @@ export const parseQuery = (query) => {
   const keyword = Boolean(pre.trim().replace(/^(?:le|la|mon|du|l')\s*/, "")) || after.some((w) => !TIME_ONLY.test(w));
   const number = Number.parseInt(num, 10);
   if (!number) return null;
-  if (!keyword && (num.length < 3 || (upper.length === 2 && AMBIGUOUS.has(iata)))) return null;
+  if (named && !keyword && (num.length < 3 || named.word)) return null;
+  if (!named && !keyword && (num.length < 3 || (upper.length === 2 && AMBIGUOUS.has(iata)))) return null;
   const out = { iata, number: String(number) };
   const day = after.map((w) => DAY_OFFSETS[w]).find((d) => d !== undefined);
   if (day !== undefined) out.day = day;

@@ -3,6 +3,8 @@ const MAX_DEPTH = 40;
 const MAX_FACTORIAL = 170;
 const TRIG_EPSILON = 1e-15;
 const SIGNIFICANT_DIGITS = 10;
+const MAX_DIGITS = 15;
+const SUPERSCRIPT = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹", "-": "⁻", "−": "⁻" };
 
 const _trig = (fn) => (x) => {
   const v = fn(x);
@@ -88,7 +90,7 @@ const _number = (s, i, inArgs) => {
   let j = i;
   while (j < s.length && _isDigit(s[j])) j++;
   if (!inArgs && s[j] === "," && _isDigit(s[j + 1] || "")) {
-    const thousands = s.slice(i).match(/^\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)/);
+    const thousands = s.slice(i).match(/^[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?(?!\d)/);
     if (thousands && !/^,\d/.test(s.slice(i + thousands[0].length))) {
       return [Number(thousands[0].replace(/,/g, "")), i + thousands[0].length];
     }
@@ -228,6 +230,7 @@ export const parse = (input) => {
     let out = value;
     let percent = false;
     while (peek()?.type === "op" && "%!°".includes(peek().value)) {
+      if (peek().value === "%" && _starts(tokens[pos + 1])) break;
       const op = tokens[pos++].value;
       if (op === "!") stats.ops++;
       else stats.post++;
@@ -267,7 +270,7 @@ export const parse = (input) => {
     let count = 0;
     for (;;) {
       const tok = peek();
-      if (tok?.type === "op" && (tok.value === "*" || tok.value === "/" || tok.value === "mod")) {
+      if (tok?.type === "op" && (tok.value === "*" || tok.value === "/" || tok.value === "mod" || tok.value === "%")) {
         pos++;
         stats.ops++;
         const right = Number(unary());
@@ -301,39 +304,53 @@ export const parse = (input) => {
   return { value, ...stats, tokens: tokens.length };
 };
 
-export const evaluate = (input) => {
+export const outcome = (input) => {
   try {
     const { value } = parse(input);
-    return Number.isFinite(value) ? value : null;
+    return Number.isNaN(value) ? { error: true } : { value };
   } catch {
-    return null;
+    return {};
   }
+};
+
+export const evaluate = (input) => {
+  const { value } = outcome(input);
+  return Number.isFinite(value) ? value : null;
 };
 
 export const isCalculation = (input) => {
   try {
     const { value, ops, fns } = parse(input);
     if (!fns && !/\d/.test(normalize(input))) return false;
-    return Number.isFinite(value) && ops + fns > 0;
+    return !Number.isNaN(value) && ops + fns > 0;
   } catch {
     return false;
   }
 };
 
-export const machine = (value) => {
-  if (!Number.isFinite(value)) return "";
-  return String(Number(value.toPrecision(SIGNIFICANT_DIGITS)));
-};
+const _digits = (abs) => Math.min(MAX_DIGITS, Math.max(SIGNIFICANT_DIGITS, Math.floor(Math.log10(abs)) + 1));
+
+const _round = (value) => (value === 0 ? 0 : Number(value.toPrecision(_digits(Math.abs(value)))));
+
+const _superscript = (text) => [...text].map((c) => SUPERSCRIPT[c] ?? c).join("");
+
+export const machine = (value) => (Number.isFinite(value) ? String(_round(value)) : "");
 
 export const format = (value, locale) => {
-  if (!Number.isFinite(value)) return "";
+  if (typeof value !== "number" || Number.isNaN(value)) return "";
+  if (!Number.isFinite(value)) return value > 0 ? "∞" : "−∞";
   const abs = Math.abs(value);
   const scientific = abs !== 0 && (abs >= 1e15 || abs < 1e-9);
   try {
-    return new Intl.NumberFormat(locale, {
-      maximumSignificantDigits: SIGNIFICANT_DIGITS,
+    const parts = new Intl.NumberFormat(locale, {
+      maximumSignificantDigits: scientific ? SIGNIFICANT_DIGITS : _digits(abs),
       ...(scientific ? { notation: "scientific" } : {}),
-    }).format(Number(value.toPrecision(SIGNIFICANT_DIGITS)));
+    }).formatToParts(_round(value));
+    return parts
+      .map((part) =>
+        part.type === "exponentSeparator" ? " × 10" : part.type === "exponentInteger" || part.type === "exponentMinusSign" ? _superscript(part.value) : part.value,
+      )
+      .join("");
   } catch {
     return machine(value);
   }

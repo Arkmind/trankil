@@ -11,6 +11,7 @@ const TABLE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const SUMMARY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const KELVIN = 273.15;
 const MAX_DESCRIPTION = 220;
+const MAX_LEAD = 300;
 
 const BLOCKS = {
   "Noble gas": "nobleGas",
@@ -44,6 +45,7 @@ const BY_NAME = new Map([
 ]);
 const BY_SYMBOL = new Map(ELEMENTS.map((el) => [el.symbol.toLowerCase(), el.z]));
 const FRENCH_ONLY = new Set(ELEMENTS.filter((el) => _norm(el.fr) !== _norm(el.en) && !EXTRA_NAMES[_norm(el.fr)]).map((el) => _norm(el.fr)));
+const ENGLISH_ONLY = new Set(ELEMENTS.filter((el) => _norm(el.fr) !== _norm(el.en)).map((el) => _norm(el.en)));
 const FRENCH_ACCENTED = new Map(
   ELEMENTS.filter((el) => _norm(el.fr) === _norm(el.en) && el.fr.toLowerCase() !== _norm(el.fr)).map((el) => [_norm(el.fr), el.fr.toLowerCase()]),
 );
@@ -58,10 +60,11 @@ const PROPS = [
   "masse volumique", "configuration electronique", "symbole chimique", "symbole", "proprietes", "caracteristiques",
   "electronegativite",
 ].map(_escapeRe).join("|");
-const DE = "(?:du\\s+|de\\s+la\\s+|de\\s+l'\\s*|des\\s+|de\\s+|d'\\s*|of\\s+(?:the\\s+)?)?";
+const DE = "(?:du\\s+|de\\s+la\\s+|de\\s+l(?:'\\s*|\\s+)|des\\s+|de\\s+|d'\\s*|of\\s+(?:the\\s+)?)?";
 const ASK = "(?:(?:quel(?:le)?\\s+est|c'est\\s+quoi|what\\s+is|what's)\\s+)?(?:(?:the|le|la|l')\\s*)?";
 const ART = "(?:(?:the|le|la|l')\\s*)?";
 const TABLE = "(?:tableau\\s+periodique(?:\\s+des\\s+elements)?|tableau\\s+de\\s+mendeleiev|classification\\s+periodique|periodic\\s+table)";
+const ENGLISH_WORDS = /(?:^|\s)(?:atomic|number|mass|weight|boiling|melting|density|symbol|properties|electron|electrons|chemical|chemistry|atom|which|what|what's|the|of|has|periodic)(?=$|\s)/;
 const FRENCH_WORDS = /(?:^|[\s'])(?:chimique|numero|nombre|masse|poids|temperature|densite|volumique|molaire|configuration|electronique|symbole|proprietes|caracteristiques|electronegativite|tableau|periodique|mendeleiev|classification|chimie|atome|quel|quelle|est|quoi|du|de|des|d|le|la|l|a)(?=$|[\s'])/;
 
 const QUALIFIED = [
@@ -89,7 +92,8 @@ const _lang = (raw, q, token) => {
   const rest = ` ${q.replace(token, " ")} `.replace(/\s+/g, " ");
   const lower = String(raw).normalize("NFC").toLowerCase();
   if (FRENCH_WORDS.test(rest) || FRENCH_ONLY.has(token) || /élément/.test(lower)) return "fr";
-  return FRENCH_ACCENTED.has(token) && lower.includes(FRENCH_ACCENTED.get(token)) ? "fr" : undefined;
+  if (FRENCH_ACCENTED.has(token) && lower.includes(FRENCH_ACCENTED.get(token))) return "fr";
+  return ENGLISH_WORDS.test(rest) || ENGLISH_ONLY.has(token) ? "en" : undefined;
 };
 
 export const parseQuery = (query) => {
@@ -142,6 +146,13 @@ const _loadTable = async (context) => {
   return table;
 };
 
+const _afterSymbol = (extract, symbol) => {
+  const end = new RegExp(`(?:^|[\\s(])${symbol}\\)?\\.\\s+(?=[\\p{Lu}\\p{N}"“«(])`, "u").exec(extract.slice(0, MAX_LEAD));
+  if (end) return extract.slice(end.index + end[0].length);
+  const list = sentences(extract);
+  return list.length > 1 && list[0].includes(symbol) ? list.slice(1).join(" ") : "";
+};
+
 const _description = async (context, lang, el) => {
   const key = `${lang}:${el.z}`;
   const cached = await _summaryCache?.get(key);
@@ -150,10 +161,8 @@ const _description = async (context, lang, el) => {
   try {
     const title = WIKI_TITLES[lang]?.[el.z] || (lang === "fr" ? el.fr : el.en);
     const summary = await fetchSummary(context, lang, title);
-    const list = sentences(summary?.extract);
-    if (list.length > 1 && list[0].includes(el.symbol)) {
-      text = lead(list.slice(1).join(" "), { count: 2, max: MAX_DESCRIPTION });
-    }
+    const rest = _afterSymbol(String(summary?.extract ?? ""), el.symbol);
+    if (rest) text = lead(rest, { count: 2, max: MAX_DESCRIPTION });
   } catch (err) {
     console.debug(`[${NS}] summary: ${err?.message || err}`);
     return "";
@@ -213,7 +222,7 @@ ${facts ? `<div class="tk-el-facts">${facts}</div>` : ""}`;
     data: { z: el.z },
     body,
     src: source({
-      names: description ? ["PubChem", "Wikipedia"] : ["PubChem"],
+      names: description ? ["PubChem", tKey(NS, "wikipedia")] : ["PubChem"],
       action: tKey(NS, "table"),
       href: PTABLE_URL,
     }),

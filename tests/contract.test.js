@@ -108,6 +108,10 @@ for (const dir of pluginDirs) {
       expect(typeof slot.name).toBe("string");
       expect(POSITIONS.has(slot.position)).toBe(true);
       for (const p of slot.slotPositions || []) expect(POSITIONS.has(p)).toBe(true);
+      if (slot.slotPositions) {
+        expect(slot.slotPositions).toContain(slot.position);
+        expect(new Set(slot.slotPositions).size).toBe(slot.slotPositions.length);
+      }
       expect(typeof slot.trigger).toBe("function");
       expect(typeof slot.execute).toBe("function");
       for (const route of mod.routes || []) {

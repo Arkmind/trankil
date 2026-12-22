@@ -1,7 +1,7 @@
 {
   "name": "Trankil · News",
   "description": "\"self-hosting news\" or \"actualités linux\" lists matching headlines from the RSS and Atom feeds you configure, fetched by your instance; plain \"news\" shows the latest.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

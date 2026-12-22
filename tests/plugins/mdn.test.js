@@ -3,7 +3,7 @@ import { aiContext, aiToolsOf, fakeContext, fakeFetch, fakePluginContext, loadPl
 
 const { slot, bank, mod } = await loadPlugin("trankil-mdn");
 const { parseQuery, mdnLocale, renderDoc } = mod;
-const { pickCode } = await import("../../plugins/trankil-mdn/lib/doc.js");
+const { extractDoc, pickCode } = await import("../../plugins/trankil-mdn/lib/doc.js");
 
 const _doc = (path, title, slug) => ({ mdn_url: path, title, slug, locale: "en-us", summary: "" });
 
@@ -168,6 +168,29 @@ describe("trankil-mdn triggers", () => {
     expect(slot.trigger(query)).toBe(false);
   });
 
+  test.each([
+    ["css grid", "CSS grid", undefined],
+    ["grid css", "CSS grid", undefined],
+    ["css flexbox", "CSS flexbox", undefined],
+    ["flex-direction css", "CSS flex-direction", undefined],
+    ["css box-shadow property", "CSS box-shadow", undefined],
+    ["grille css", "CSS grid", "fr"],
+    ["propriété css grid", "CSS grid", "fr"],
+    ["couleur css", "CSS color", "fr"],
+  ])("CSS: %s", (query, q, lang) => {
+    const parsed = parseQuery(query);
+    expect(parsed).toMatchObject({ kind: "css", q });
+    expect(parsed.lang).toBe(lang);
+  });
+
+  test.each(["css", "css tricks", "css framework", "html css", "css zen garden", "css generator", "css tutorial", "cours css"])("ignores %s", (query) => {
+    expect(slot.trigger(query)).toBe(false);
+  });
+
+  test("css with mdn stays an explicit MDN search", () => {
+    expect(parseQuery("css grid mdn")).toMatchObject({ kind: "free", q: "css grid" });
+  });
+
   test("MDN locales", () => {
     expect(mdnLocale("fr-FR")).toBe("fr");
     expect(mdnLocale("pt-PT")).toBe("pt-BR");
@@ -253,6 +276,46 @@ describe("trankil-mdn rendering", () => {
     expect(html).not.toContain("tk-code");
     expect(html).toContain('href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API"');
     expect(html).toContain("Read on MDN");
+  });
+
+  test("css queries open the CSS page whose name carries the term, never another section", async () => {
+    const grid = {
+      doc: {
+        title: "CSS grid layout",
+        mdn_url: "/en-US/docs/Web/CSS/CSS_grid_layout",
+        summary: "The CSS grid layout module excels at dividing a page into major regions.",
+        browserCompat: [],
+        body: [{ type: "prose", value: { id: "x", content: '<pre class="brush: css notranslate">.wrapper {\n  display: grid;\n}</pre>' } }],
+      },
+    };
+    const fetch = fakeFetch([
+      [/api\/v1\/search\?q=CSS\+grid&locale=en-US/, {
+        documents: [
+          _doc("/en-US/docs/Web/HTML/Element/table", "<table>", "web/html/element/table"),
+          _doc("/en-US/docs/Web/CSS/CSS_grid_layout", "CSS grid layout", "web/css/css_grid_layout"),
+        ],
+      }],
+      [/\/en-US\/docs\/Web\/CSS\/CSS_grid_layout\/index\.json$/, grid],
+    ]);
+    const html = resolveTemplates((await slot.execute("css grid", fakeContext({ fetch }))).html, bank);
+    expect(html).toContain(">CSS grid layout</a>");
+    expect(html).toContain("display: grid;");
+    const none = fakeFetch([[/api\/v1\/search/, { documents: [_doc("/en-US/docs/Web/CSS/color", "color", "web/css/color")] }]]);
+    expect((await slot.execute("css flexbox", fakeContext({ fetch: none }))).html).toBe("");
+  });
+
+  test("element pages keep their tag name in the title and summary, which MDN sends as plain text", () => {
+    const doc = extractDoc({
+      title: "<dialog> HTML dialog element",
+      summary: "The <dialog> HTML element represents a modal or non-modal dialog box.",
+      mdn_url: "/en-US/docs/Web/HTML/Reference/Elements/dialog",
+    });
+    expect(doc.title).toBe("<dialog> HTML dialog element");
+    expect(doc.summary).toBe("The <dialog> HTML element represents a modal or non-modal dialog box.");
+    expect(extractDoc({ title: "x", summary: "The <strong><code>at()</code></strong> method &amp; more." }).summary).toBe("The at() method & more.");
+    const html = renderDoc(slot, { ...doc, baseline: "", compat: false, code: "", path: doc.path });
+    expect(html).toContain(">&lt;dialog&gt; HTML dialog element</a>");
+    expect(html).toContain("The &lt;dialog&gt; HTML element represents");
   });
 
   test("limited availability gets the warm tag", () => {

@@ -6,6 +6,10 @@ const FRENCH_STRONG = new Set([
   "votre", "vos", "nos", "leur", "leurs", "cette", "ces", "il", "elle", "ils", "elles", "je", "tu", "nous", "vous", "pas",
   "tres", "faire", "meilleur", "meilleure", "meilleurs", "meilleures", "recette", "lequel", "laquelle", "lesquels",
   "depuis", "pendant", "apres", "selon", "aujourd", "demain", "hier", "serie", "quelqu", "ou", "meteo", "heure",
+  "jour", "jours", "ferie", "feries", "prochain", "prochaine", "prochains", "horaire", "horaires", "semaine", "soir",
+  "matin", "temps", "pluie", "neige", "acteur", "acteurs", "actrice", "actrices", "realisateur", "chanson", "chansons",
+  "livres", "saison", "sortie", "annonce", "taux", "gare", "trajet", "itineraire", "colis", "suivi", "traduction",
+  "traduire", "synonyme", "decalage", "fuseau", "voiture", "anniversaire",
 ]);
 
 const FRENCH_WEAK = new Set(["le", "la", "de", "un", "en", "ce", "cet", "sur", "par", "au", "mon", "ton", "son", "prix", "avant"]);

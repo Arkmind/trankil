@@ -1,7 +1,7 @@
 {
   "name": "Trankil · Anime",
   "description": "\"frieren anime\" (or any anime title your results point to on AniList or MyAnimeList) shows the AniList card: cover, studio, episodes, genres, summary and the next episode or sequel. Can show your own public AniList progress.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

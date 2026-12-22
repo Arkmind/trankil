@@ -144,6 +144,7 @@
       "online": "En ligne",
       "offline": "Hors ligne",
       "unreachable": "Seedy ne répond pas. Vérifiez que le serveur tourne.",
+      "keyRefused": "Le serveur répond mais refuse la clé d’API. Vérifiez-la dans les réglages du plugin.",
       "playing": "En lecture",
       "idle": "Rien",
       "nobody": "Personne ne regarde",

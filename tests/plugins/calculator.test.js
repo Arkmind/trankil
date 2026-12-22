@@ -41,6 +41,11 @@ describe("trankil-calculator expression parser", () => {
     ["2x3", 6],
     ["10 mod 3", 1],
     ["3²", 9],
+    ["15 % 4", 3],
+    ["10%3", 1],
+    ["50% x 8", 4],
+    ["0,125*8", 1],
+    ["1-0.9", 0.1],
   ])("%s", (expr, expected) => {
     expect(lib.evaluate(expr)).toBeCloseTo(expected, 10);
   });
@@ -49,7 +54,7 @@ describe("trankil-calculator expression parser", () => {
     expect(Number(lib.machine(lib.evaluate("sin(30°)")))).toBe(0.5);
   });
 
-  test.each(["", "2 3", "1/0", "abc", "x2", "1 of 2", "2 de 3", "de 3", "2+", "alert(1)", "constructor", "__proto__", "Math.PI", "1;2", "a".repeat(300)])(
+  test.each(["", "2 3", "1/0", "0/0", "abc", "x2", "1 of 2", "2 de 3", "de 3", "2+", "alert(1)", "constructor", "__proto__", "Math.PI", "1;2", "a".repeat(300)])(
     "refuses %s",
     (expr) => {
       expect(lib.evaluate(expr)).toBe(null);
@@ -64,11 +69,28 @@ describe("trankil-calculator expression parser", () => {
     expect(lib.format(Math.SQRT2 * Math.PI, "en-US")).toBe("4.442882938");
     expect(lib.format(Math.SQRT2 * Math.PI, "fr-FR")).toBe("4,442882938");
     expect(lib.format(0.1 + 0.2, "en-US")).toBe("0.3");
-    expect(lib.format(1e20, "en-US")).toBe("1E20");
+    expect(lib.format(1e20, "en-US")).toBe("1 × 10²⁰");
+    expect(lib.format(2 ** 64, "fr-FR")).toBe("1,844674407 × 10¹⁹");
+    expect(lib.format(3e-12, "en-US")).toBe("3 × 10⁻¹²");
+    expect(lib.format(2 ** 40, "en-US")).toBe("1,099,511,627,776");
+    expect(lib.format(1e14 / 3, "en-US")).toBe("33,333,333,333,333");
+    expect(lib.machine(2 ** 40)).toBe("1099511627776");
+    expect(lib.format(Infinity, "en-US")).toBe("∞");
+    expect(lib.format(-Infinity, "en-US")).toBe("−∞");
+    expect(lib.format(NaN, "en-US")).toBe("");
     expect(lib.machine(0.1 + 0.2)).toBe("0.3");
     expect(lib.pretty("sqrt(2)*pi")).toBe("√(2)×π");
     expect(lib.pretty("20 % of 150")).toBe("20% of 150");
     expect(lib.pretty("15 % de 80")).toBe("15% de 80");
+  });
+
+  test("outcome tells a division by zero from an unfinished expression", () => {
+    expect(lib.outcome("1/0")).toEqual({ value: Infinity });
+    expect(lib.outcome("-1/0")).toEqual({ value: -Infinity });
+    expect(lib.outcome("0/0")).toEqual({ error: true });
+    expect(lib.outcome("sqrt(-1)")).toEqual({ error: true });
+    expect(lib.outcome("7*(3+")).toEqual({});
+    expect(lib.outcome("2+2")).toEqual({ value: 4 });
   });
 });
 
@@ -90,6 +112,18 @@ describe("trankil-calculator triggers", () => {
     ["3,5 + 2,25", "3,5 + 2,25"],
     ["1 000 + 2 000", "1000 + 2000"],
     ["12 : 4", "12 / 4"],
+    ["1982 - 2026", "1982 - 2026"],
+    ["2026 - 1982", "2026 - 1982"],
+    ["2026 - 1982 =", "2026 - 1982"],
+    ["2026-1982=", "2026-1982"],
+    ["calculate 2026-1982", "2026-1982"],
+    ["what is 555-1234", "555-1234"],
+    ["2026-1982", "2026-1982"],
+    ["2026-1982 ?", "2026-1982"],
+    ["1-0.9", "1-0.9"],
+    ["whats 5*5", "5*5"],
+    ["15 % 4", "15 % 4"],
+    ["1/0", "1/0"],
   ])("%s", (query, expr) => {
     expect(parseQuery(query)).toEqual({ expr });
   });
@@ -101,6 +135,8 @@ describe("trankil-calculator triggers", () => {
     ["combien font 3*4", "3*4", 12],
     ["12 fois 7", "12 * 7", 84],
     ["combien font 12 fois 7", "12 * 7", 84],
+    ["calcule 2026-1982", "2026-1982", 44],
+    ["combien font 2026 - 1982", "2026 - 1982", 44],
     ["Combien Font 12 Fois 7 ?", "12 * 7", 84],
     ["12 fois 7 ça fait combien", "12 * 7", 84],
     ["12 x 7 = combien", "12 x 7", 84],
@@ -189,6 +225,12 @@ describe("trankil-calculator triggers", () => {
     "555-123-4567",
     "978-3-16-148410-0",
     "1939-1945",
+    "1939 – 1945",
+    "1939–1945",
+    "1982-2026",
+    "2000-2010",
+    "25-12-2024",
+    "0/0",
     "192.168.1.1",
     "1.2.3",
     "10:30",
@@ -202,7 +244,6 @@ describe("trankil-calculator triggers", () => {
     "random 1-100",
     "iphone 15 pro",
     "calculator app",
-    "1/0",
     "2e",
     "10e",
     "e3",
@@ -251,9 +292,14 @@ describe("trankil-calculator rendering", () => {
       expect(out.html).not.toContain("{{ t:");
       const big = await slot.execute("1 000 fois 3", fakeContext({ locale: "en-US" }));
       expect(big.html).toContain(">3\u202f000</output>");
-      const neutral = await slot.execute("3,5 + 2,25", fakeContext({ locale: "en-US" }));
-      expect(neutral.html).toContain(">5.75</output>");
-      expect(neutral.html).toContain('aria-label="Calculator"');
+      const comma = await slot.execute("3,5 + 2,25", fakeContext({ locale: "en-US" }));
+      expect(comma.html).toContain(">5,75</output>");
+      expect(comma.html).toContain('aria-label="Calculatrice"');
+      const thousands = await slot.execute("1,000 + 2,500", fakeContext({ locale: "en-US" }));
+      expect(thousands.html).toContain(">3,500</output>");
+      expect(thousands.html).toContain('aria-label="Calculator"');
+      const german = await slot.execute("3,5 + 2,25", fakeContext({ locale: "de-DE" }));
+      expect(german.html).toContain('data-locale="de-DE"');
     } finally {
       slot.t = saved;
     }
@@ -262,6 +308,13 @@ describe("trankil-calculator rendering", () => {
   test("formats the result for the visitor's locale", async () => {
     const out = await slot.execute("1234.5*2", fakeContext({ locale: "fr-FR" }));
     expect(out.html).toContain(">2 469</output>".replace(" ", "\u202f"));
+  });
+
+  test("a division by zero shows infinity, and the card carries the error text for the keypad", async () => {
+    const out = resolveTemplates((await slot.execute("1/0", fakeContext())).html, bank);
+    expect(out).toContain(">∞</output>");
+    expect(out).toContain('data-error="Error"');
+    expect((await slot.execute("0/0", fakeContext())).html).toBe("");
   });
 
   test("the bare calculator starts at zero", async () => {

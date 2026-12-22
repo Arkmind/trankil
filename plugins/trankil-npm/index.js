@@ -174,7 +174,7 @@ export const slot = {
   name: "Trankil · npm",
   description: "Package card for \"npm <package>\": install command per package manager, weekly downloads, dependencies, types and supply-chain signals.",
   position: SLOT_POSITIONS.ABOVE_RESULTS,
-  slotPositions: [SLOT_POSITIONS.ABOVE_RESULTS, SLOT_POSITIONS.ABOVE_SIDEBAR],
+  slotPositions: [SLOT_POSITIONS.ABOVE_RESULTS, SLOT_POSITIONS.ABOVE_SIDEBAR, SLOT_POSITIONS.BELOW_SIDEBAR],
 
   settingsSchema: [
     {

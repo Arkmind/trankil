@@ -307,6 +307,21 @@ describe("trankil-anime in French", () => {
     expect(first).toContain('data-id="154587"');
   });
 
+  test("a title starting with a French article answers in French", async () => {
+    expect(parseQuery("l'attaque des titans")).toMatchObject({ term: "l'attaque des titans", lang: "fr" });
+    expect(parseQuery("le voyage de chihiro anime")).toMatchObject({ term: "le voyage de chihiro", keyword: true, lang: "fr" });
+    expect(parseQuery("frieren anime")).toMatchObject({ lang: "" });
+  });
+
+  test("a film gets no episode count", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr: await readLocale("trankil-anime", "fr") });
+    const film = { ...FRIEREN, format: "MOVIE", episodes: 1, title: { romaji: "Sen to Chihiro no Kamikakushi", english: "Spirited Away", native: "千と千尋の神隠し" }, synonyms: ["Le Voyage de Chihiro"], relations: { edges: [] } };
+    const fetch = anilist(() => ({ data: { Page: { media: [film] } } }));
+    const out = (await slot.execute("le voyage de chihiro anime", fakeContext({ fetch, locale: "en-US" }))).html;
+    expect(out).toContain("Film · 2023 · Madhouse</p>");
+    expect(out).not.toMatch(/1 (?:épisode|episode)/);
+  });
+
   test("a French anime site in the results is evidence for a French bare title", async () => {
     const fetch = anilist(() => SEARCH);
     const results = [{ url: "https://www.nautiljon.com/animes/frieren.html", title: "Frieren", snippet: "", source: "" }];

@@ -1,7 +1,7 @@
 {
   "name": "Trankil · World clock",
   "description": "\"time in tokyo\" (or \"heure à Tokyo\") shows the local time and date there, how far ahead or behind you it is, two reference cities and a good window to call. Places outside the built-in list are looked up with Open-Meteo geocoding.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

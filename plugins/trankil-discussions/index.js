@@ -110,6 +110,7 @@ export const slot = {
     const locale = queryLocale(parsed.lang, context?.locale);
     try {
       const reddit = redditThreads(context?.results, _redlib);
+      if (parsed.loose && !reddit.length) return { html: "" };
       const [lemmy, hn] = await Promise.all([
         _lemmy ? _settle("lemmy", () => _cached(`lemmy:${_lemmy}:${parsed.term}`, () => lemmyPosts(context, _lemmy, parsed.term))) : [],
         _settle("hn", () => _cached(`hn:${parsed.term}`, () => hnStories(context, parsed.term))),

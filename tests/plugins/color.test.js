@@ -25,6 +25,11 @@ describe("trankil-color parsing", () => {
     ["hsl(149, 21%, 45%)", { r: 91, g: 139, b: 114, a: 1 }],
     ["hsl(0deg 100% 50%)", { r: 255, g: 0, b: 0, a: 1 }],
     ["rgb 91 138 114", { r: 91, g: 138, b: 114, a: 1 }],
+    ["hsl 149 21 45", { r: 91, g: 139, b: 114, a: 1 }],
+    ["hsl 0, 100%, 50%", { r: 255, g: 0, b: 0, a: 1 }],
+    ["0xff5733", { r: 255, g: 87, b: 51, a: 1 }],
+    ["hex to rgb #5b8a72", { r: 91, g: 138, b: 114, a: 1 }],
+    ["rgb to hex rgb(91, 138, 114)", { r: 91, g: 138, b: 114, a: 1 }],
   ])("%s", (query, expected) => {
     expect(parseQuery(query)).toEqual(expected);
   });
@@ -45,6 +50,9 @@ describe("trankil-color parsing", () => {
     "rgb 300 0 0",
     "rgb led strip",
     "hsl color model",
+    "hsl 400 50 50",
+    "hex to rgb",
+    "0x1234",
   ])("ignores %s", (query) => {
     expect(slot.trigger(query)).toBe(false);
   });
@@ -86,6 +94,13 @@ describe("trankil-color in French", () => {
     ["couleur gris clair", { r: 211, g: 211, b: 211, a: 1 }, "Gris clair"],
     ["code couleur du violet", { r: 148, g: 0, b: 211, a: 1 }, "Violet"],
     ["orange couleur", { r: 255, g: 165, b: 0, a: 1 }, "Orange"],
+    ["code couleur bleu canard", { r: 4, g: 139, b: 154, a: 1 }, "Bleu canard"],
+    ["couleur bleu pétrole", { r: 29, g: 72, b: 81, a: 1 }, "Bleu pétrole"],
+    ["couleur vert d'eau", { r: 176, g: 242, b: 182, a: 1 }, "Vert d'eau"],
+    ["couleur vert d’eau", { r: 176, g: 242, b: 182, a: 1 }, "Vert d'eau"],
+    ["couleur taupe", { r: 70, g: 63, b: 50, a: 1 }, "Taupe"],
+    ["code hexa vert émeraude", { r: 1, g: 215, b: 88, a: 1 }, "Vert émeraude"],
+    ["hex en rgb #ff0000", RED, undefined],
   ])("%s", (query, expected, name) => {
     const parsed = parseQuery(query);
     expect(parsed).toMatchObject({ ...expected, lang: "fr" });
@@ -100,7 +115,7 @@ describe("trankil-color in French", () => {
     "couleur des yeux",
     "couleur de la mer",
     "couleur cheveux",
-    "couleur bleu canard",
+    "couleur bleu schtroumpf",
     "couleur noir et blanc",
     "couleur",
     "code couleur",
@@ -192,6 +207,12 @@ describe("trankil-color rendering", () => {
 
   test("exact names drop the 'close enough'", async () => {
     expect(await _render("#ff0000")).toContain("<dd>Red</dd>");
+  });
+
+  test("a CSS colour far from any listed name keeps its CSS name", async () => {
+    expect(await _render("tomato color")).toContain("<dd>tomato</dd>");
+    expect(await _render("#ff6347")).toContain("<dd>tomato</dd>");
+    expect(await _render("#5b8a72")).toContain("<dd>Clouded Pine, close enough</dd>");
   });
 
   test("greys have no hue marker and transparent colours show their alpha", async () => {

@@ -1,7 +1,7 @@
 {
   "name": "Trankil · Parcel",
   "description": "Paste a Colissimo, Chronopost or La Poste tracked-mail number (\"6A12345678901\", \"suivi XS123456785FR\") to see where it is: current status, expected delivery and the pick-up → sorting → delivery timeline, from the La Poste tracking API. The number is sent to La Poste only, never stored. Needs a free La Poste API key.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "slot",
   "minDegoogVersion": "1.3.0"
 }

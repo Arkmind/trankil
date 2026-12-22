@@ -65,7 +65,7 @@ const STOP_WORDS = new Set([
   "movie", "film", "films", "strike", "strikes", "grève", "greve", "grèves", "wiki", "wikipedia", "lyrics", "paroles",
   "song", "chanson", "dragon", "busan", "dog", "dogs", "chien", "puppy", "cat", "horse", "cheval", "ai", "ia", "llm",
   "gpt", "chatgpt", "brain", "cerveau", "hard", "abs", "flight", "flights", "vol", "vols", "airport", "aéroport",
-  "retraite", "time", "times", "today", "tomorrow", "demain", "schedule", "sncf.com", "app", "application",
+  "retraite", "time", "times", "today", "tomorrow", "demain", "schedule", "sncf.com", "app", "application", "vitesse",
 ].map(fold));
 
 export const FILLER = new Set(["gare", "station", "sncf", "de", "du", "des", "la", "le", "les", "l", "d", "of", "the"]);

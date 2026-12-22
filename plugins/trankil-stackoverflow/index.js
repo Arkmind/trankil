@@ -58,7 +58,10 @@ const _searchQuestion = async (context, parsed) => {
     accepted: "True",
     pagesize: "5",
   });
-  const hit = (data?.items || []).find((q) => _overlap(decode(q.title), parsed.terms) >= MIN_TITLE_OVERLAP);
+  const hit = (data?.items || [])
+    .map((q) => ({ q, overlap: _overlap(decode(q.title), parsed.terms) }))
+    .filter(({ overlap }) => overlap >= MIN_TITLE_OVERLAP)
+    .sort((a, b) => b.overlap - a.overlap || (Number(b.q.score) || 0) - (Number(a.q.score) || 0))[0]?.q;
   const id = hit ? String(hit.question_id) : "";
   await _cache?.set(key, { id });
   return id || null;

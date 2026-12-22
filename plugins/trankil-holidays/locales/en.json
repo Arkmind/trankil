@@ -69,7 +69,8 @@
       "peterPaul": "Saint Peter and Saint Paul",
       "genevaFast": "Geneva Prayday",
       "restoration": "Restoration Day",
-      "francis": "St. Francis of Assisi's Day"
+      "francis": "St. Francis of Assisi's Day",
+      "patriots": "National Patriots' Day"
     },
     "ai": {
       "next": "Next holiday ({country}): {name}, {day}",

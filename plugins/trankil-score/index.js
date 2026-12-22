@@ -9,6 +9,7 @@ import {
   normalizeEvent,
   pages,
   pickTeam,
+  searchTerm,
   tableSlice,
   v1,
   v2Live,
@@ -59,7 +60,7 @@ const _team = (doFetch, search) =>
     `team:${words(search).join(" ")}`,
     (v) => (v.none ? NO_TEAM_TTL_MS : TEAM_TTL_MS),
     async () => {
-      const data = await getJson(doFetch, v1(_apiKey, "searchteams.php", { t: search.trim().replace(/\s+/g, "_") }));
+      const data = await getJson(doFetch, v1(_apiKey, "searchteams.php", { t: searchTerm(search) }));
       return pickTeam(data?.teams, search) || { none: true };
     },
   );
@@ -223,7 +224,11 @@ const _render = (slot, context, team, event, goalList, rows, locale) => {
   const tr = makeT(slot, NS);
   const tz = _zone();
   const now = Date.now();
-  const round = event.round ? tr(/soccer/i.test(event.sport || team.sport) ? "matchday" : "round", { n: event.round }, locale) : "";
+  const round = event.round
+    ? tr(/soccer/i.test(event.sport || team.sport) ? "matchday" : "round", { n: event.round }, locale)
+    : event.stage
+      ? tKey(NS, `stage.${event.stage}`)
+      : "";
   const meta = [esc(event.league), round].filter(Boolean).join(" · ");
   const side = (s) =>
     `<div class="tk-sc-side">${_crest(context, team, s)}<div class="tk-sc-name${s.id === team.id ? " tk-sc-us" : ""}">${esc(s.name)}</div></div>`;
@@ -272,7 +277,7 @@ export const slot = {
       type: "password",
       secret: true,
       description:
-        "Your TheSportsDB Premium key (shown on your profile once subscribed). The shared free key only answers team searches for Arsenal, so the card stays hidden until a key is set. Live minutes come from the v2 livescore feed included with Premium.",
+        "Your TheSportsDB Premium key (shown on your profile once subscribed). The shared free key (123) only lists a team's last home game and the top five of a table, so the card stays hidden until a key is set. Live minutes come from the v2 livescore feed included with Premium.",
     },
     {
       key: "timeZone",

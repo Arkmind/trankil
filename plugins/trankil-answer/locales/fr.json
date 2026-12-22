@@ -5,6 +5,8 @@
     "label": "Réponse rapide",
     "quick": "Réponse rapide",
     "more": "Lire la suite",
+    "wikipedia": "Wikipédia",
+    "quoted": "« {title} »",
     "ai": {
       "found": "Wikipédia : {title}",
       "none": "Aucun article Wikipédia pour « {topic} »"

@@ -57,6 +57,26 @@ const _lastSunday = (month) => (year) => {
   return [month, last.getUTCDate() - last.getUTCDay()];
 };
 
+const _blackFriday = (year) => {
+  const [m, d] = _thanksgiving(year);
+  return [m, d + 1];
+};
+
+const SEASONS = {
+  spring: [2451623.80984, 365242.37404, 0.05169, -0.00411, -0.00057],
+  summer: [2451716.56767, 365241.62603, 0.00325, 0.00888, -0.0003],
+  autumn: [2451810.21715, 365242.01767, -0.11575, 0.00337, 0.00078],
+  winter: [2451900.05952, 365242.74049, -0.06223, -0.00823, 0.00032],
+};
+const UNIX_EPOCH_JD = 2440587.5;
+
+const _season = (name) => (year) => {
+  const y = (year - 2000) / 1000;
+  const jde = SEASONS[name].reduce((sum, c, i) => sum + c * y ** i, 0);
+  const t = new Date((jde - UNIX_EPOCH_JD) * DAY_MS);
+  return [t.getUTCMonth() + 1, t.getUTCDate()];
+};
+
 const _mothersDayFr = (year) => {
   const [m, d] = _lastSunday(5)(year);
   const [pm, pd] = _easterPlus(49)(year);
@@ -94,6 +114,11 @@ export const EVENTS = {
   assumption: _fixed(8, 15),
   boxingDay: _fixed(12, 26),
   independenceDay: _fixed(7, 4),
+  blackFriday: _blackFriday,
+  spring: _season("spring"),
+  summer: _season("summer"),
+  autumn: _season("autumn"),
+  winter: _season("winter"),
 };
 
 export const EVENT_NAMES = {
@@ -206,6 +231,39 @@ export const EVENT_NAMES = {
   "independence day": "independenceDay",
   "fourth of july": "independenceDay",
   "4th of july": "independenceDay",
+  "black friday": "blackFriday",
+  spring: "spring",
+  "first day of spring": "spring",
+  "spring equinox": "spring",
+  "march equinox": "spring",
+  printemps: "spring",
+  "premier jour du printemps": "spring",
+  "equinoxe de printemps": "spring",
+  summer: "summer",
+  "first day of summer": "summer",
+  "summer solstice": "summer",
+  "june solstice": "summer",
+  ete: "summer",
+  "premier jour de l'ete": "summer",
+  "solstice d'ete": "summer",
+  autumn: "autumn",
+  fall: "autumn",
+  "first day of autumn": "autumn",
+  "first day of fall": "autumn",
+  "autumn equinox": "autumn",
+  "autumnal equinox": "autumn",
+  "fall equinox": "autumn",
+  "september equinox": "autumn",
+  automne: "autumn",
+  "premier jour de l'automne": "autumn",
+  "equinoxe d'automne": "autumn",
+  winter: "winter",
+  "first day of winter": "winter",
+  "winter solstice": "winter",
+  "december solstice": "winter",
+  hiver: "winter",
+  "premier jour de l'hiver": "winter",
+  "solstice d'hiver": "winter",
 };
 
 export const isoDay = ({ y, m, d }) => `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -240,12 +298,27 @@ export const lastOccurrence = (monthDay, today) => {
   return null;
 };
 
-export const parseDate = (text) => {
+const _numeric = (text, lang) => {
+  const match = text.match(/^(\d{1,2})[/.](\d{1,2})(?:[/.](\d{4}))?$/);
+  if (!match) return null;
+  const [a, b] = [Number(match[1]), Number(match[2])];
+  const dayFirst = a > 12 || (b <= 12 && lang === "fr");
+  if (!dayFirst && !(b > 12 && a <= 12)) return null;
+  const [d, m] = dayFirst ? [a, b] : [b, a];
+  if (match[3]) {
+    const y = Number(match[3]);
+    return validDate(y, m, d) ? { y, m, d, explicit: true } : null;
+  }
+  return validDate(2000, m, d) ? { m, d, explicit: false } : null;
+};
+
+export const parseDate = (text, lang = "") => {
   const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (iso) {
     const [y, m, d] = iso.slice(1).map(Number);
     return validDate(y, m, d) ? { y, m, d, explicit: true } : null;
   }
+  if (/^\d{1,2}[/.]\d/.test(text)) return _numeric(text, lang);
   const dayFirst = text.match(/^(\d{1,2})(?:st|nd|rd|th|er)?\s+(?:of\s+)?(\p{L}+)\.?(?:,?\s+(\d{4}))?$/u);
   const monthFirst = text.match(/^(\p{L}+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?$/u);
   const parts = dayFirst

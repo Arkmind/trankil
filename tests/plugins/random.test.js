@@ -149,7 +149,7 @@ describe("trankil-random in French", () => {
       const out = await slot.execute("pile ou face", fakeContext({ locale: "en-US" }));
       expect(out.html).toContain('aria-label="Pile ou face, dés et nombres au hasard"');
       expect(out.html).toContain('data-locale="fr-FR"');
-      expect(out.html).toContain('data-heads="Pile" data-tails="Face"');
+      expect(out.html).toContain('data-heads="Face" data-tails="Pile"');
       expect(out.html).toContain(">Relancer<");
       expect(out.html).toContain('data-rnd-mode="dice">Dés<');
       expect(out.html).toContain('data-count-coin-other="Lancée {n} fois pendant cette session"');
@@ -236,7 +236,20 @@ describe("trankil-random: coin, dice and number tools for AI mode", () => {
     expect(many.summary).toBe(`10 coins: ${heads} heads, ${tails} tails`);
     await _french();
     expect(["Pile", "Face"]).toContain((await tools.flip_coin.run({}, FR)).summary);
-    expect((await tools.flip_coin.run({ count: 4 }, FR)).summary).toMatch(/^4 pièces : \d pile, \d face$/);
+    const four = await tools.flip_coin.run({ count: 4 }, FR);
+    expect(four.summary).toMatch(/^4 pièces : \d face, \d pile$/);
+    const [, frHeads] = four.text.match(/Totals: (\d+) heads/);
+    expect(four.summary.startsWith(`4 pièces : ${frHeads} face`)).toBe(true);
+    const spy = spyOn(crypto, "getRandomValues").mockImplementation((buf) => {
+      buf[0] = 7;
+      return buf;
+    });
+    try {
+      expect((await tools.flip_coin.run({}, aiContext())).summary).toBe("Tails");
+      expect((await tools.flip_coin.run({}, FR)).summary).toBe("Pile");
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   test("refuses coin counts out of bounds", async () => {

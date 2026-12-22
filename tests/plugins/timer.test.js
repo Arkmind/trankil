@@ -34,6 +34,9 @@ describe("trankil-timer parsing", () => {
     ["pomodoro 50 min", { mode: "pomodoro", seconds: 3000 }],
     ["set a timer for ten minutes", { mode: "timer", seconds: 600 }],
     ["half an hour timer", { mode: "timer", seconds: 1800 }],
+    ["timer 2 and a half minutes", { mode: "timer", seconds: 150 }],
+    ["timer 2 minutes and a half", { mode: "timer", seconds: 150 }],
+    ["timer 1 and a half hours", { mode: "timer", seconds: 5400 }],
   ])("%s", (query, expected) => {
     expect(parseQuery(query)).toEqual({ lang: "", ...expected });
   });

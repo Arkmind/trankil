@@ -23,7 +23,7 @@ const NAME_TAILS = [
 export const FILLER_WORDS = new Set([
   "easy", "quick", "simple", "best", "good", "great", "new", "healthy", "free", "top", "my", "our", "your", "popular",
   "facile", "faciles", "rapide", "rapides", "simples", "meilleure", "meilleures", "bonne", "bonnes", "nouvelle",
-  "saine", "saines", "gratuite", "gratuites", "ma", "mes", "nos", "vos", "some", "all", "toutes", "les",
+  "saine", "saines", "gratuite", "gratuites", "ma", "mes", "nos", "vos", "some", "all", "toutes", "les", "idee", "idees",
 ]);
 export const PLACEHOLDER = /\{[\w-]+\}/;
 const MAX_SERVINGS = 100;
@@ -153,5 +153,20 @@ export const relevant = (recipe, dish) => {
   return wanted.some((w) => have.has(w));
 };
 
+const RECIPE_PATH = /recip|recett|rezept|ricett|receta|cook|cuisin|kitchen|food/i;
+
+const _path = (url) => {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return "";
+  }
+};
+
+export const recipeFirst = (results) => {
+  const pages = (Array.isArray(results) ? results : []).filter((r) => _path(r?.url).replace(/\/+$/, "") !== "");
+  return [...pages.filter((r) => RECIPE_PATH.test(_path(r.url))), ...pages.filter((r) => !RECIPE_PATH.test(_path(r.url)))];
+};
+
 export const readRecipes = (results, { context = _env, max = MAX_PAGES, perHost = PER_HOST } = {}) =>
-  collect(context, results, { cache: _env.cache, pick: _pick, max, perHost, ns: NS });
+  collect(context, recipeFirst(results), { cache: _env.cache, pick: _pick, max, perHost, ns: NS });

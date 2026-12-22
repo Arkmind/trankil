@@ -1,13 +1,15 @@
 const SERIES_API = `/api/plugin/${__PLUGIN_ID__}/series`;
 const CARD = '.tk-w[data-tk="currency"]';
 
-const _fmt = (n, locale) => {
-  const digits = Math.abs(n) < 1 ? 4 : 2;
-  return new Intl.NumberFormat(locale || document.documentElement.lang || undefined, {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
+const RATE_DIGITS = 5;
+
+const _decimals = (n) => Math.min(8, Math.max(0, RATE_DIGITS - 1 - Math.floor(Math.log10(Math.abs(n) || 1))));
+
+const _fmt = (n, locale) =>
+  new Intl.NumberFormat(locale || document.documentElement.lang || undefined, {
+    minimumFractionDigits: _decimals(n),
+    maximumFractionDigits: _decimals(n),
   }).format(n);
-};
 
 const _select = (card, chip) => {
   for (const c of card.querySelectorAll("[data-range]")) {

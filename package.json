@@ -11,14 +11,15 @@
     "check": "bun scripts/sync-kit.mjs --check && bun scripts/manifest.mjs --check && bun test",
     "kit": "bun scripts/sync-kit.mjs",
     "manifest": "bun scripts/manifest.mjs",
-    "new-widget": "bun scripts/new-widget.mjs"
+    "new-widget": "bun scripts/new-widget.mjs",
+    "e2e": "bun e2e/run.mjs"
   },
   "themes": [
     {
       "path": "themes/trankil",
       "name": "Trankil",
       "description": "Sand and sage by day, night blue after dark. Bricolage Grotesque headings, Figtree text, a low sun for a logo.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "minDegoogVersion": "1.3.0"
     }
   ],
@@ -45,7 +46,7 @@
       "path": "plugins/trankil-ai",
       "name": "Trankil · AI mode",
       "description": "An \"AI mode\" toggle next to the results count opens a chat in the right column that answers questions about the current results with your own model (any OpenAI-compatible server: Ollama, llama.cpp, vLLM, LM Studio…), citing them by number. It shows every step it takes. Besides web search through this instance and opening pages, it can use the tools of the Trankil widgets you have installed and switched on (weather, trains, TMDB, Seedy, maps, calculator, dictionary…), and each visitor picks which ones in its Tools menu.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -53,7 +54,7 @@
       "path": "plugins/trankil-air-quality",
       "name": "Trankil · Air quality",
       "description": "\"air quality\", \"aqi lyon\" or \"qualité de l'air à Paris\" shows the European (or US) air quality index on its colour scale, PM2.5, PM10, ozone and the pollen in season, from Open-Meteo and Copernicus CAMS. Uses the place you type, else the admin's default place; never your location.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -61,7 +62,7 @@
       "path": "plugins/trankil-anime",
       "name": "Trankil · Anime",
       "description": "\"frieren anime\" (or any anime title your results point to on AniList or MyAnimeList) shows the AniList card: cover, studio, episodes, genres, summary and the next episode or sequel. Can show your own public AniList progress.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -69,7 +70,7 @@
       "path": "plugins/trankil-answer",
       "name": "Trankil · Quick answer",
       "description": "\"what is a metasearch engine\", \"who is Charlie Cox\" or \"qu'est-ce qu'un aqueduc\" shows the opening lines of the matching Wikipedia article in your language, only when the title matches what you asked.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -77,7 +78,7 @@
       "path": "plugins/trankil-artist",
       "name": "Trankil · Music artist",
       "description": "\"daft punk\" or \"radiohead discography\" shows the artist's card: photo, a short Wikipedia bio, studio albums with covers and links to Spotify, Deezer, Qobuz and more (MusicBrainz, Cover Art Archive).",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -85,7 +86,7 @@
       "path": "plugins/trankil-book",
       "name": "Trankil · Book",
       "description": "\"the hobbit book\" or \"dune novel\" shows the book's card: cover, author, first publication year, a short summary, and links to borrow it on Open Library, find it in a library (WorldCat) or browse its editions.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -93,7 +94,7 @@
       "path": "plugins/trankil-calculator",
       "name": "Trankil · Calculator",
       "description": "Type a calculation like \"sqrt(2)*pi\", \"20% of 150\" or \"sin(30°)\" (or just \"calculator\") to get the answer above your results, with a scientific keypad that keeps calculating in your browser. No outside service.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -101,7 +102,7 @@
       "path": "plugins/trankil-clock",
       "name": "Trankil · World clock",
       "description": "\"time in tokyo\" (or \"heure à Tokyo\") shows the local time and date there, how far ahead or behind you it is, two reference cities and a good window to call. Places outside the built-in list are looked up with Open-Meteo geocoding.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -109,7 +110,7 @@
       "path": "plugins/trankil-color",
       "name": "Trankil · Colour",
       "description": "\"#5b8a72\", \"rgb(91, 138, 114)\", \"hsl(149, 21%, 45%)\" or \"color teal\" shows the colour with its RGB and HSL values, the nearest colour name, seven darker and lighter shades to click through, and how readable white or black text is on it (WCAG contrast). Computed on your instance, nothing is sent.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -117,7 +118,7 @@
       "path": "plugins/trankil-countdown",
       "name": "Trankil · Countdown",
       "description": "\"days until new year\" (or \"jours avant Noël\", \"days until 14 july\", \"countdown to 2027-03-14\") counts the days and hours left to a holiday or a date, with an add-to-calendar file and a share button. Computed on your instance, no outside service.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -125,7 +126,7 @@
       "path": "plugins/trankil-cron",
       "name": "Trankil · Cron",
       "description": "\"cron 0 9 * * 1-5\" (or a pasted expression like \"*/15 * * * *\") explains the schedule in plain words and lists the next three runs in your time zone. Computed locally, nothing is sent anywhere.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -133,7 +134,7 @@
       "path": "plugins/trankil-currency",
       "name": "Trankil · Currency",
       "description": "\"12 € in yen\" shows the conversion at the ECB reference rate (Frankfurter), with a 7-day to 5-year trend.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -141,7 +142,7 @@
       "path": "plugins/trankil-define",
       "name": "Trankil · Define",
       "description": "\"define serene\" (or \"what does serene mean\", \"définition serein\") shows the word's pronunciation, its meanings with an example, synonyms and where it comes from, straight from Wiktionary.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -149,7 +150,7 @@
       "path": "plugins/trankil-discussions",
       "name": "Trankil · Discussions",
       "description": "\"best self hosted search engine\", \"searxng vs degoog\" or \"plex alternatives\" lists the forum threads worth reading: Reddit threads from your results (opened through your Redlib if set), Lemmy posts and Hacker News stories, with comment counts.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -157,7 +158,7 @@
       "path": "plugins/trankil-element",
       "name": "Trankil · Elements",
       "description": "\"helium\", \"element 26\" or \"boiling point of mercury\" shows the element's tile, family, period and group, boiling and melting points, state and discovery year (PubChem), with a line from Wikipedia.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -165,7 +166,7 @@
       "path": "plugins/trankil-esports",
       "name": "Trankil · Esports",
       "description": "Esports for CS2, Valorant, Rocket League, League of Legends and Dota 2: live scores, killfeeds where a feed exists, brackets, groups, where to watch and the teams you follow, with a spoiler-free mode. Needs a free PandaScore key.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -173,7 +174,7 @@
       "path": "plugins/trankil-filmography",
       "name": "Trankil · Filmography",
       "description": "Ask for someone's work (\"movies with charlie cox\", \"tom hanks filmography\", \"films avec juliette binoche\", \"movies directed by greta gerwig\") and get a full-width row of their movies and shows from TMDB, newest first, with All / Movies / Shows filters. Needs a free TMDB API key.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -181,7 +182,7 @@
       "path": "plugins/trankil-flight",
       "name": "Trankil · Flight",
       "description": "A flight number like \"af 7644\", \"flight u2 4512\" or \"vol klm 1234\" shows that flight's status: departure and arrival airports, times with delays, terminals and gates, and how far along it is, from AeroDataBox. Needs an AeroDataBox API key (RapidAPI free plan works).",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -189,7 +190,7 @@
       "path": "plugins/trankil-game",
       "name": "Trankil · Video game",
       "description": "\"hollow knight silksong\", \"celeste game\" or \"hades prix\" shows the game from the Steam store: studio, release date, platforms, Steam Deck rating, and the Steam price next to GOG's when GOG sells it.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -197,7 +198,7 @@
       "path": "plugins/trankil-github",
       "name": "Trankil · GitHub",
       "description": "\"degoog github\", \"github owner/repo\" or a github.com repository link shows the repository card: description, language, stars, forks, license, latest release and the clone command, from the GitHub API. Optional token for higher rate limits.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -205,7 +206,7 @@
       "path": "plugins/trankil-holidays",
       "name": "Trankil · Public holidays",
       "description": "\"holidays france 2027\", \"jours fériés\" or \"uk bank holidays\" lists the year's public holidays with the next one highlighted, the bridge days worth asking for and an .ics download, from Nager.Date (about 120 countries).",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -213,7 +214,7 @@
       "path": "plugins/trankil-knowledge",
       "name": "Trankil · Knowledge panel",
       "description": "Type a person, place or named thing (\"Charlie Cox\", \"pont du gard\", \"movies with charlie cox\") and the right column shows a panel: photo, Wikipedia summary, Wikidata facts (born, spouse, active years; height, built, UNESCO; founded, released) and links out. Only for confident title matches. Richer stand-in for degoog's built-in Wikipedia panel: turn that one off to avoid two panels.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -237,7 +238,7 @@
       "path": "plugins/trankil-markets",
       "name": "Trankil · Markets",
       "description": "\"cac 40\", \"euro stoxx 50\", \"dow jones\" or \"nikkei 225\" shows the index from Yahoo Finance: last value, day change, open or closed, and a trend from one day to the full history. No API key needed.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -245,7 +246,7 @@
       "path": "plugins/trankil-mdn",
       "name": "Trankil · MDN",
       "description": "JavaScript and Web API lookups like \"array.prototype.at\", \"json.parse\", \"fetch api\", \"<dialog>\" or anything ending in \"mdn\" show the MDN Web Docs summary, a short code example and the Baseline status, in your language when MDN has it, with a link to browser support.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -253,7 +254,7 @@
       "path": "plugins/trankil-metronome",
       "name": "Trankil · Metronome",
       "description": "\"metronome\", \"metronome 120\" or \"metronome 3/4\" (also \"tap tempo\") gives a metronome in the page: tempo slider with its Italian marking, beats per bar, tap tempo and an accented first beat, played by your browser.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -261,7 +262,7 @@
       "path": "plugins/trankil-movie",
       "name": "Trankil · Movie",
       "description": "Search a film (\"stardust 2007\", \"dune movie\", \"le film amélie\") and get its card: poster, year, genres, runtime, age rating, TMDB score, director, cast and where to watch in your country. Bare titles show up when the results point to the film. Needs a free TMDB API key.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -269,7 +270,7 @@
       "path": "plugins/trankil-my-ip",
       "name": "Trankil · My IP",
       "description": "\"my ip\" or \"mon adresse ip\" shows the address this instance sees you as (and whether it is local or public), where the instance's searches leave from, and \"speed test\" measures download, upload and ping between you and the instance. Optional link to your LibreSpeed.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -277,7 +278,7 @@
       "path": "plugins/trankil-news",
       "name": "Trankil · News",
       "description": "\"self-hosting news\" or \"actualités linux\" lists matching headlines from the RSS and Atom feeds you configure, fetched by your instance; plain \"news\" shows the latest.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -285,7 +286,7 @@
       "path": "plugins/trankil-npm",
       "name": "Trankil · npm",
       "description": "\"npm zod\", \"zod npm\" or \"npm i zod\" shows the package card from the npm registry: description, latest version, the install command for npm, pnpm, bun or deno, weekly downloads, dependency count, TypeScript types, install scripts and provenance.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -293,7 +294,7 @@
       "path": "plugins/trankil-nutrition",
       "name": "Trankil · Nutrition",
       "description": "\"calories in an apple\", \"banana nutrition\" or \"calories dans une pomme\" shows calories, carbs, sugars, fibre, protein and fat for a portion you pick, from a bundled copy of USDA FoodData Central's SR Legacy table (no key needed; a free key adds the rest of FoodData Central).",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -301,7 +302,7 @@
       "path": "plugins/trankil-parcel",
       "name": "Trankil · Parcel",
       "description": "Paste a Colissimo, Chronopost or La Poste tracked-mail number (\"6A12345678901\", \"suivi XS123456785FR\") to see where it is: current status, expected delivery and the pick-up → sorting → delivery timeline, from the La Poste tracking API. The number is sent to La Poste only, never stored. Needs a free La Poste API key.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -309,7 +310,7 @@
       "path": "plugins/trankil-password",
       "name": "Trankil · Password generator",
       "description": "\"password generator\", \"random password 24\" or \"passphrase 6 words\" (also \"générateur de mot de passe\") makes a passphrase from the EFF wordlist, a random password or a PIN, with its strength in bits and a copy button. Generated in your browser, never sent to the server.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -317,7 +318,7 @@
       "path": "plugins/trankil-plot",
       "name": "Trankil · Plot",
       "description": "\"plot sin(x)/x\", \"graph x^2 from -3 to 3\" or \"y = 1/x\" draws the function with its axes, handles gaps and asymptotes, marks where it crosses x = 0, and lets you drag to pan and scroll to zoom. Evaluated by a built-in parser, no external service.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -325,7 +326,7 @@
       "path": "plugins/trankil-prices",
       "name": "Trankil · Prices",
       "description": "\"calmboard 75 price\" or \"prix iphone 15\" lists the price of that product on each shop page in your results, cheapest first, read from the pages' schema.org data (delivery and used or refurbished flagged). No sponsored rows.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -333,7 +334,7 @@
       "path": "plugins/trankil-qr",
       "name": "Trankil · QR code",
       "description": "\"qr trankil.home\", \"qr code for https://…\" or \"qr wifi\" draws a QR code for a link, an e-mail address or a phone number, ready to scan or download as PNG. The Wi-Fi code is made in the page from the network name and password you type, without sending them.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -341,7 +342,7 @@
       "path": "plugins/trankil-random",
       "name": "Trankil · Coin, dice & numbers",
       "description": "\"flip a coin\", \"roll 2d6\" or \"random 1-100\" (also \"pile ou face\", \"lancer un dé\") flips, rolls or draws right in the page, with buttons to go again or switch between coin, dice and number. Randomness comes from your browser's crypto generator.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -349,7 +350,7 @@
       "path": "plugins/trankil-recipe",
       "name": "Trankil · Recipes",
       "description": "\"pain perdu recipe\" or \"recette crêpes\" shows three recipe cards (photo, time, rating) read from the schema.org data of the recipe pages in your results, with quick, vegetarian and no-oven filters. No ads, no pop-ups.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -357,7 +358,7 @@
       "path": "plugins/trankil-score",
       "name": "Trankil · Score",
       "description": "\"arsenal score\" or \"score du PSG\" shows the team's live, latest or next match from TheSportsDB: score, goals and a slice of the league table. Needs a TheSportsDB Premium key.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -365,7 +366,7 @@
       "path": "plugins/trankil-seedy",
       "name": "Trankil · Seedy",
       "description": "Your Seedy (Jellyfin) server in your searches: resume \"stardust\", \"continue watching\", \"daredevil next episode\", your requests and watchlist, request missing titles, and !sd to search only your library. Works with a Jellyfin API key or a Seedy personal API key. When the Seedy plugin is on the server it is detected and its own API takes over: reading progress, Seedy's play log for your year, requests through Seedy (Seerr, Lidarr, Readarr). Private by default; artwork is served by the plugin, so LAN servers work.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -373,7 +374,7 @@
       "path": "plugins/trankil-seedy-sidebar",
       "name": "Trankil · Seedy · On your server",
       "description": "Search for an actor or a director and the right column shows what you have with them on your Seedy server, with Resume where you left off. Needs Trankil · Seedy, which holds the server settings.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0",
       "dependencies": [
@@ -384,7 +385,7 @@
       "path": "plugins/trankil-show",
       "name": "Trankil · TV show",
       "description": "Search a series (\"severance series\", \"daredevil born again season 2\", \"la série dark\") and get its card: network, years, genres, a chip per season, every episode marked aired or upcoming, and the next air date. Bare titles show up when the results point to the show. Needs a free TMDB API key.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -392,7 +393,7 @@
       "path": "plugins/trankil-stackoverflow",
       "name": "Trankil · Stack Overflow",
       "description": "Programming how-to searches like \"js remove duplicates array\" or \"git undo last commit\" show the best Stack Overflow answer (accepted, or top voted when it is far ahead) with its code, a copy button, votes and author credit. Uses the Stack Exchange API; optional key and AnonymousOverflow frontend.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -400,7 +401,7 @@
       "path": "plugins/trankil-sun",
       "name": "Trankil · Sunrise & sunset",
       "description": "\"sunset today\", \"sunrise tomorrow in Lyon\" or \"coucher du soleil\" draws the sun's arc with where it is now, sunrise, sunset, day length, golden hour and how the days are changing. Computed on the instance (only the place name is geocoded, with Open-Meteo); uses the admin's default place when none is typed.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -408,7 +409,7 @@
       "path": "plugins/trankil-timer",
       "name": "Trankil · Timer",
       "description": "Type \"timer 25 min\", \"5 minute timer\", \"stopwatch\" or \"pomodoro\" to get a timer above your results. It starts right away, runs in your browser, shows when it will ring and rings softly. Switch between timer, stopwatch and pomodoro (25/5, long break every 4 rounds).",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -416,7 +417,7 @@
       "path": "plugins/trankil-trains",
       "name": "Trankil · Trains",
       "description": "\"trains lyon part-dieu\", \"départs gare de lyon\" or \"arrivals bordeaux\" shows the next trains at that French station: time, destination, train number, delay or cancellation (and platform when SNCF publishes it), from the SNCF API (Navitia). Needs a free SNCF API key.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -424,7 +425,7 @@
       "path": "plugins/trankil-translate",
       "name": "Trankil · Translate",
       "description": "\"translate tranquille\" (or \"translate hello into Spanish\", \"traduire merci en anglais\") shows the translation from your own LibreTranslate, with language pickers, a swap button, read-aloud and other meanings from Wiktionary. Needs your LibreTranslate URL.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -432,7 +433,7 @@
       "path": "plugins/trankil-units",
       "name": "Trankil · Units",
       "description": "Type a conversion like \"5 miles in km\", \"100 °F to c\", \"how many ounces in a pound\" or \"2 Go en Mo\" to get the answer above your results. Switch between length, weight, temperature, speed, data and volume, pick other units and keep typing: it converts in your browser.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     },
@@ -440,7 +441,7 @@
       "path": "plugins/trankil-weather",
       "name": "Trankil · Weather",
       "description": "\"weather tomorrow\", \"météo lyon\" or \"weather in Paris\" shows the temperature now, the next 12 hours and the week, from Open-Meteo. Uses the place you type, else the admin's default place; never your location.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "type": "slot",
       "minDegoogVersion": "1.3.0"
     }

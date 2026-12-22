@@ -224,6 +224,19 @@ describe("trankil-game rendering", () => {
     expect(await html("celeste game", { fetch })).toBe("");
   });
 
+  test("a looser title is taken only as a sequel number or a subtitle", async () => {
+    const store = (name, id) => fakeFetch([
+      [/storesearch/, { total: 1, items: [{ type: "app", name, id }] }],
+      [/appdetails/, APP({ ...CELESTE, steam_appid: id, name })],
+      [/ajaxgetdeck|catalog\.gog/, {}],
+    ]);
+    expect(await html("minecraft jeu", { fetch: store("Minecraft Dungeons", 1672970) })).toBe("");
+    expect(await html("stardew jeu", { fetch: store("Stardew Valley", 413150) })).toBe("");
+    expect(await html("cyberpunk jeu", { fetch: store("Cyberpunk 2077", 1091500) })).toContain("Cyberpunk 2077");
+    expect(await html("the witcher 3 game", { fetch: store("The Witcher 3: Wild Hunt", 292030) })).toContain("The Witcher 3: Wild Hunt");
+    expect(await html("hades game", { fetch: store("Hades II", 1145350) })).toContain("Hades II");
+  });
+
   test("skips DLC, soundtracks and adult-only games", async () => {
     const results = STEAM_RESULT.slice(1);
     const dlc = fakeFetch([[/appdetails/, APP({ ...SILKSONG, type: "dlc" })]]);
