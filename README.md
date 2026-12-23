@@ -5,6 +5,114 @@ A calm theme and a set of answer widgets for [degoog](https://github.com/degoog-
 - **Theme:** sand and sage by day, night blue after dark, with a sun/moon toggle on every page. Bricolage Grotesque for headings, Figtree for text, a low sun for a logo.
 - **Widgets:** type "12 € in yen", "weather tomorrow" or "movies with charlie cox" and the answer shows up as a card above the links, or in the right column for people and places. Every card names its source and links out. Where you run your own service (Seedy, LibreTranslate…), the widget asks it first.
 
+## Screenshots
+
+The theme, by day and after dark:
+
+| Home | Results |
+| --- | --- |
+| ![Home page, light](themes/trankil/screenshots/1.webp) | ![Results page, light](themes/trankil/screenshots/2.webp) |
+| ![Home page, dark](themes/trankil/screenshots/3.webp) | ![Results page, dark](themes/trankil/screenshots/4.webp) |
+
+And every widget. The store shows the same pictures before you install.
+
+<details>
+<summary><b>Tools</b> · 14 widgets</summary>
+
+<table>
+<tr><td width="50%" valign="top"><b>Calculator</b><br><img src="plugins/trankil-calculator/screenshots/1.webp" alt="Calculator"></td><td width="50%" valign="top"><b>Units</b><br><img src="plugins/trankil-units/screenshots/1.webp" alt="Units"></td></tr>
+<tr><td width="50%" valign="top"><b>Currency</b><br><img src="plugins/trankil-currency/screenshots/1.webp" alt="Currency"></td><td width="50%" valign="top"><b>Define</b><br><img src="plugins/trankil-define/screenshots/1.webp" alt="Define"></td></tr>
+<tr><td width="50%" valign="top"><b>Translate</b><br><img src="plugins/trankil-translate/screenshots/1.webp" alt="Translate"></td><td width="50%" valign="top"><b>World clock</b><br><img src="plugins/trankil-clock/screenshots/1.webp" alt="World clock"></td></tr>
+<tr><td width="50%" valign="top"><b>Timer</b><br><img src="plugins/trankil-timer/screenshots/1.webp" alt="Timer"></td><td width="50%" valign="top"><b>Countdown</b><br><img src="plugins/trankil-countdown/screenshots/1.webp" alt="Countdown"></td></tr>
+<tr><td width="50%" valign="top"><b>Colour</b><br><img src="plugins/trankil-color/screenshots/1.webp" alt="Colour"></td><td width="50%" valign="top"><b>Coin, dice &amp; numbers</b><br><img src="plugins/trankil-random/screenshots/1.webp" alt="Coin, dice &amp; numbers"></td></tr>
+<tr><td width="50%" valign="top"><b>Password generator</b><br><img src="plugins/trankil-password/screenshots/1.webp" alt="Password generator"></td><td width="50%" valign="top"><b>QR code</b><br><img src="plugins/trankil-qr/screenshots/1.webp" alt="QR code"></td></tr>
+<tr><td width="50%" valign="top"><b>Plot</b><br><img src="plugins/trankil-plot/screenshots/1.webp" alt="Plot"></td><td width="50%" valign="top"><b>Metronome</b><br><img src="plugins/trankil-metronome/screenshots/1.webp" alt="Metronome"></td></tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Live</b> · 11 widgets</summary>
+
+<table>
+<tr><td width="50%" valign="top"><b>Weather</b><br><img src="plugins/trankil-weather/screenshots/1.webp" alt="Weather"></td><td width="50%" valign="top"><b>Air quality</b><br><img src="plugins/trankil-air-quality/screenshots/1.webp" alt="Air quality"></td></tr>
+<tr><td width="50%" valign="top"><b>Sunrise &amp; sunset</b><br><img src="plugins/trankil-sun/screenshots/1.webp" alt="Sunrise &amp; sunset"></td><td width="50%" valign="top"><b>Public holidays</b><br><img src="plugins/trankil-holidays/screenshots/1.webp" alt="Public holidays"></td></tr>
+<tr><td width="50%" valign="top"><b>My IP</b><br><img src="plugins/trankil-my-ip/screenshots/1.webp" alt="My IP"></td><td width="50%" valign="top"><b>Score</b><br><img src="plugins/trankil-score/screenshots/1.webp" alt="Score"></td></tr>
+<tr><td width="50%" valign="top"><b>Markets</b><br><img src="plugins/trankil-markets/screenshots/1.webp" alt="Markets"></td><td width="50%" valign="top"><b>News</b><br><img src="plugins/trankil-news/screenshots/1.webp" alt="News"></td></tr>
+<tr><td width="50%" valign="top"><b>Trains</b><br><img src="plugins/trankil-trains/screenshots/1.webp" alt="Trains"></td><td width="50%" valign="top"><b>Flight</b><br><img src="plugins/trankil-flight/screenshots/1.webp" alt="Flight"></td></tr>
+<tr><td width="50%" valign="top"><b>Parcel</b><br><img src="plugins/trankil-parcel/screenshots/1.webp" alt="Parcel"></td></tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Esports and AI mode</b> · 2 widgets</summary>
+
+<table>
+<tr><td width="50%" valign="top"><b>Esports (1)</b><br><img src="plugins/trankil-esports/screenshots/1.webp" alt="Esports (1)"></td><td width="50%" valign="top"><b>Esports (2)</b><br><img src="plugins/trankil-esports/screenshots/2.webp" alt="Esports (2)"></td></tr>
+<tr><td width="50%" valign="top"><b>Esports (3)</b><br><img src="plugins/trankil-esports/screenshots/3.webp" alt="Esports (3)"></td><td width="50%" valign="top"><b>AI mode</b><br><img src="plugins/trankil-ai/screenshots/1.webp" alt="AI mode"></td></tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Media</b> · 7 widgets</summary>
+
+<table>
+<tr><td width="50%" valign="top"><b>Movie</b><br><img src="plugins/trankil-movie/screenshots/1.webp" alt="Movie"></td><td width="50%" valign="top"><b>TV show</b><br><img src="plugins/trankil-show/screenshots/1.webp" alt="TV show"></td></tr>
+<tr><td width="50%" valign="top"><b>Filmography</b><br><img src="plugins/trankil-filmography/screenshots/1.webp" alt="Filmography"></td><td width="50%" valign="top"><b>Music artist</b><br><img src="plugins/trankil-artist/screenshots/1.webp" alt="Music artist"></td></tr>
+<tr><td width="50%" valign="top"><b>Book</b><br><img src="plugins/trankil-book/screenshots/1.webp" alt="Book"></td><td width="50%" valign="top"><b>Anime</b><br><img src="plugins/trankil-anime/screenshots/1.webp" alt="Anime"></td></tr>
+<tr><td width="50%" valign="top"><b>Video game</b><br><img src="plugins/trankil-game/screenshots/1.webp" alt="Video game"></td></tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Knowledge</b> · 7 widgets</summary>
+
+<table>
+<tr><td width="50%" valign="top"><b>Knowledge panel</b><br><img src="plugins/trankil-knowledge/screenshots/1.webp" alt="Knowledge panel"></td><td width="50%" valign="top"><b>Quick answer</b><br><img src="plugins/trankil-answer/screenshots/1.webp" alt="Quick answer"></td></tr>
+<tr><td width="50%" valign="top"><b>Elements</b><br><img src="plugins/trankil-element/screenshots/1.webp" alt="Elements"></td><td width="50%" valign="top"><b>Recipes</b><br><img src="plugins/trankil-recipe/screenshots/1.webp" alt="Recipes"></td></tr>
+<tr><td width="50%" valign="top"><b>Nutrition</b><br><img src="plugins/trankil-nutrition/screenshots/1.webp" alt="Nutrition"></td><td width="50%" valign="top"><b>Prices</b><br><img src="plugins/trankil-prices/screenshots/1.webp" alt="Prices"></td></tr>
+<tr><td width="50%" valign="top"><b>Discussions</b><br><img src="plugins/trankil-discussions/screenshots/1.webp" alt="Discussions"></td></tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Developers</b> · 5 widgets</summary>
+
+<table>
+<tr><td width="50%" valign="top"><b>GitHub</b><br><img src="plugins/trankil-github/screenshots/1.webp" alt="GitHub"></td><td width="50%" valign="top"><b>npm</b><br><img src="plugins/trankil-npm/screenshots/1.webp" alt="npm"></td></tr>
+<tr><td width="50%" valign="top"><b>Stack Overflow</b><br><img src="plugins/trankil-stackoverflow/screenshots/1.webp" alt="Stack Overflow"></td><td width="50%" valign="top"><b>MDN</b><br><img src="plugins/trankil-mdn/screenshots/1.webp" alt="MDN"></td></tr>
+<tr><td width="50%" valign="top"><b>Cron</b><br><img src="plugins/trankil-cron/screenshots/1.webp" alt="Cron"></td></tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Seedy</b> · 2 widgets</summary>
+
+<table>
+<tr><td width="50%" valign="top"><b>Seedy (1)</b><br><img src="plugins/trankil-seedy/screenshots/1.webp" alt="Seedy (1)"></td><td width="50%" valign="top"><b>Seedy (2)</b><br><img src="plugins/trankil-seedy/screenshots/2.webp" alt="Seedy (2)"></td></tr>
+<tr><td width="50%" valign="top"><b>Seedy (3)</b><br><img src="plugins/trankil-seedy/screenshots/3.webp" alt="Seedy (3)"></td><td width="50%" valign="top"><b>Seedy (4)</b><br><img src="plugins/trankil-seedy/screenshots/4.webp" alt="Seedy (4)"></td></tr>
+<tr><td width="50%" valign="top"><b>Seedy · On your server</b><br><img src="plugins/trankil-seedy-sidebar/screenshots/1.webp" alt="Seedy · On your server"></td></tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Maps</b> · 2 widgets</summary>
+
+<table>
+<tr><td width="50%" valign="top"><b>Maps (1)</b><br><img src="plugins/trankil-maps/screenshots/1.webp" alt="Maps (1)"></td><td width="50%" valign="top"><b>Maps (2)</b><br><img src="plugins/trankil-maps/screenshots/2.webp" alt="Maps (2)"></td></tr>
+<tr><td width="50%" valign="top"><b>Map card</b><br><img src="plugins/trankil-map-card/screenshots/1.webp" alt="Map card"></td></tr>
+</table>
+
+</details>
+
+Weather, exchange rates, maps and the like are live data. Cards that need a key or a server (TMDB, trains, flights, parcels, scores, esports, Seedy, LibreTranslate, AI mode), and the news, prices and My IP cards, are the real widgets fed sample data. Posters, covers and recipe photos are placeholders.
+
 ## Install
 
 In degoog, open **Settings → Store → Repositories**, add `https://github.com/Arkmind/trankil`, then install the theme and whichever widgets you want. Each widget is its own plugin, with its own settings and its own on/off switch. Widgets that need an API key or a server address stay hidden until you set one.
@@ -86,4 +194,4 @@ Bricolage Grotesque, Figtree and JetBrains Mono ship with the theme as latin wof
 
 Trankil is free software, under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only): you may use, change and share it, and if you run a changed version for others, for example as a public degoog instance, you must offer them its source. Copyright © 2026 Arkmind.
 
-Some bundled files keep their own licence, noted next to them: the fonts (SIL Open Font License 1.1, `themes/trankil/fonts/README.md`), the EFF word list (`plugins/trankil-password/lib/eff-large-wordlist.LICENSE`), the colour names (`plugins/trankil-color/lib/color-name-list.LICENSE`) the USDA food data (`plugins/trankil-nutrition/lib/FOODS.md`) and the Dota 2 hero names (`plugins/trankil-esports/lib/live/data/dota-heroes.LICENSE`, MIT, from OpenDota's dotaconstants). The esports map pools, when that setting is on, are read from Liquipedia at runtime (CC BY-SA 3.0, credited and linked on the card).
+Some bundled files keep their own licence, noted next to them: the fonts (SIL Open Font License 1.1, `themes/trankil/fonts/README.md`), the EFF word list (`plugins/trankil-password/lib/eff-large-wordlist.LICENSE`), the colour names (`plugins/trankil-color/lib/color-name-list.LICENSE`) the USDA food data (`plugins/trankil-nutrition/lib/FOODS.md`) and the Dota 2 hero names (`plugins/trankil-esports/lib/live/data/dota-heroes.LICENSE`, MIT, from OpenDota's dotaconstants). The esports map pools, when that setting is on, are read from Liquipedia at runtime (CC BY-SA 3.0, credited and linked on the card). Three photos from Wikimedia Commons appear in the screenshots, credited in the `CREDITS.md` next to them (`themes/trankil/screenshots/`, `plugins/trankil-knowledge/screenshots/`, `plugins/trankil-artist/screenshots/`); the maps in them are © OpenStreetMap contributors (ODbL).
