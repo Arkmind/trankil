@@ -6,6 +6,8 @@ The design lives in `design/` (a Claude Design export). Each `*.dc.html` board i
 
 The repository is https://github.com/Arkmind/trankil (branch `master`), under AGPL-3.0-only (`LICENSE`). A dependency between widgets goes in the dependent widget's `store.json` as `"dependencies": ["https://github.com/Arkmind/trankil/plugins/<folder>"]`, the form degoog's store reads. Third-party data or assets keep their licence in a file next to them, listed in the README's License section.
 
+Screenshots show the widget alone (the card, with transparent corners) at twice its size, in English and light; the theme's show whole pages, light and dark. The first one is the store's thumbnail, cropped to a square. Use sample data wherever a key, a personal server or an IP address is involved, and no third-party artwork without a free licence.
+
 degoog's own rules apply on top of this file: https://github.com/degoog-org/degoog/blob/main/AGENTS.md. Keep a local checkout of degoog at hand to read its source (never edit it).
 
 ## Layout
@@ -22,6 +24,7 @@ plugins/trankil-<name>/ one widget per folder (Seedy and Esports are one plugin 
   locales/en.json       complete; other languages fall back to it
   store.json            name, description, version, type, minDegoogVersion for the manifest
   author.json           store metadata, not installed
+  screenshots/          1.webp, 2.webp…: the pictures the store and the README show, not installed
   _kit/kit.js           generated copy of shared/kit/kit.js
 shared/kit/             the widget kit: kit.js (server helpers) and kit.css (card styles)
 scripts/                sync-kit.mjs, manifest.mjs, new-widget.mjs
