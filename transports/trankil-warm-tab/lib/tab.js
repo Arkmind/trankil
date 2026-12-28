@@ -40,10 +40,17 @@ export const openTab = async (cdp, { browserContextId, userAgent } = {}) => {
     url: "about:blank",
     ...(browserContextId ? { browserContextId } : {}),
   });
-  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
-  const tab = createTab(cdp, { targetId, sessionId });
-  await tab.setup(userAgent);
-  return tab;
+  let tab = null;
+  try {
+    const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+    tab = createTab(cdp, { targetId, sessionId });
+    await tab.setup(userAgent);
+    return tab;
+  } catch (err) {
+    if (tab) tab.close();
+    else cdp.send("Target.closeTarget", { targetId }).catch(() => {});
+    throw err;
+  }
 };
 
 export const createTab = (cdp, { targetId, sessionId }) => {
@@ -73,7 +80,9 @@ export const createTab = (cdp, { targetId, sessionId }) => {
 
   const unsubscribe = cdp.on((message) => {
     if (message.method === "Target.detachedFromTarget" && message.params?.sessionId === sessionId) closed = true;
-    if (message.sessionId === sessionId && message.method === "Fetch.requestPaused") _onPaused(message.params);
+    if (message.sessionId !== sessionId) return;
+    if (message.method === "Inspector.targetCrashed") closed = true;
+    if (message.method === "Fetch.requestPaused") _onPaused(message.params);
   });
 
   const setup = async (userAgent) => {

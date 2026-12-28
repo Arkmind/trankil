@@ -76,6 +76,8 @@ Google judges the IP before the browser. A flagged IP gets the `/sorry/` CAPTCHA
 ## How it behaves
 
 - One browser context per degoog connection, so its cookies live only as long as degoog stays connected, apart from your other Chrome profiles. One tab per site, six at most.
+- Chrome closes that context and its tabs by itself when degoog disconnects, even if degoog was killed, so restarts leave nothing behind. When degoog reloads the transport (an install or an update from the store), the replaced copy closes its tabs 20 s later, once its last requests are done. Versions before 0.1.1 left their tabs open at each restart: after updating, restart Chrome once to clear them.
+- A tab whose process was killed, for instance by a container's memory limit, is replaced on the next request.
 - The first request to a site, or one that comes back with the JS wall, navigates the tab to the requested page and waits until the results are on it. Requests that arrive meanwhile wait for that one navigation, then go through the tab.
 - Requests that want the redirect itself (Google's `/goto?` links) are read through the DevTools `Fetch` domain: the tab sees the 302 and its `Location`, and degoog gets them back as a normal redirect response.
 - Images, fonts and media are never downloaded in the tabs.

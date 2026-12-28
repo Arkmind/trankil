@@ -43,6 +43,9 @@ export const startFakeCdp = (site) => {
   let pendingPass = null;
   let nextRequest = 0;
   const waitingContinue = new Map();
+  const failing = new Set();
+  const contexts = new Map();
+  const targets = new Map();
 
   function _event(ws, sessionId, method, params) {
     ws.send(JSON.stringify({ method, params, sessionId }));
@@ -105,17 +108,39 @@ export const startFakeCdp = (site) => {
     throw new Error(`fake CDP cannot evaluate ${expression.slice(0, 40)}`);
   };
 
+  const _openTarget = (ws, { browserContextId }) => {
+    const targetId = `T${calls.filter((c) => c.method === "Target.createTarget").length}`;
+    targets.set(targetId, { ws, browserContextId });
+    return { targetId };
+  };
+
+  const _openContext = (ws, { disposeOnDetach = false }) => {
+    const browserContextId = `ctx-${contexts.size + 1}`;
+    contexts.set(browserContextId, { ws, disposeOnDetach });
+    return { browserContextId };
+  };
+
+  function _detach(ws) {
+    for (const [targetId, target] of targets) {
+      const context = contexts.get(target.browserContextId);
+      if (context?.ws === ws && context.disposeOnDetach) targets.delete(targetId);
+    }
+  }
+
   const _answer = async (ws, { method, params, sessionId }) => {
+    if (failing.has(method)) throw new Error(`${method} refused`);
     switch (method) {
       case "Target.createBrowserContext":
-        return { browserContextId: "ctx-1" };
+        return _openContext(ws, params);
       case "Browser.getVersion":
         return {
           userAgent:
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
         };
       case "Target.createTarget":
-        return { targetId: `T${calls.filter((c) => c.method === method).length}` };
+        return _openTarget(ws, params);
+      case "Target.closeTarget":
+        return { success: targets.delete(params.targetId) };
       case "Target.attachToTarget":
         return { sessionId: `S-${params.targetId}` };
       case "Page.createIsolatedWorld":
@@ -147,6 +172,7 @@ export const startFakeCdp = (site) => {
       },
       close(ws) {
         sockets.delete(ws);
+        _detach(ws);
       },
       async message(ws, raw) {
         const message = JSON.parse(String(raw));
@@ -164,7 +190,15 @@ export const startFakeCdp = (site) => {
   return {
     endpoint: `ws://127.0.0.1:${server.port}/devtools/browser/fake`,
     calls,
+    failing,
     count: (method) => calls.filter((c) => c.method === method).length,
+    openTargets: () => [...targets.keys()],
+    crash(targetId) {
+      _event(targets.get(targetId).ws, `S-${targetId}`, "Inspector.targetCrashed", {});
+    },
+    dropConnections() {
+      for (const ws of sockets) ws.terminate();
+    },
     stop() {
       for (const ws of sockets) ws.close();
       server.stop(true);

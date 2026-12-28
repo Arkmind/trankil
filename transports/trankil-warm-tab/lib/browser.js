@@ -54,7 +54,7 @@ export const createBrowser = ({ endpoint, maxTabs, tabTtlMs, doFetch = fetch }) 
   const _connect = async () => {
     const cdp = await openCdp(await resolveSocketUrl(endpoint, doFetch));
     try {
-      const { browserContextId } = await cdp.send("Target.createBrowserContext", {});
+      const { browserContextId } = await cdp.send("Target.createBrowserContext", { disposeOnDetach: true });
       const version = await cdp.send("Browser.getVersion");
       cdp.onClose(() => {
         if (session?.cdp === cdp) session = null;
