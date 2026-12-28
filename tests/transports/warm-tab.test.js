@@ -9,6 +9,11 @@ import { googleLikeSite, startFakeCdp } from "../fake-cdp.js";
 const GOOGLE = "https://www.google.com";
 const MATCH = { domMatch: "#search h3, #rso h3", failUrlMatch: "/sorry/" };
 
+const _until = async (check) => {
+  for (let i = 0; i < 100 && !check(); i++) await Bun.sleep(10);
+  return check();
+};
+
 describe("resolveSocketUrl", () => {
   test("asks /json/version and keeps the endpoint's host", async () => {
     const asked = [];
@@ -198,6 +203,69 @@ describe("warm tab transport", () => {
     expect(cdp.count("Target.createTarget")).toBe(2);
     expect(site.navigations).toEqual([`${GOOGLE}/search?q=alpha`, `${GOOGLE}/search?q=beta`]);
     expect(entry.live.targetId).toBe("T2");
+  });
+
+  test("leaves no tab behind when degoog disconnects without closing anything", async () => {
+    await transport.fetch(`${GOOGLE}/search?q=alpha`, { match: MATCH }, {});
+    expect(cdp.openTargets()).toEqual(["T1"]);
+    const { live } = await transport._browser.entryFor(GOOGLE);
+    cdp.dropConnections();
+    expect(await _until(() => live.isClosed())).toBe(true);
+    expect(await _until(() => cdp.openTargets().length === 0)).toBe(true);
+
+    const again = await transport.fetch(`${GOOGLE}/search?q=beta`, { match: MATCH }, {});
+    expect(again.status).toBe(200);
+    expect(cdp.openTargets()).toEqual(["T2"]);
+  });
+
+  test("closes the tabs of the instance a reload replaces, after a grace period", async () => {
+    transport._retireGraceMs = 50;
+    await transport.fetch(`${GOOGLE}/search?q=alpha`, { match: MATCH }, {});
+    const reloaded = new Transport();
+    reloaded.configure({ endpoint: cdp.endpoint, warmUrls: "", timeout: "3000" });
+    expect((await reloaded.fetch(`${GOOGLE}/search?q=beta`, { match: MATCH }, {})).status).toBe(200);
+    expect(await _until(() => !cdp.openTargets().includes("T1"))).toBe(true);
+    expect(cdp.openTargets()).toEqual(["T2"]);
+    expect(transport.available()).toBe(false);
+    expect((await reloaded.fetch(`${GOOGLE}/search?q=gamma`, { match: MATCH }, {})).status).toBe(200);
+    reloaded._browser.close();
+  });
+
+  test("keeps its tabs when its own settings are saved again", async () => {
+    transport._retireGraceMs = 0;
+    await transport.fetch(`${GOOGLE}/search?q=alpha`, { match: MATCH }, {});
+    transport.configure({ endpoint: cdp.endpoint, warmUrls: "", timeout: "3000" });
+    await Bun.sleep(30);
+    expect(transport.available()).toBe(true);
+    expect(cdp.openTargets()).toEqual(["T1"]);
+  });
+
+  test("leaves an instance installed under another name alone", async () => {
+    transport._retireGraceMs = 0;
+    const other = new Transport();
+    other.name = "another-warm-tab";
+    other.configure({ endpoint: cdp.endpoint, warmUrls: "" });
+    await Bun.sleep(30);
+    expect(transport.available()).toBe(true);
+  });
+
+  test("closes a tab it could not set up", async () => {
+    for (const method of ["Target.attachToTarget", "Fetch.enable"]) {
+      cdp.failing.add(method);
+      expect((await transport.fetch(`${GOOGLE}/search?q=alpha`, { match: MATCH }, {})).status).toBe(503);
+      expect(await _until(() => cdp.openTargets().length === 0)).toBe(true);
+      cdp.failing.delete(method);
+    }
+  });
+
+  test("replaces a tab whose process was killed", async () => {
+    await transport.fetch(`${GOOGLE}/search?q=alpha`, { match: MATCH }, {});
+    const { live } = await transport._browser.entryFor(GOOGLE);
+    cdp.crash("T1");
+    expect(await _until(() => live.isClosed())).toBe(true);
+    expect((await transport.fetch(`${GOOGLE}/search?q=beta`, { match: MATCH }, {})).status).toBe(200);
+    expect(await _until(() => !cdp.openTargets().includes("T1"))).toBe(true);
+    expect(cdp.openTargets()).toEqual(["T2"]);
   });
 
   test("warms the configured pages at start", async () => {

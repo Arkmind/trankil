@@ -37,7 +37,7 @@
       "path": "transports/trankil-warm-tab",
       "name": "Trankil · Warm tab",
       "description": "For sites that make you prove you are a browser: keeps one tab per site open in a Chrome you run and sends each request as a fetch() from inside it, so the bot check runs once instead of on every request. Gets Google's results page in 0.3 to 0.7 s instead of FlareSolverr's or CloakBrowser's seconds.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "minDegoogVersion": "1.3.0"
     }
   ],

@@ -7,9 +7,11 @@ import {
   FORWARDED_HEADERS,
   LOG_TAG,
   MS_PER_MINUTE,
+  RETIRE_GRACE_MS,
   UNREACHABLE_STATUS,
 } from "./lib/const.js";
 import { createBrowser } from "./lib/browser.js";
+import { takeOver } from "./lib/takeover.js";
 import { VERDICT, judge } from "./lib/verdict.js";
 
 const TIMEOUT_STATUS = 504;
@@ -145,8 +147,10 @@ export default class WarmTabTransport {
   _cooling = new Map();
   _browser = null;
   _browserFactory = createBrowser;
+  _retireGraceMs = RETIRE_GRACE_MS;
 
   configure(settings) {
+    takeOver(this.name, this, () => this._retire());
     const endpoint = String(settings.endpoint || "").trim();
     this.timeoutMs = _number(settings.timeout, DEFAULT_TIMEOUT_MS, 2000, 60000);
     this._tabTtlMs = _number(settings.tabTtl, DEFAULT_TAB_TTL_MIN, 1, 24 * 60) * MS_PER_MINUTE;
@@ -159,6 +163,14 @@ export default class WarmTabTransport {
     }
     this._cooling.clear();
     this.warmUp();
+  }
+
+  _retire() {
+    setTimeout(() => {
+      this._endpoint = "";
+      this._browser?.close();
+      this._browser = null;
+    }, this._retireGraceMs);
   }
 
   available() {
