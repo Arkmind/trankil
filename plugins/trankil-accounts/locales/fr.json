@@ -1,0 +1,80 @@
+{
+  "trankil-accounts-slot": {
+    "name": "Trankil · Comptes",
+    "description": "Des comptes pour les personnes qui utilisent ce degoog : un bouton de connexion dans l’en-tête, des comptes que vous créez ou que les visiteurs ouvrent eux-mêmes, et des mots de passe hachés sur votre serveur. Trankil · Mode IA peut alors être réservé aux personnes qui ont un compte, ou à celles de votre liste.",
+    "settings": {
+      "signUp": {
+        "label": "Qui peut créer un compte",
+        "description": "Only you (vous seul) : connectez-vous aux réglages de degoog, revenez à l’accueil, puis ajoutez des comptes depuis le bouton en forme de personne, en haut à droite. Anyone (tout le monde) : les visiteurs peuvent aussi créer le leur ; activez la limite de requêtes de degoog si l’instance est publique."
+      },
+      "sessionDays": {
+        "label": "Durée de connexion (jours)",
+        "description": "Passé ce délai, il faut se reconnecter. S’applique aux nouvelles connexions."
+      }
+    },
+    "client": {
+      "open": "Compte",
+      "openAs": "Compte : {name}",
+      "close": "Fermer",
+      "field": {
+        "name": "Nom d’utilisateur",
+        "nameHint": "2 à 32 lettres (sans accents), chiffres, points, tirets ou tirets bas",
+        "password": "Mot de passe",
+        "passwordHint": "Au moins 8 caractères",
+        "current": "Mot de passe actuel",
+        "next": "Nouveau mot de passe"
+      },
+      "signIn": {
+        "title": "Se connecter",
+        "submit": "Se connecter",
+        "create": "Créer un compte",
+        "ask": "Pas de compte ? Demandez à la personne qui gère ce moteur de recherche."
+      },
+      "signUp": {
+        "title": "Créer un compte",
+        "submit": "Créer le compte",
+        "back": "J’ai déjà un compte"
+      },
+      "account": {
+        "signedIn": "Compte connecté sur cet appareil.",
+        "signOut": "Se déconnecter",
+        "everywhere": "Se déconnecter partout",
+        "password": "Changer le mot de passe",
+        "save": "Enregistrer"
+      },
+      "manage": {
+        "open": "Gérer les comptes",
+        "title": "Comptes",
+        "why": "Vous voyez cette page grâce à votre session dans les réglages de degoog.",
+        "none": "Aucun compte pour l’instant.",
+        "since": "Depuis le {date}",
+        "newPassword": "Nouveau mot de passe",
+        "delete": "Supprimer",
+        "sure": "Supprimer {name} ?",
+        "deleted": "Le compte de {name} est supprimé.",
+        "reset": "Le mot de passe de {name} est changé, et ses appareils sont déconnectés.",
+        "resetHint": "Au moins 8 caractères. Déconnecte cette personne partout.",
+        "new": "Ajouter un compte",
+        "first": "Premier mot de passe",
+        "firstHint": "Au moins 8 caractères. Transmettez-le ; la personne pourra le changer une fois connectée.",
+        "add": "Ajouter",
+        "added": "{name} peut maintenant se connecter.",
+        "mine": "Mon compte"
+      },
+      "error": {
+        "bad-credentials": "Nom d’utilisateur ou mot de passe incorrect.",
+        "bad-name": "Ce nom d’utilisateur ne convient pas : 2 à 32 lettres (sans accents), chiffres, points, tirets ou tirets bas.",
+        "bad-password": "Le mot de passe doit faire entre 8 et 256 caractères.",
+        "busy": "Trop de connexions en même temps. Réessayez dans un instant.",
+        "closed": "La création de compte est fermée ici. Demandez à la personne qui gère ce moteur de recherche.",
+        "full": "Ce moteur de recherche ne peut plus accueillir de comptes.",
+        "failed": "Cela n’a pas marché. Réessayez dans un instant.",
+        "name-taken": "Ce nom d’utilisateur est déjà pris.",
+        "network": "Le serveur est injoignable. Vérifiez votre connexion.",
+        "no-account": "Ce compte n’existe plus.",
+        "sign-in": "Votre session est terminée. Rechargez la page.",
+        "too-many": "Trop d’essais. Attendez {n} min, puis réessayez."
+      }
+    }
+  }
+}

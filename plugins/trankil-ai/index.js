@@ -1,9 +1,10 @@
 import { SLOT_POSITIONS, localize, makeT, queryLocale, tKey, widget } from "./_kit/kit.js";
 import { queryLang } from "./lib/lang.js";
 import { clip as _clip, contextRows } from "./lib/rows.js";
-import { LIMITS, forgetTools, routes, setProxySigner, setRouteFetch, setSearchTypes } from "./lib/routes.js";
+import { accountsOn, allowedOptions, asksAccount, canSee } from "./lib/access.js";
+import { LIMITS, cardRoute, forgetTools, routes as chatRoutes, setProxySigner, setRouteFetch, setSearchTypes } from "./lib/routes.js";
 import { CONTEXT_TTL_MS, newSecret, seal } from "./lib/seal.js";
-import { applySettings, canUse, config, isConfigured, settingsSchema } from "./lib/settings.js";
+import { applySettings, config, isConfigured, settingsSchemaFor } from "./lib/settings.js";
 import { forgetWhere, whereIs } from "./lib/where.js";
 import { DEFAULT_OFF, SECTION_OF, availableGroups, groupLabels } from "./lib/groups.js";
 
@@ -238,13 +239,29 @@ const _render = (slot, { token, where, host, locale, page, tools, labels = {} })
   return html.replace(/^<section /, "<section hidden ");
 };
 
+const _card = async (slot, { token, locale, page, authenticated }) => {
+  const { where, host } = await whereIs(config().baseUrl);
+  const tools = availableGroups(authenticated);
+  const labels = groupLabels(authenticated);
+  return localize(slot, _render(slot, { token, where, host, locale, page, tools, labels }), locale);
+};
+
+const _gate = (token, page) => widget({ kind: KIND, data: { gate: true, ctx: token, page: page || "" } }).replace(/^<section /, "<section hidden ");
+
 export const slot = {
   name: "Trankil · AI mode",
   description: "AI mode: a chat in the right column that answers questions about the current results with your own model.",
   position: SLOT_POSITIONS.ABOVE_SIDEBAR,
   slotPositions: [SLOT_POSITIONS.ABOVE_SIDEBAR, SLOT_POSITIONS.BELOW_SIDEBAR],
   waitForResults: true,
-  settingsSchema,
+
+  get settingsSchema() {
+    return settingsSchemaFor(accountsOn());
+  },
+
+  getFieldOptions(key, values) {
+    return key === "allowed" ? allowedOptions(values?.allowed) : { options: [] };
+  },
 
   configure(settings) {
     applySettings(settings);
@@ -267,16 +284,15 @@ export const slot = {
   async execute(query, context) {
     try {
       const q = _clip(query, MAX_QUERY);
-      if (!isConfigured() || !q || context?.nojs || !canUse(context?.authenticated)) return { html: "" };
+      const allowed = canSee(context?.authenticated);
+      if (!isConfigured() || !q || context?.nojs || (!allowed && !asksAccount())) return { html: "" };
       const rows = contextRows(context?.results, config().maxResults);
       if (!rows.length) return { html: "" };
       const lang = queryLang(q);
       const locale = queryLocale(lang, context?.locale);
       const token = seal({ v: 1, q, l: lang, p: locale, exp: Date.now() + CONTEXT_TTL_MS, r: rows });
-      const { where, host } = await whereIs(config().baseUrl);
-      const tools = availableGroups(context?.authenticated === true);
-      const labels = groupLabels(context?.authenticated === true);
-      return { html: localize(this, _render(this, { token, where, host, locale, page: context?.locale, tools, labels }), locale) };
+      if (!allowed) return { html: _gate(token, context?.locale) };
+      return { html: await _card(this, { token, locale, page: context?.locale, authenticated: context?.authenticated === true }) };
     } catch (err) {
       console.debug(`[${NS}] ${err?.message || err}`);
       return { html: "" };
@@ -284,6 +300,6 @@ export const slot = {
   },
 };
 
-export { routes };
+export const routes = [...chatRoutes, cardRoute((card) => _card(slot, card))];
 
 export default { slot, routes };

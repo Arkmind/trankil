@@ -414,6 +414,134 @@ describe("trankil-ai signing", () => {
   });
 });
 
+describe("trankil-ai access by account", () => {
+  const SESSIONS = { "session-alice": { name: "alice" }, "session-bob": { name: "bob" } };
+  const whoami = async (req) => SESSIONS[req.headers.get("cookie")] ?? null;
+  const names = async () => ["alice", "bob", "carol"];
+  const accounts = (over = {}) => offer([], { "accounts.whoami": whoami, "accounts.names": names, ...over });
+  const as = (name) => ({ auth: false, headers: { Cookie: `session-${name}` } });
+  const field = (key) => slot.settingsSchema.find((entry) => entry.key === key);
+  const chat = (options) => post("/chat", { ctx: mint(), messages: [] }, options);
+  const card = async (options, body = {}) => (await post("/card", { ctx: mint(), page: "en-US", ...body }, options)).json();
+
+  test("the choices only show while Trankil · Accounts is on", () => {
+    expect(field("access").options).toEqual(["signed-in", "everyone"]);
+    expect(field("allowed")).toBeUndefined();
+    const plugin = accounts();
+    expect(field("access").options).toEqual(["signed-in", "accounts", "listed", "everyone"]);
+    expect(field("access").optionLabels).toHaveLength(4);
+    expect(field("allowed").visibleWhen).toEqual({ key: "access", equals: "listed" });
+    plugin.configure({ disabled: "true" });
+    expect(field("access").options).toEqual(["signed-in", "everyone"]);
+  });
+
+  test("the public settings schema names no account; the admin's lookup does", async () => {
+    accounts();
+    configure({ access: "listed", allowed: "alice" });
+    expect(JSON.stringify(slot.settingsSchema)).not.toMatch(/carol/);
+    expect(await slot.getFieldOptions("allowed", { allowed: "" })).toEqual({ options: ["alice", "bob", "carol"].map((name) => ({ value: name, label: name })), notice: "" });
+    const more = await slot.getFieldOptions("allowed", { allowed: "alice, zoe" });
+    expect(more.options).toEqual([{ value: "alice, zoe, bob", label: "bob" }, { value: "alice, zoe, carol", label: "carol" }]);
+    expect(more.notice).toContain("zoe");
+    expect(await slot.getFieldOptions("model", {})).toEqual({ options: [] });
+  });
+
+  test("anyone with an account: chat, suggestions and card", async () => {
+    accounts();
+    configure({ access: "accounts" });
+    expect((await chat(as("alice"))).status).toBe(200);
+    expect((await chat(as("bob"))).status).toBe(200);
+    expect((await chat({ auth: true })).status).toBe(200);
+    for (const options of [{ auth: false }, as("nobody")]) {
+      expect((await chat(options)).status).toBe(401);
+      expect((await post("/suggest", { ctx: mint(), messages: [{ role: "assistant", content: "ok" }] }, options)).status).toBe(401);
+      expect(await card(options)).toEqual({ ok: true, html: "" });
+    }
+    expect((await card(as("alice"))).html).toContain('data-tk="ai"');
+  });
+
+  test("only the accounts listed, however the list is typed", async () => {
+    accounts();
+    for (const allowed of ["alice", " Alice ,carol", "carol; @alice", "carol\nalice"]) {
+      configure({ access: "listed", allowed });
+      expect((await chat(as("alice"))).status).toBe(200);
+      expect((await chat(as("bob"))).status).toBe(401);
+      expect(await card(as("bob"))).toEqual({ ok: true, html: "" });
+    }
+    configure({ access: "listed", allowed: "" });
+    expect((await chat(as("alice"))).status).toBe(401);
+    expect((await chat({ auth: true })).status).toBe(200);
+  });
+
+  test("an account opens nothing when the setting is about degoog's own sign-in", async () => {
+    accounts();
+    configure({ access: "signed-in" });
+    expect((await chat(as("alice"))).status).toBe(401);
+    expect(await card(as("alice"))).toEqual({ ok: true, html: "" });
+    expect((await render("movies", { authenticated: false })).html).toBe("");
+    configure({ access: "nonsense" });
+    expect((await chat(as("alice"))).status).toBe(401);
+  });
+
+  test("fails closed when Accounts is missing, switched off or broken", async () => {
+    configure({ access: "accounts" });
+    expect((await chat(as("alice"))).status).toBe(401);
+    expect((await render("movies", { authenticated: false })).html).toBe("");
+    const plugin = accounts();
+    expect((await chat(as("alice"))).status).toBe(200);
+    plugin.configure({ disabled: "true" });
+    expect((await chat(as("alice"))).status).toBe(401);
+    expect((await render("movies", { authenticated: false })).html).toBe("");
+    expect((await chat({ auth: true })).status).toBe(200);
+    accounts({ "accounts.whoami": async () => { throw new Error("unreadable"); } });
+    expect((await chat(as("alice"))).status).toBe(401);
+  });
+
+  test("a visitor's page gets a hidden gate that says nothing about the model", async () => {
+    accounts();
+    configure({ access: "accounts" });
+    const { html } = await render("movies with charlie cox", { authenticated: false });
+    expect(html).toMatch(/^<section hidden /);
+    expect(html).toContain("data-gate");
+    expect(html).not.toContain("qwen");
+    expect(html).not.toContain("data-tools");
+    expect(unseal(tokenOf(html)).payload.r).toHaveLength(4);
+    const owner = (await render("movies with charlie cox")).html;
+    expect(owner).not.toContain("data-gate");
+    expect(owner).toContain("qwen");
+  });
+
+  test("the card an account gets is the one a visitor would, in the query's language", async () => {
+    slot.t = makeLocaleTranslate({ en: bank, fr });
+    accounts();
+    offerAiTools({}, { tools: [widgetTool(), widgetTool({ name: "my_requests", group: "seerr", available: ({ authenticated }) => authenticated })] });
+    configure({ access: "accounts" });
+    const gate = (await render("films avec charlie cox au cinéma", { authenticated: false })).html;
+    const { html } = await card(as("alice"), { ctx: tokenOf(gate) });
+    expect(html).toContain('data-locale="fr-FR"');
+    expect(html).toContain("Demander à trankil");
+    expect(html).not.toContain("{{");
+    expect(html).not.toContain("data-gate");
+    expect(tokenOf(html)).toBe(tokenOf(gate));
+    expect(html).toContain('data-tools="[&quot;web&quot;,&quot;read&quot;,&quot;weather&quot;]"');
+    configure({ access: "everyone" });
+    const everyone = (await render("films avec charlie cox au cinéma", { authenticated: false })).html;
+    const _bare = (text) => text.replace(/data-ctx="[^"]+"/, "");
+    expect(_bare(html)).toBe(_bare(everyone));
+  });
+
+  test("the card route checks where the request and its results come from", async () => {
+    accounts();
+    configure({ access: "accounts" });
+    expect((await post("/card", { ctx: mint() }, { ...as("alice"), headers: { Cookie: "session-alice", "Sec-Fetch-Site": "cross-site" } })).status).toBe(403);
+    expect((await post("/card", { ctx: "nope" }, as("alice"))).status).toBe(400);
+    expect((await post("/card", { ctx: mint({ exp: Date.now() - 1 }) }, as("alice"))).status).toBe(410);
+    expect((await card(as("alice"), { page: '"><script>' })).html).not.toContain("<script");
+    slot.configure({});
+    expect((await post("/card", { ctx: mint() }, as("alice"))).status).toBe(404);
+  });
+});
+
 describe("trankil-ai chat route: access and validation", () => {
   test("is rate limited", () => {
     expect(route("/chat").rateLimit).toBe(true);

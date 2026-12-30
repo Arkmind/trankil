@@ -1,11 +1,12 @@
 import { safeUrl } from "../_kit/kit.js";
 
-export const ACCESS = Object.freeze({ SIGNED_IN: "signed-in", EVERYONE: "everyone" });
+export const ACCESS = Object.freeze({ SIGNED_IN: "signed-in", ACCOUNTS: "accounts", LISTED: "listed", EVERYONE: "everyone" });
 
 const RESULTS = { min: 3, max: 50, fallback: 20 };
 const TOKENS = { min: 128, max: 4096, fallback: 900 };
 const TOOL_CALLS = { min: 1, max: 8, fallback: 4 };
 const MAX_MODEL = 200;
+const MAX_ALLOWED = 1000;
 const CONTROL = /[\u0000-\u001f\u007f]/g;
 
 const _state = {
@@ -13,6 +14,7 @@ const _state = {
   model: "",
   apiKey: "",
   access: ACCESS.SIGNED_IN,
+  allowed: new Set(),
   maxResults: RESULTS.fallback,
   maxTokens: TOKENS.fallback,
   noThinking: false,
@@ -39,11 +41,15 @@ export const endpointBase = (value) => {
   return parsed.href.replace(/\/+$/, "");
 };
 
+export const allowedNames = (value) =>
+  [...new Set(String(value ?? "").toLowerCase().split(/[\s,;]+/).map((name) => name.replace(/^@/, "")).filter(Boolean))].slice(0, MAX_ALLOWED);
+
 export const applySettings = (settings = {}) => {
   _state.baseUrl = endpointBase(settings.baseUrl);
   _state.model = String(settings.model ?? "").replace(CONTROL, "").trim().slice(0, MAX_MODEL);
   _state.apiKey = String(settings.apiKey ?? "").replace(CONTROL, "").trim();
-  _state.access = settings.access === ACCESS.EVERYONE ? ACCESS.EVERYONE : ACCESS.SIGNED_IN;
+  _state.access = Object.values(ACCESS).includes(settings.access) ? settings.access : ACCESS.SIGNED_IN;
+  _state.allowed = new Set(allowedNames(settings.allowed));
   _state.maxResults = _int(settings.maxResults, RESULTS);
   _state.maxTokens = _int(settings.maxTokens, TOKENS);
   _state.noThinking = _flag(settings.noThinking);
@@ -55,9 +61,44 @@ export const config = () => _state;
 
 export const isConfigured = () => Boolean(_state.baseUrl && _state.model);
 
-export const canUse = (authenticated) => authenticated === true || _state.access === ACCESS.EVERYONE;
+const ACCESS_LABELS = Object.freeze({
+  [ACCESS.SIGNED_IN]: "Only people signed in to degoog (settings password)",
+  [ACCESS.ACCOUNTS]: "Anyone with an account (Trankil · Accounts)",
+  [ACCESS.LISTED]: "Only the accounts I list",
+  [ACCESS.EVERYONE]: "Everyone",
+});
 
-export const settingsSchema = [
+const _accessFields = (accounts) => {
+  const options = Object.values(ACCESS).filter((option) => accounts || ![ACCESS.ACCOUNTS, ACCESS.LISTED].includes(option));
+  const access = {
+    key: "access",
+    label: "Who can use it",
+    type: "select",
+    options,
+    optionLabels: options.map((option) => ACCESS_LABELS[option]),
+    default: ACCESS.SIGNED_IN,
+    description: `The AI mode toggle and chat only appear for the people you choose, and the chat route refuses everyone else. People signed in to degoog's settings can always use it. Everyone: any visitor can ask your model, within degoog's rate limit. ${
+      accounts
+        ? "Anyone with an account: if Trankil · Accounts lets visitors create their own, that is anyone who signs up."
+        : "To allow people by account, install and switch on Trankil · Accounts: the choices for it then appear here."
+    }`,
+  };
+  if (!accounts) return [access];
+  return [
+    access,
+    {
+      key: "allowed",
+      label: "Accounts allowed",
+      type: "text",
+      placeholder: "alice, bob",
+      visibleWhen: { key: "access", equals: ACCESS.LISTED },
+      optionsFrom: { refreshLabel: "Add an account" },
+      description: "Usernames from Trankil · Accounts, separated by commas. Create an account before you list it, so that nobody else can take the name.",
+    },
+  ];
+};
+
+export const settingsSchemaFor = (accounts) => [
   {
     key: "baseUrl",
     label: "Model endpoint",
@@ -82,16 +123,7 @@ export const settingsSchema = [
     secret: true,
     description: "Only if the server asks for one (sent as a Bearer token). It never leaves the degoog server.",
   },
-  {
-    key: "access",
-    label: "Who can use it",
-    type: "select",
-    options: [ACCESS.SIGNED_IN, ACCESS.EVERYONE],
-    optionLabels: ["Signed-in visitors only", "Everyone"],
-    default: ACCESS.SIGNED_IN,
-    description:
-      "Signed-in visitors only: the AI mode toggle and chat only appear for people signed in to degoog, and the chat route refuses everyone else. Everyone: any visitor can ask your model, within degoog's rate limit.",
-  },
+  ..._accessFields(accounts),
   {
     key: "tools",
     label: "Let the model use tools",

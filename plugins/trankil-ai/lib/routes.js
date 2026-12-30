@@ -3,7 +3,8 @@ import { completeChat, streamChat } from "./model.js";
 import { chatMessages, parseSuggestions, rowsBlock, suggestMessages } from "./prompt.js";
 import { sealExtra, unseal, unsealExtra } from "./seal.js";
 import { searchAuth } from "./search.js";
-import { canUse, config, isConfigured } from "./settings.js";
+import { canUse } from "./access.js";
+import { config, isConfigured } from "./settings.js";
 import { availableGroups, enabledGroups, groupLabels, groupName, seedyFor } from "./groups.js";
 import { queryLang } from "./lang.js";
 import { callOf, offeredTools, parseArgs, toolDefinitions } from "./tools.js";
@@ -133,14 +134,25 @@ export const checkExtras = (list) => {
   return { extras };
 };
 
-const _guard = async (req, auth, last) => {
-  if (!isConfigured() || !_fetch) return { error: _fail(404, "not-configured") };
-  if (_crossSite(req)) return { error: _fail(403, "forbidden") };
-  if (!canUse(auth?.authenticated)) return { error: _fail(401, "sign-in") };
+const _refused = (req) => {
+  if (!isConfigured() || !_fetch) return _fail(404, "not-configured");
+  return _crossSite(req) ? _fail(403, "forbidden") : null;
+};
+
+const _opened = async (req) => {
   const read = await readJson(req);
   if (read.error) return { error: _fail(read.status, read.error) };
   const opened = unseal(read.body.ctx);
   if (opened.error) return { error: _fail(ERROR_STATUS[opened.error] || 400, opened.error) };
+  return { body: read.body, payload: opened.payload };
+};
+
+const _guard = async (req, auth, last) => {
+  const refused = _refused(req);
+  if (refused) return { error: refused };
+  if (!(await canUse(req, auth?.authenticated))) return { error: _fail(401, "sign-in") };
+  const read = await _opened(req);
+  if (read.error) return read;
   const checked = checkMessages(read.body.messages ?? [], last);
   if (checked.error) return { error: _fail(400, checked.error) };
   const more = checkExtras(read.body.extra);
@@ -151,7 +163,7 @@ const _guard = async (req, auth, last) => {
   }
   return {
     wanted,
-    payload: opened.payload,
+    payload: read.payload,
     messages: checked.messages,
     extras: more.extras,
     auth: searchAuth(read.body.auth),
@@ -410,6 +422,21 @@ const _suggest = async (req, auth) => {
     return _fail(502, "upstream");
   }
 };
+
+export const cardRoute = (renderCard) => ({
+  method: "post",
+  path: "/card",
+  handler: async (req, auth) => {
+    const refused = _refused(req);
+    if (refused) return refused;
+    const authenticated = auth?.authenticated === true;
+    if (!(await canUse(req, authenticated))) return json({ ok: true, html: "" });
+    const { error, body, payload } = await _opened(req);
+    if (error) return error;
+    const page = typeof body.page === "string" ? body.page : payload.p;
+    return json({ ok: true, html: await renderCard({ token: body.ctx, locale: payload.p, page, authenticated }) });
+  },
+});
 
 export const routes = [
   { method: "post", path: "/chat", rateLimit: true, handler: _chat },

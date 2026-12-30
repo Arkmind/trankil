@@ -1,0 +1,7 @@
+{
+  "name": "Trankil · Accounts",
+  "description": "Accounts for the people who use this degoog: a sign-in button in the header, accounts you create or that visitors open themselves, and passwords stored hashed on your server. Trankil · AI mode can then be kept to people with an account, or to the ones you list.",
+  "version": "0.1.0",
+  "type": "slot",
+  "minDegoogVersion": "1.3.0"
+}
