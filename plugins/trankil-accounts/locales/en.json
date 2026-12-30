@@ -1,0 +1,70 @@
+{
+  "trankil-accounts-slot": {
+    "name": "Trankil · Accounts",
+    "description": "Accounts for the people who use this degoog: a sign-in button in the header, accounts you create or that visitors open themselves, and passwords stored hashed on your server. Trankil · AI mode can then be kept to people with an account, or to the ones you list.",
+    "client": {
+      "open": "Account",
+      "openAs": "Account: {name}",
+      "close": "Close",
+      "field": {
+        "name": "Username",
+        "nameHint": "2 to 32 letters (without accents), digits, dots, dashes or underscores",
+        "password": "Password",
+        "passwordHint": "At least 8 characters",
+        "current": "Current password",
+        "next": "New password"
+      },
+      "signIn": {
+        "title": "Sign in",
+        "submit": "Sign in",
+        "create": "Create an account",
+        "ask": "No account? Ask the person who runs this search engine."
+      },
+      "signUp": {
+        "title": "Create an account",
+        "submit": "Create the account",
+        "back": "I already have an account"
+      },
+      "account": {
+        "signedIn": "You are signed in.",
+        "signOut": "Sign out",
+        "everywhere": "Sign out on every device",
+        "password": "Change password",
+        "save": "Save"
+      },
+      "manage": {
+        "open": "Manage accounts",
+        "title": "Accounts",
+        "why": "You see this because you are signed in to degoog’s settings.",
+        "none": "No accounts yet.",
+        "since": "Since {date}",
+        "newPassword": "New password",
+        "delete": "Delete",
+        "sure": "Delete {name}?",
+        "deleted": "{name}’s account is deleted.",
+        "reset": "{name} has a new password and is signed out everywhere.",
+        "resetHint": "At least 8 characters. It signs this person out everywhere.",
+        "new": "Add an account",
+        "first": "First password",
+        "firstHint": "At least 8 characters. Pass it on; they can change it once signed in.",
+        "add": "Add",
+        "added": "{name} can now sign in.",
+        "mine": "My account"
+      },
+      "error": {
+        "bad-credentials": "Wrong username or password.",
+        "bad-name": "This username won’t work. Use 2 to 32 letters (without accents), digits, dots, dashes or underscores.",
+        "bad-password": "The password needs 8 to 256 characters.",
+        "busy": "Too many people are signing in at once. Try again in a moment.",
+        "closed": "New accounts are closed here. Ask the person who runs this search engine.",
+        "full": "This search engine can’t take more accounts.",
+        "failed": "That didn’t work. Try again in a moment.",
+        "name-taken": "This username is taken.",
+        "network": "The server can’t be reached. Check your connection.",
+        "no-account": "This account no longer exists.",
+        "sign-in": "You are no longer signed in. Reload the page.",
+        "too-many": "Too many tries. Wait {n} min, then try again."
+      }
+    }
+  }
+}

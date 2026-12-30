@@ -1,4 +1,5 @@
-const CARD = '.tk-w[data-tk="ai"]';
+const CARD = '.tk-w[data-tk="ai"]:not([data-gate])';
+const GATE = '.tk-w[data-tk="ai"][data-gate]';
 const API = `/api/plugin/${__PLUGIN_ID__}`;
 const STORE_KEY = "trankil-ai-mode";
 const WIDE_KEY = "trankil-ai-wide";
@@ -699,6 +700,7 @@ const _timeline = (L, turn, { cited = [], latest = true, results = [] } = {}) =>
 
 const _states = new Set();
 const _byCard = new WeakMap();
+const _gates = new WeakSet();
 let _queued = false;
 let _ids = 0;
 
@@ -2093,8 +2095,30 @@ function _placePanels(on) {
   column.insertBefore(panels, below?.parentElement === column ? below : null);
 }
 
+async function _openGate(gate) {
+  try {
+    const res = await fetch(`${API}/card`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ctx: gate.dataset.ctx, page: gate.dataset.page }),
+    });
+    const data = res.ok ? await res.json() : null;
+    if (data?.html && gate.isConnected) gate.outerHTML = data.html;
+  } catch {}
+}
+
+function _openGates() {
+  for (const gate of document.querySelectorAll(GATE)) {
+    if (_gates.has(gate)) continue;
+    _gates.add(gate);
+    _openGate(gate);
+  }
+}
+
 function _sync() {
   _syncUrl();
+  _openGates();
   for (const state of _states) {
     if (state.card.isConnected) continue;
     _stop(state);

@@ -279,7 +279,7 @@ samp {
   flex-wrap: wrap;
   padding: 20px 32px;
   position: relative;
-  z-index: 2;
+  z-index: 3;
 }
 
 #header .header-right {
@@ -1952,6 +1952,10 @@ html .degoog-img-filter-group .degoog-img-filter-option.is-active {
     position: absolute;
     top: 14px;
     right: 16px;
+  }
+
+  #results-header:has(.tk-header-actions > :nth-child(3)) .tk-results-logo {
+    margin-right: auto;
   }
 
   #results-search-bar {
